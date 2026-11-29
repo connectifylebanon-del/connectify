@@ -1,0 +1,25 @@
+{
+  "id": 8665482985651,
+  "title": "iPhone 18 Pro 256GB Sim+eSim Active - Burgundy",
+  "handle": "iphone-18-pro-256gb-sim-esim-active-burgundy",
+  "vendor": "APPLE",
+  "available": true,
+  "price": 168500,
+  "price_min": 168500,
+  "price_max": 168500,
+  "options": [
+    {"name": "Title", "position": 1, "values": ["Default Title"]}
+  ],
+  "variants": [
+    {
+      "id": 45997207322803,
+      "title": "Default Title",
+      "option1": "Default Title",
+      "option2": null,
+      "option3": null,
+      "available": true,
+      "price": 168500,
+      "sku": "IPH18AS PRO 256GB BURG"
+    }
+  ]
+}

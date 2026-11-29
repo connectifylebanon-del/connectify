@@ -1,0 +1,5 @@
+{"resources": {"results": {"products": [
+  {"title": "Samsung Galaxy S26 Ultra 256GB Titanium Black", "handle": "samsung-galaxy-s26-ultra-256gb-titanium-black", "available": true, "price": "1299.00", "price_min": "1299.00", "price_max": "1299.00", "vendor": "Samsung", "type": "Smartphones", "variants": []},
+  {"title": "Samsung Galaxy S26 Ultra", "handle": "samsung-galaxy-s26-ultra", "available": true, "price": "1299.00", "price_min": "1299.00", "price_max": "1599.00", "vendor": "Samsung", "type": "Smartphones", "variants": []},
+  {"title": "Galaxy S26 Ultra Silicone Case", "handle": "galaxy-s26-ultra-silicone-case", "available": true, "price": "39.00", "price_min": "39.00", "price_max": "39.00", "vendor": "Samsung", "type": "Cases", "variants": []}
+]}}}

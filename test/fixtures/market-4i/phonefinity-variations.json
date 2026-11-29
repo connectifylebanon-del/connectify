@@ -1,0 +1,29 @@
+[
+  {
+    "id": 84702, "name": "Apple iPhone 17 Pro Max", "type": "variation", "parent": 84701,
+    "variation": "Color: Silver, Storage: 256GB",
+    "permalink": "https://phonefinity.net/products/apple-iphone-17-pro-max/?attribute_pa_color=silver&attribute_pa_storage=256gb",
+    "is_in_stock": true, "attributes": [],
+    "prices": {"price": "1399", "regular_price": "1399", "sale_price": "1399", "price_range": null, "currency_code": "USD", "currency_minor_unit": 0}
+  },
+  {
+    "id": 84703, "name": "Apple iPhone 17 Pro Max", "type": "variation", "parent": 84701,
+    "variation": "Color: Deep Blue, Storage: 256GB",
+    "permalink": "https://phonefinity.net/products/apple-iphone-17-pro-max/?attribute_pa_color=deep-blue&attribute_pa_storage=256gb",
+    "is_in_stock": false, "attributes": [],
+    "prices": {"price": "1419", "regular_price": "1419", "sale_price": "1419", "price_range": null, "currency_code": "USD", "currency_minor_unit": 0}
+  },
+  {
+    "id": 84704, "name": "Apple iPhone 17 Pro Max", "type": "variation", "parent": 84701,
+    "variation": "Color: Silver, Storage: 512GB",
+    "permalink": "https://phonefinity.net/products/apple-iphone-17-pro-max/?attribute_pa_color=silver&attribute_pa_storage=512gb",
+    "is_in_stock": true, "attributes": [],
+    "prices": {"price": "1899", "regular_price": "1899", "sale_price": "1899", "price_range": null, "currency_code": "USD", "currency_minor_unit": 0}
+  },
+  {
+    "id": 99999, "name": "Unrelated variation of another parent", "type": "variation", "parent": 11111,
+    "variation": "Color: Silver", "permalink": "https://phonefinity.net/products/other/?attribute_pa_color=silver",
+    "is_in_stock": true, "attributes": [],
+    "prices": {"price": "5", "regular_price": "5", "sale_price": "5", "price_range": null, "currency_code": "USD", "currency_minor_unit": 0}
+  }
+]

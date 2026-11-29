@@ -1,0 +1,40 @@
+{
+  "id": 84588,
+  "name": "Apple iPhone 18 Pro Silicone Case with MagSafe",
+  "type": "variable",
+  "parent": 0,
+  "permalink": "https://phonefinity.net/products/apple-iphone-18-pro-silicone-case-with-magsafe/",
+  "is_in_stock": true,
+  "variation": "",
+  "prices": {
+    "price": "77",
+    "regular_price": "77",
+    "sale_price": "77",
+    "price_range": null,
+    "currency_code": "USD",
+    "currency_minor_unit": 0
+  },
+  "attributes": [
+    {
+      "name": "Color",
+      "taxonomy": "pa_color",
+      "has_variations": true,
+      "terms": [
+        {"name": "Black", "slug": "black"},
+        {"name": "Burgundy", "slug": "burgundy"},
+        {"name": "Crisp Blue", "slug": "crisp-blue"},
+        {"name": "Magenta", "slug": "magenta"},
+        {"name": "Navy Blue", "slug": "navy-blue"},
+        {"name": "Olive", "slug": "olive"}
+      ]
+    }
+  ],
+  "variations": [
+    {"id": 84614, "attributes": [{"name": "Color", "value": "black"}]},
+    {"id": 84615, "attributes": [{"name": "Color", "value": "burgundy"}]},
+    {"id": 84616, "attributes": [{"name": "Color", "value": "crisp-blue"}]},
+    {"id": 84617, "attributes": [{"name": "Color", "value": "magenta"}]},
+    {"id": 84618, "attributes": [{"name": "Color", "value": "navy-blue"}]},
+    {"id": 84619, "attributes": [{"name": "Color", "value": "olive"}]}
+  ]
+}

@@ -1,0 +1,5 @@
+{"resources": {"results": {"products": [
+  {"title": "Apple iPhone 17 Pro Case Clear", "handle": "apple-iphone-17-pro-max-case-clear", "available": true, "price": "15.00", "price_min": "15.00", "price_max": "25.00", "vendor": "Apple", "type": "Cases", "variants": []},
+  {"title": "Apple iPhone 17 Pro", "handle": "apple-iphone-17-pro", "available": true, "price": "1199.00", "price_min": "1199.00", "price_max": "1599.00", "vendor": "Apple", "type": "Phones", "variants": []},
+  {"title": "Apple iPhone 17 Pro Max", "handle": "apple-iphone-17-pro-max", "available": true, "price": "1449.00", "price_min": "1449.00", "price_max": "1899.00", "vendor": "Apple", "type": "Phones", "variants": []}
+]}}}

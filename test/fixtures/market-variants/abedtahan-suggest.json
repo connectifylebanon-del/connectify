@@ -1,0 +1,63 @@
+{
+  "resources": {
+    "results": {
+      "products": [
+        {
+          "title": "DOYERS COVER FOR iPhone 16 Pro",
+          "handle": "doyers-cover-for-iphone-16-pro-1",
+          "available": true,
+          "price": "8.00",
+          "price_min": "8.00",
+          "price_max": "8.00",
+          "vendor": "CHN",
+          "type": "Cases & Covers",
+          "variants": []
+        },
+        {
+          "title": "iPhone 18 Pro 256GB Sim+eSim Active - Burgundy",
+          "handle": "iphone-18-pro-256gb-sim-esim-active-burgundy",
+          "available": true,
+          "price": "1685.00",
+          "price_min": "1685.00",
+          "price_max": "1685.00",
+          "vendor": "APPLE",
+          "type": "",
+          "variants": []
+        },
+        {
+          "title": "iPhone 18 Pro 256GB eSim Not Active - Burgundy",
+          "handle": "iphone-18-pro-256gb-esim-not-active-burgundy",
+          "available": true,
+          "price": "1699.00",
+          "price_min": "1699.00",
+          "price_max": "1699.00",
+          "vendor": "APPLE",
+          "type": "",
+          "variants": []
+        },
+        {
+          "title": "SCREEN PROTECTION FOR - iPhone 16 Pro",
+          "handle": "screen-protection-for-iphone-16-pro",
+          "available": true,
+          "price": "10.00",
+          "price_min": "10.00",
+          "price_max": "10.00",
+          "vendor": "CHN",
+          "type": "Screen Protectors",
+          "variants": []
+        },
+        {
+          "title": "iPhone 18 Pro 1TB eSim Active - Glacier",
+          "handle": "iphone-18-pro-1tb-esim-active-glacier",
+          "available": true,
+          "price": "2495.00",
+          "price_min": "2495.00",
+          "price_max": "2495.00",
+          "vendor": "APPLE",
+          "type": "",
+          "variants": []
+        }
+      ]
+    }
+  }
+}

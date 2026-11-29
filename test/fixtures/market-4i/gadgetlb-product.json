@@ -1,0 +1,10 @@
+{
+  "id": 7001, "title": "Apple iPhone 17 Pro Max", "handle": "apple-iphone-17-pro-max", "vendor": "Apple",
+  "available": true, "price": 144900, "price_min": 144900, "price_max": 189900,
+  "options": [{"name": "Color", "position": 1, "values": ["Silver", "Deep Blue"]}, {"name": "Storage", "position": 2, "values": ["256GB", "512GB"]}],
+  "variants": [
+    {"id": 70011, "title": "Silver / 256GB", "option1": "Silver", "option2": "256GB", "option3": null, "available": true, "price": 144900},
+    {"id": 70012, "title": "Deep Blue / 256GB", "option1": "Deep Blue", "option2": "256GB", "option3": null, "available": false, "price": 145900},
+    {"id": 70013, "title": "Silver / 512GB", "option1": "Silver", "option2": "512GB", "option3": null, "available": true, "price": 189900}
+  ]
+}

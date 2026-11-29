@@ -1,0 +1,16 @@
+[
+  {
+    "id": 51001, "name": "iPhone 17 Pro Max", "type": "variable", "parent": 0,
+    "permalink": "https://classcellulars.com/product/iphone-17-pro-max/",
+    "is_in_stock": true,
+    "prices": {"price": "1450", "regular_price": "1450", "sale_price": "1450", "price_range": null, "currency_code": "USD", "currency_minor_unit": 0},
+    "attributes": [
+      {"name": "Color", "taxonomy": "pa_color", "has_variations": true, "terms": [{"name": "Silver", "slug": "silver"}, {"name": "Deep Blue", "slug": "deep-blue"}]},
+      {"name": "Storage", "taxonomy": "pa_storage", "has_variations": true, "terms": [{"name": "256GB", "slug": "256gb"}]}
+    ],
+    "variations": [
+      {"id": 51002, "attributes": [{"name": "Color", "value": "silver"}, {"name": "Storage", "value": "256gb"}]},
+      {"id": 51003, "attributes": [{"name": "Color", "value": "deep-blue"}, {"name": "Storage", "value": "256gb"}]}
+    ]
+  }
+]
