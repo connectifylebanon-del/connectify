@@ -56,7 +56,7 @@ function startServer() {
   return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server)));
 }
 
-test("hero: the gift box opens by itself, a tap on it opens the builder, and the builder fills the normal cart", async () => {
+test("gift-box story: the real box loads, its button opens the builder, and the builder fills the normal cart", async () => {
   const server = await startServer();
   const browser = await chromium.launch({executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]});
   const writes = [], errors = [];
@@ -68,14 +68,15 @@ test("hero: the gift box opens by itself, a tap on it opens the builder, and the
     await page.route(/fonts\.g|cdn\.shopify|google|storeimages/, route => route.abort());
     await page.route("**/*supabase.co/**", route => { const m = route.request().method(); if (m !== "GET" && m !== "HEAD") writes.push(m + " " + route.request().url()); return route.abort(); });
     await page.goto("http://127.0.0.1:" + server.address().port + "/", {waitUntil: "domcontentloaded", timeout: 60000});
-    await page.waitForFunction(() => document.querySelector(".hero.multi") && (window.__heroFrames || 0) > 5, null, {timeout: 90000});
+    await page.waitForFunction(() => window.__giftReady || window.__giftOff, null, {timeout: 90000});
     await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); });
 
-    // first the closed box, then it opens by itself
-    assert.equal(await page.evaluate(() => window.__hero.model.gift), "boxc");
-    assert.equal(await page.locator("#heroNum span").last().innerText(), "79");
-    await page.waitForFunction(() => window.__hero.model && window.__hero.model.gift === "boxo" && document.querySelector(".hero").dataset.dev === "boxo", null, {timeout: 20000});
-    assert.equal(await page.locator('.hpick .sw[data-dev="boxo"]').getAttribute("aria-pressed"), "true");
+    // the old hero is retired; the gift-box story opens the page with the real box, and its last frame offers the builder
+    assert.equal(await page.locator("header.hero").isVisible(), false);
+    assert.equal(await page.evaluate(() => !!window.__giftReady), true, "the 3D gift box loaded");
+    await page.evaluate(() => { const g = document.getElementById("top"); scrollTo(0, g.offsetTop + g.offsetHeight - innerHeight); });
+    await page.waitForFunction(() => document.querySelector(".gx-end.on"), null, {timeout: 5000});
+    assert.match(await page.locator(".gx-price").innerText(), /\$79/);
 
     // only accessories: no phones, iPads/tablets or laptops, and everything in stock with a price
     const catalog = await page.evaluate(() => giftCatalog().map(x => ({name: x.p.name, sub: x.p.sub, dept: x.p.dept, ok: x.vs.every(v => v.v.ok && v.v.p > 0)})));
@@ -89,23 +90,8 @@ test("hero: the gift box opens by itself, a tap on it opens the builder, and the
     assert.equal(await page.evaluate(() => giftLaptopName("Yesido LP07 Aluminium Folding Laptop Stand")), false, "a laptop stand is an accessory");
     assert.equal(await page.evaluate(() => giftLaptopName("Macbook Pro")), true);
 
-    // tapping an accessory (the earbuds case) in the opened box opens the builder on its department
-    await page.waitForFunction(() => !window.__hero.swapping && performance.now() - window.__hero.model.born > 2500, null, {timeout: 20000});
-    await page.evaluate(() => window.__hero.active = false);   // hold the pose so the tap lands where we aim
-    const target = await page.evaluate(() => {
-      const {THREE: T} = window.HERO3, V = window.__hero, part = V.model.parts.filter(p => p.dept === "audio")[1], r = V.renderer.domElement.getBoundingClientRect();
-      V.scene.updateMatrixWorld(true);
-      const c = new T.Box3().setFromObject(part.o).getCenter(new T.Vector3()).project(V.cam);
-      return {x: r.left + (c.x + 1) / 2 * r.width, y: r.top + (1 - c.y) / 2 * r.height};
-    });
-    await page.mouse.click(target.x, target.y);
-    await page.waitForSelector("#gbModal.on", {timeout: 5000});
-    assert.equal(await page.locator('#gbChips .gbchip[aria-pressed="true"]').getAttribute("data-gbd"), "audio");
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("#gbModal.on"));
-
     // the button opens it too; the $79 minimum holds "Continue" until the box is full
-    await page.click("#giftCta");
+    await page.click(".gx [data-giftbox]");
     await page.waitForSelector("#gbModal.on");
     await page.click('#gbChips .gbchip[data-gbd=""]');
     assert.equal(await page.locator("#gbGo").isDisabled(), true);
@@ -134,7 +120,7 @@ test("hero: the gift box opens by itself, a tap on it opens the builder, and the
 
     // opening the builder again brings the same box back, and a second box replaces the first
     await page.evaluate(() => openCart(false));
-    await page.click("#giftCta");
+    await page.click(".gx [data-giftbox]");
     assert.equal(await page.evaluate(() => GB.sel.length), cart.length - 1);
     await page.click("#gbGo");
     assert.equal(await page.evaluate(() => cart.filter(i => i.kind === "gift").length), 1);

@@ -58,7 +58,7 @@ test("footer says Powered by Connectify and has no demo notice", () => {
   assert.equal(/<link rel="preload" href="models\/iphone\d+pm\.glb/.test(html), false, "no iPhone model is preloaded");
 });
 
-test("the gift box hero needs no 3D credit and downloads no iPhone model", async () => {
+test("the gift-box story needs no 3D credit and downloads only the gift box model", async () => {
   const server = await startServer();
   const browser = await chromium.launch({
     headless: true,
@@ -77,7 +77,7 @@ test("the gift box hero needs no 3D credit and downloads no iPhone model", async
         return route.abort();
       });
       await page.goto(origin, {waitUntil: "domcontentloaded", timeout: 60000});
-      await page.waitForFunction(() => document.querySelector(".hero.multi") && typeof heroPick === "function", null, {timeout: 60000});
+      await page.waitForFunction(() => document.querySelector(".gx") && (window.__giftReady || window.__giftOff), null, {timeout: 60000});
       await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); });
 
       const footer = await page.locator("footer .concept").innerText();
@@ -87,18 +87,10 @@ test("the gift box hero needs no 3D credit and downloads no iPhone model", async
       assert.equal(/not a live|this store is not live|prototype|demo/i.test(footer), false);
       assert.equal(footer.includes("Majdy"), false);
       assert.equal(await page.locator("#heroCredit").isVisible(), false);
-      assert.deepEqual(await page.locator(".hpick .sw").evaluateAll(buttons => buttons.map(b => b.dataset.dev)), ["boxc", "boxo"]);
-
-      await page.locator('.hpick .sw[data-dev="boxo"]').click();
-      await page.waitForFunction(() => document.querySelector(".hero").dataset.dev === "boxo");
-      assert.equal(await page.locator("#heroCredit").isVisible(), false);
-      await page.locator('.hpick .sw[data-dev="boxc"]').click();
-      await page.waitForFunction(() => document.querySelector(".hero").dataset.dev === "boxc");
-      assert.equal(await page.locator("#heroCredit").isVisible(), false);
       await page.close();
     }
     assert.deepEqual(writes, []);
-    assert.deepEqual(models, [], "the hero never downloads an iPhone model");
+    assert.equal(models.every(url => /\/models\/connectify-gift-box\.glb/.test(url)), true, "the page never downloads an iPhone model: " + models.join(", "));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
