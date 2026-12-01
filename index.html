@@ -2053,6 +2053,11 @@ html.refract.gx-live .nav.lg{-webkit-backdrop-filter:blur(18px) saturate(1.6);ba
 @media (max-width:640px){.gx-obox{width:82vw}}
 /* the story and the box offer meet the photo strip with no seam */
 .gx,.gx-offer,.lp-strip3,#landing{margin-block:0}
+/* iPhones draw these sections on fractional pixels and left a hairline of the light page between them:
+   each dark section now tucks 1px under the one above it, so no gap can open */
+.gx-offer{margin-top:-1px!important}
+.lp-strip3{margin-top:-1px!important;position:relative;z-index:1;box-shadow:0 -2px 0 #050505}
+#landing{background:linear-gradient(#050505,#050505) top/100% 4px no-repeat}
 .lp-strip3{display:grid;line-height:0;background:#050505}
 .lp-strip3 img{display:block}
 .lp-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:-18px 0 clamp(28px,3.4vw,48px);font:400 17px/1.4 var(--lp-font)}
