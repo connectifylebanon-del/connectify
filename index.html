@@ -2494,6 +2494,46 @@ button,input,select,textarea,optgroup{font-family:inherit}
 /* the announcement ribbon under the header is retired */
 #announce{display:none!important}
 .mdg.flat{text-decoration:none}
+/* ===== phone menu: full screen under the header bar, as on apple.com ===== */
+#mDrawer.gm{position:fixed;top:48px;left:0;right:0;bottom:0;z-index:90}
+#mDrawer.gm .mdscrim,#mDrawer.gm .mdhead{display:none}
+#mDrawer.gm .mdpanel{position:absolute;inset:0;width:auto;border:0;transform:none;opacity:0;transition:opacity .28s ease;display:block;
+  background:rgba(250,250,252,.985);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+html:not([data-theme=light]) #mDrawer.gm .mdpanel{background:rgba(22,22,23,.985)}
+#mDrawer.gm.on .mdpanel{opacity:1}
+#mDrawer.gm .mdbody{position:relative;height:100%;padding:0;overflow:hidden;display:block}
+.gm-pane{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 34px 56px;font-family:var(--lp-font);color:#1D1D1F}
+html:not([data-theme=light]) .gm-pane{color:#F5F5F7}
+.gm-pane>*,.gm-pane .gm-sec>*{opacity:0;animation:gmItem .42s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*22ms + 60ms)}
+.gm-pane .gm-sec,.gm-pane .gm-list{opacity:1;animation:none}
+#mDrawer .gm-pane section.gm-sec{padding:0;margin:0}
+.gm-pane .gm-list>*{opacity:0;animation:gmItem .42s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*28ms + 60ms)}
+@keyframes gmItem{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.gm-pane.in-r{animation:gmInR .38s cubic-bezier(.2,.7,.2,1)}.gm-pane.in-l{animation:gmInL .38s cubic-bezier(.2,.7,.2,1)}
+.gm-pane.out-l{animation:gmOutL .32s ease forwards;pointer-events:none}.gm-pane.out-r{animation:gmOutR .32s ease forwards;pointer-events:none}
+@keyframes gmInR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes gmInL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes gmOutL{to{opacity:0;transform:translateX(-36px)}}
+@keyframes gmOutR{to{opacity:0;transform:translateX(36px)}}
+.gm-big{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:8px 0;margin:0;border:0;background:none;color:inherit;
+  font:500 28px/1.18 var(--lp-font)!important;letter-spacing:-.015em;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gm-big .gm-chev{flex:none;color:#86868B;opacity:.7}
+.gm-pane .mdi{display:block;width:100%;padding:7px 0;margin:0;border:0;border-radius:0;background:none!important;color:inherit;
+  font:500 17px/1.3 var(--lp-font)!important;letter-spacing:-.01em;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gm-pane .mdi.mdsec,.gm-pane .gm-h{padding:26px 0 8px;font:400 12px/1.3 var(--lp-font)!important;letter-spacing:0;text-transform:none;color:#6E6E73}
+.gm-pane .gm-first .mdsec{padding-top:6px}
+.gm-pane .gm-small{font:400 14px/1.4 var(--lp-font)!important;color:#6E6E73;padding-top:12px}
+html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .gm-pane .gm-h,html:not([data-theme=light]) .gm-pane .gm-small{color:#86868B}
+.gm-title{font:500 28px/1.18 var(--lp-font);letter-spacing:-.015em;margin:4px 0 0}
+.gm-quick{margin-top:34px}
+.gm-quick .gm-i{font:400 14px/1.4 var(--lp-font)!important;padding:6px 0}
+.gm-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:36px;margin:-8px 0 6px -14px;border:0;background:none;color:#86868B;cursor:pointer}
+.gm-back .gm-chev{transform:rotate(180deg);width:10px;height:17px}
+/* the burger becomes a cross while the menu is open */
+.nav.nav .burger span{transition:transform .3s ease}
+.nav.nav .burger[aria-expanded=true] span:nth-child(1){transform:translateY(3.25px) rotate(45deg)}
+.nav.nav .burger[aria-expanded=true] span:nth-child(2){transform:translateY(-3.25px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.gm-pane,.gm-pane *{animation:none!important;opacity:1!important}}
 .mdg.mdsub{margin:0 0 0 12px}
 .mdg.mdsub>summary{font-size:15px;padding:12px}
 .mdg.mdsub[open]>summary{background:rgba(127,127,127,.08)}
@@ -9951,22 +9991,58 @@ mega.addEventListener("click",e=>{const k=e.target.closest("[data-pick]");if(k){
 addEventListener("scroll",()=>{if(!mega.hidden)closeMega()},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeMega();closeDrawer()}});
 document.addEventListener("click",e=>{if(!mega.hidden&&!e.target.closest("#megaMenu,#catbar"))closeMega()});
-/* ---- phone drawer ---- */
-const dr=$("mDrawer"),burger=$("burgerBtn");
-function renderDrawer(){const g=navGroups();
-  const secsHTML=secs=>secs.map(sec=>`${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("");
-  /* Accessories on the phone works like the desktop flyout: first Apple, Samsung or Others, then that choice's categories */
-  const accHTML=x=>[["apple","Apple"],["samsung","Samsung"],["","Others"]].map(([e,l])=>`<details class="mdg mdsub"><summary>${l}</summary>${secsHTML(e?accSecs(e):x.secs)}${e?`<button type="button" class="mdi small" data-cat="all" data-eco="${e}">Shop all ${l} accessories</button>`:""}</details>`).join("");
-  $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${x.accMenu?accHTML(x):secsHTML(x.secs)}</details>`).join("")
-    +`<a class="mdg flat" href="/trade-in" data-mlink>Trade-in</a><a class="mdg flat" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Contact us</a>`
-    +`<div class="mdlinks"><a href="/shop" data-mlink>Shop everything</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
-function openDrawer(){renderDrawer();dr.hidden=false;requestAnimationFrame(()=>dr.classList.add("on"));burger.setAttribute("aria-expanded","true");document.documentElement.style.overflow="hidden"}
-function closeDrawer(){if(dr.hidden)return;dr.classList.remove("on");burger.setAttribute("aria-expanded","false");document.documentElement.style.overflow="";setTimeout(()=>{if(!dr.classList.contains("on"))dr.hidden=true},320)}
-burger.onclick=()=>dr.hidden?openDrawer():closeDrawer();
+/* ---- phone menu: apple.com's full-screen menu. Big words; a tap slides to that section's own page, with a back arrow.
+   Opening adds one step to the browser history, so the phone's back gesture closes it; picking something closes it
+   first and then opens the page, so no dead step is left behind. ---- */
+const dr=$("mDrawer"),burger=$("burgerBtn");dr.classList.add("gm");
+let gmStack=[],gmPending=null,gmPushed=false;
+const CHEV=`<svg class="gm-chev" width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const GM_GROUP={apple:"Apple",samsung:"Samsung",used:"Used"},GM_ACC=[["apple","Apple"],["samsung","Samsung"],["others","Others"]];
+function gmItem(sec,it,cls,i){const st=` style="--i:${i}"`,lab=esc(it.label);
+  if(it.href)return /^https?:/.test(it.href)?`<a class="${cls}" href="${esc(it.href)}" target="_blank" rel="noopener"${st}>${lab}</a>`:`<button type="button" class="${cls}" data-href="${esc(it.href)}"${st}>${lab}</button>`;
+  if(it.pid)return `<button type="button" class="${cls}" data-pid="${esc(it.pid)}"${st}>${lab}</button>`;
+  return `<button type="button" class="${cls}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}${st}>${lab}</button>`}
+function gmHead(sec,i){const st=` style="--i:${i}"`;
+  return sec.cat?`<button type="button" class="mdi mdsec gm-h" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}${st}>${esc(sec.title)}</button>`
+    :sec.href?`<button type="button" class="mdi mdsec gm-h" data-href="${esc(sec.href)}"${st}>${esc(sec.title)}</button>`:`<p class="mdi mdsec gm-h"${st}>${esc(sec.title)}</p>`}
+function gmSecs(secs,firstBig){let i=0;
+  return secs.map((sec,k)=>{const big=firstBig&&k==0;return `<section class="gm-sec${big?" gm-first":""}">${gmHead(sec,i++)}${sec.items.map(it=>gmItem(sec,it,big&&!it.small?"gm-big":"mdi gm-i"+(it.small?" gm-small":""),i++)).join("")}</section>`}).join("")}
+function gmPane(key){const g=navGroups(),grp=l=>g.find(x=>x.label==l);
+  if(key=="root")return `<nav class="gm-list" aria-label="Menu">${[["apple","Apple"],["samsung","Samsung"],["used","Used"],["acc","Accessories"]].map(([k,l],i)=>`<button type="button" class="gm-big" data-go="${k}" style="--i:${i}">${l}${CHEV}</button>`).join("")}
+      <button type="button" class="gm-big" data-href="/trade-in" style="--i:4">Trade-in</button><a class="gm-big" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="--i:5">Contact us</a></nav>
+    <div class="gm-quick" style="--i:6"><p class="gm-h">Quick links</p><button type="button" class="mdi gm-i" data-href="/shop">Shop everything</button><button type="button" class="mdi gm-i" data-href="/how-to-order">How to order</button><a class="mdi gm-i" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`;
+  if(GM_GROUP[key]){const x=grp(GM_GROUP[key]);return x?gmSecs(x.secs,true):""}
+  if(key=="acc")return `<p class="mdi mdsec gm-h" style="--i:0">Accessories</p>`+GM_ACC.map(([k,l],i)=>`<button type="button" class="gm-big" data-go="acc-${k}" style="--i:${i+1}">${l}${CHEV}</button>`).join("");
+  if(key.indexOf("acc-")==0){const e=key.slice(4),x=grp("Accessories");if(!x)return"";
+    if(e=="others")return `<p class="gm-title" style="--i:0">All accessories</p>`+gmSecs(x.secs,false);
+    return `<p class="gm-title" style="--i:0">${ECO_NAME[e]} accessories</p>`+gmSecs(accSecs(e),false)+`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-cat="all" data-eco="${e}">Shop all ${ECO_NAME[e]} accessories</button></section>`}
+  return ""}
+function gmShow(key,dir){const v=$("mdBody"),old=v.querySelector(".gm-pane.on"),p=document.createElement("div");
+  p.className="gm-pane on"+(dir>0?" in-r":dir<0?" in-l":"");p.setAttribute("data-key",key);
+  p.innerHTML=(gmStack.length>1?`<button type="button" class="gm-back" data-gmback aria-label="Back">${CHEV}</button>`:"")+gmPane(key);
+  v.appendChild(p);
+  if(old){old.classList.remove("on");old.classList.add(dir<0?"out-r":"out-l");setTimeout(()=>old.remove(),420)}}
+function gmGo(key){gmStack.push(key);gmShow(key,1)}
+function gmBack(){if(gmStack.length<2)return;gmStack.pop();gmShow(gmStack[gmStack.length-1],-1)}
+function renderDrawer(){gmStack=["root"];$("mdBody").innerHTML="";gmShow("root",0)}
+function openDrawer(){renderDrawer();dr.hidden=false;requestAnimationFrame(()=>dr.classList.add("on"));burger.setAttribute("aria-expanded","true");burger.setAttribute("aria-label","Close menu");document.documentElement.style.overflow="hidden";
+  try{history.pushState(Object.assign({},history.state,{gm:1}),"");gmPushed=true}catch(e){gmPushed=false}}
+/* closes the menu; `then` runs once the menu's history step is gone (so a page it opens lands in the right place) */
+function closeDrawer(then){if(!dr.classList.contains("on")){if(typeof then=="function")then();return}
+  dr.classList.remove("on");burger.setAttribute("aria-expanded","false");burger.setAttribute("aria-label","Open menu");document.documentElement.style.overflow="";
+  setTimeout(()=>{if(!dr.classList.contains("on"))dr.hidden=true},320);
+  if(gmPushed){gmPushed=false;gmPending=typeof then=="function"?then:null;history.back()}
+  else if(typeof then=="function")then()}
+addEventListener("popstate",()=>{if(gmPending){const f=gmPending;gmPending=null;setTimeout(f,0);return}
+  if(gmPushed&&dr.classList.contains("on")){gmPushed=false;closeDrawer()}});
+window.gmOpen=key=>{if(!dr.classList.contains("on"))openDrawer();if(key&&key!="root"){if(key.indexOf("acc-")==0)gmGo("acc");gmGo(key)}};
+burger.onclick=()=>dr.classList.contains("on")?closeDrawer():openDrawer();
 dr.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")){closeDrawer();return}
-  const f=e.target.closest("[data-mfi]");if(f){flat(FLAT[+f.dataset.mfi]);return}
-  const p=e.target.closest("[data-pid]");if(p){closeDrawer();openPH(p.dataset.pid);return}
-  const b=e.target.closest("[data-cat]");if(b){go(b.dataset.cat,b.dataset.sub||null,null,b.dataset.eco||"");return}
+  if(e.target.closest("[data-gmback]")){gmBack();return}
+  const k=e.target.closest("[data-go]");if(k){gmGo(k.dataset.go);return}
+  const h=e.target.closest("[data-href]");if(h){const u=h.dataset.href;closeDrawer(()=>window.cxNav?cxNav(u):location.assign(u));return}
+  const p=e.target.closest("[data-pid]");if(p){const id=p.dataset.pid;closeDrawer(()=>openPH(id));return}
+  const b=e.target.closest("[data-cat]");if(b){const c=b.dataset.cat,sb=b.dataset.sub||null,ec=b.dataset.eco||"";closeDrawer(()=>go(c,sb,null,ec));return}
   if(e.target.closest("a[href]"))closeDrawer()});
 renderBar();
 window.menuRefresh=renderBar;

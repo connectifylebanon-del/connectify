@@ -149,6 +149,30 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     const usedS = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "samsung").length);
     assert.equal(await page.locator(".us-card").count(), usedS);
 
+    // phone menu: full screen, big words, each section slides in with a back arrow; picking leaves no extra history step
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(base + "/shop-iphone", {waitUntil: "domcontentloaded"});
+    await ready();
+    const h0 = await page.evaluate(() => history.length);
+    await page.click("#burgerBtn");
+    assert.deepEqual(await page.locator(".gm-pane.on .gm-list .gm-big").allInnerTexts(), ["Apple", "Samsung", "Used", "Accessories", "Trade-in", "Contact us"]);
+    await page.click('.gm-pane.on [data-go="apple"]');
+    assert.equal(await page.locator(".gm-pane.on .gm-first .gm-big").count(), 5, "the iPhones sold new, in big type");
+    await page.click(".gm-pane.on [data-gmback]");
+    await page.click('.gm-pane.on [data-go="acc"]');
+    await page.click('.gm-pane.on [data-go="acc-apple"]');
+    await page.locator(".gm-pane.on .mdi[data-sub]").first().click();
+    await page.waitForFunction(() => location.pathname === "/shop" && !document.querySelector("#mDrawer").classList.contains("on"));
+    assert.match(await page.locator("#countLine").innerText(), /Apple accessor/);
+    assert.equal(await page.evaluate(() => history.length), h0 + 1, "one step for the page, none left over by the menu");
+    await page.goBack();
+    await page.waitForFunction(() => location.pathname === "/shop-iphone");
+    await page.click("#burgerBtn");
+    await page.goBack();
+    await page.waitForFunction(() => !document.querySelector("#mDrawer").classList.contains("on"));
+    assert.equal(new URL(page.url()).pathname, "/shop-iphone", "the back gesture closes the menu and stays on the page");
+    await page.setViewportSize({width: 1280, height: 800});
+
     // Back returns to the exact spot on the home page the visitor left from
     await page.goto(base + "/", {waitUntil: "domcontentloaded"});
     await ready();

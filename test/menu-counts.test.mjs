@@ -80,12 +80,13 @@ test("menu counts include every visible listing and ignore stock", async () => {
     drawer.hidden = true;
     drawer.classList.remove("on");
     document.querySelector("#burgerBtn").click();
-    const mobile = [...document.querySelectorAll("#mdBody .mdg")].map(group => {
-      const summary = group.querySelector("summary");
+    // the phone menu: Accessories -> Others is the full list of categories
+    gmOpen("acc-others");
+    const mobile = [document.querySelector("#mdBody .gm-pane.on")].map(group => {
       return {
-        label: summary ? summary.childNodes[0].textContent.trim() : "",
-        n: summary ? badge(summary) : "",
-        secs: [...group.querySelectorAll(".mdsec")].map(sec => ({
+        label: "Accessories",
+        n: "",
+        secs: [...group.querySelectorAll(".mdsec")].filter(sec => sec.dataset.cat).map(sec => ({
           cat: sec.dataset.cat,
           n: badge(sec),
           label: sec.textContent.trim(),
@@ -279,6 +280,7 @@ test("menu counts include every visible listing and ignore stock", async () => {
     drawer.hidden = true;
     drawer.classList.remove("on");
     document.querySelector("#burgerBtn").click();
+    gmOpen("acc-others");
     const gamingMobile = [...document.querySelectorAll("#mdBody .mdi")].find(b => b.dataset.cat === "gaming" && b.dataset.sub === sub && !b.classList.contains("mdsec"));
     const read = el => el ? (el.querySelector("span") ? el.querySelector("span").textContent.trim() : "") : null;
     const availHead = [...document.querySelectorAll("#megaMenu .mh")].find(b => b.dataset.cat === availDept);
