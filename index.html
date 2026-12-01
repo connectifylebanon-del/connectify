@@ -11577,9 +11577,7 @@ function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.
 const famName=f=>f.map(x=>x.name).join(" & ");
 function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=shopAHTML()}
 function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
-    cur3=fams.map(f=>f.filter(x=>NEWS.includes(x.id))).filter(f=>f.length).sort((a,b)=>NEWS.indexOf(a[0].id)-NEWS.indexOf(b[0].id)),
-    older=fams.filter(f=>!f.some(x=>NEWS.includes(x.id)));
-  const top=tradeTop(),used=usedUnits("apple").sort((a,b)=>(a.p||1e9)-(b.p||1e9)).slice(0,8);
+    cur3=fams.map(f=>f.filter(x=>NEWS.includes(x.id))).filter(f=>f.length).sort((a,b)=>NEWS.indexOf(a[0].id)-NEWS.indexOf(b[0].id));
   const card=f=>{const m=f[0],fp=famFrom(f),isNew=f.some(x=>x.tag);return `<article class="sa-card">
       ${isNew?`<p class="sa-new">${f.some(x=>x.tag=="New")?"New":esc(m.tag||"New")}</p>`:`<p class="sa-new sa-blank">&nbsp;</p>`}
       <h3>${esc(famName(f))}</h3>
@@ -11594,13 +11592,10 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
       <h1>Shop<br>iPhone</h1>
             <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div>
     </header>
-    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saUsed">Used iPhone</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
+    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
   </div>
   <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
-    ${older.length?`<div class="bp-wrap"><p class="sa-older"><span>Looking for another model? Find it used.</span>${older.map(f=>`<a href="/used-iphone?model=${f.map(x=>x.id).join(",")}">${esc(famName(f).replace(/ & iPhone /g," & "))}</a>`).join("")}</p></div>`:""}</section>
-  <section class="sa-sec" id="saUsed"><div class="bp-wrap"><h2><b>Used iPhone.</b> Save more on the iPhone you want.</h2></div>
-    ${used.length?rail("saRailUsed",used.map(u=>{const m=modelById(u.m);return `<a class="sa-mini" href="/used-iphone"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><b>${esc(m.name)}</b><span>${fmtGB(u.st)}, ${esc(u.c)}, ${esc(CONDS[u.cond]?CONDS[u.cond].label:"")}</span><em>${u.p>0?fmt$(u.p):"Price on WhatsApp"}</em></a>`}).join("")+`<a class="sa-mini sa-more" href="/used-iphone"><b>See all used iPhone</b><em>&#8250;</em></a>`)
-    :`<div class="bp-wrap"><a class="sa-link" href="/used-iphone">See used iPhone</a></div>`}</section>
+</section>
   <section class="sa-sec" id="saWhy"><div class="bp-wrap"><h2><b>The Connectify experience.</b> Buying an iPhone, made easy.</h2>
     <div class="sa-why">
       <div><h3>Delivered across Lebanon</h3><p>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}. 7 days a week.</p></div>
