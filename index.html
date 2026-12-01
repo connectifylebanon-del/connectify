@@ -2064,7 +2064,7 @@ html:not([data-theme=light]) .lp-links a{color:#E3A3AC}
 @media (max-width:640px){.announce{font-size:12px;padding:9px 14px;line-height:1.4}
   .bs-bar .bp-wrap{gap:10px;padding-block:10px}.bs-name{min-width:0}.bs-name h1{font-size:19px}.bs-name p,.bs-badge,.bs-price small{display:none}.bs-price b{font-size:17px}.bs-bar .cxb{min-height:36px;padding:0 16px}
   .ua-tools{flex-wrap:wrap;gap:10px 16px}.ua-sort{font-size:0}.ua-sort select{font-size:13px}
-  .us-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.us-filters label{flex-direction:column;align-items:flex-start;gap:2px}.us-count{grid-column:1/-1;margin-left:0}}
+}
 /* page switching */
 html[data-page=buy] body,html[data-page=used] body{background:#fff}
 html:not([data-theme=light])[data-page=buy] body,html:not([data-theme=light])[data-page=used] body{background:#000}
@@ -2218,6 +2218,30 @@ html:not([data-theme=light]) .bp-s{--c-sel:#fff}
 @media (max-width:1000px){.bs-grid{grid-template-columns:1fr}.bs-gal{position:relative;top:0}.bs-pay,.bs-incl{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.bs-pay,.bs-incl{grid-template-columns:1fr}.bs-bar .bp-wrap{min-height:0}.bs-price{align-items:flex-start}.bs-sumr{width:100%;justify-content:space-between}}
 
+/* Back pill: at the top of every page, and floating bottom-left once that one scrolls away */
+.cxback-top{background:transparent;padding-top:16px}
+html[data-page=buy] .cxback-top,html[data-page=used] .cxback-top{background:#fff}
+html:not([data-theme=light])[data-page=buy] .cxback-top,html:not([data-theme=light])[data-page=used] .cxback-top{background:#000}
+.cxback-top .bp-wrap{max-width:1260px}
+.cxback{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px 0 12px;border-radius:999px;font:500 14px/1 var(--lp-font);text-decoration:none;
+  background:#F5F5F7;color:#1D1D1F;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:background .2s}
+.cxback::before{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
+.cxback:hover{background:#E8E8ED}
+html:not([data-theme=light]) .cxback{background:#1D1D1F;color:#F5F5F7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+html:not([data-theme=light]) .cxback:hover{background:#2C2C2E}
+.cxback-fl{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:60;height:44px;padding:0 18px 0 14px;font-size:15px;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s}
+.cxback-fl.on{opacity:1;transform:none;pointer-events:auto}
+.cxback-top[hidden],.cxback-fl[hidden]{display:none!important}
+html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
+/* Samsung page: every Galaxy we carry, grouped by series */
+.bs-tabs .bp-wrap{flex-wrap:wrap;gap:6px 34px;align-items:baseline;padding-block:6px}
+.bs-tg{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.bs-tl{white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute)}
+.bs-tabs a{padding:10px 0 9px}
+.bs-usedlink{margin-left:auto;color:var(--c-acc)!important}.bs-usedlink::after{content:" \203A"}
+@media (max-width:760px){.bs-tabs .bp-wrap{flex-wrap:nowrap;overflow-x:auto;gap:22px}.bs-tg{flex-wrap:nowrap;gap:16px}.bs-usedlink{margin-left:0}}
+.lp-used-s img{width:min(100%,820px)}
 /* ===================== used iPhone (Apple refurbished style) ===================== */
 .ua-local{border-bottom:1px solid var(--c-line)}
 .ua-local .bp-wrap{display:flex;justify-content:space-between;align-items:center;height:52px}
@@ -2261,29 +2285,38 @@ html:not([data-theme=light]) .ua-card img{mix-blend-mode:normal}
 @media (max-width:640px){.ua-hero{grid-template-columns:1fr}.ua-grid{grid-template-columns:1fr 1fr}.ua-card{padding:18px 12px}.ua-whygrid{grid-template-columns:1fr}.ua-acts .cxb-main{width:100%}}
 
 /* ===================== used Galaxy (Samsung listing style) ===================== */
-.us-head{padding:clamp(36px,5vw,64px) 0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.us-head{padding:clamp(28px,4vw,56px) 0 clamp(24px,3vw,40px)}
 .us-head h1{font:700 clamp(34px,3.6vw,52px)/1.08 var(--lp-font);letter-spacing:-.02em}
-.us-head p{font-size:16px;color:var(--c-mute);margin-top:10px!important}
-.us-chips{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0 20px}
-.us-chips button{min-height:40px;padding:0 20px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.us-chips button[aria-pressed=true]{background:var(--c-ink);color:var(--c-bg);border-color:var(--c-ink)}
-.us-filters{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line);font-size:13px}
-.us-filters label{display:flex;gap:6px;align-items:center}.us-filters label>span{color:var(--c-mute)}
-.us-count{margin-left:auto;font-weight:600}
-.us-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:24px}
-.us-card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--c-alt);border-radius:20px;padding:22px 20px}
-.us-tag{position:absolute;top:16px;left:16px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--c-bg);border-radius:999px;padding:4px 10px}
-.us-pic{aspect-ratio:1/1;display:grid;place-items:center;margin-bottom:12px}.us-pic img{width:84%;height:84%;object-fit:contain;mix-blend-mode:multiply}
+.us-head>p{font-size:16px;color:var(--c-mute);margin-top:10px!important}
+.us-new{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.us-new a{color:var(--c-acc);text-decoration:none}.us-new a::after{content:" \203A"}
+.us-band{background:#F4F4F4;padding:6px 0 clamp(48px,6vw,80px)}
+html:not([data-theme=light]) .us-band{background:#0E0E10}
+.us-series{display:flex;justify-content:center;gap:clamp(18px,3vw,36px);flex-wrap:wrap;padding:18px 0 22px}
+.us-series button{background:none;border:0;padding:6px 2px;font:600 15px/1 var(--lp-font);color:var(--c-ink);cursor:pointer;border-bottom:2px solid transparent}
+.us-series button[aria-selected=true]{border-bottom-color:var(--c-ink)}
+.us-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:22px;font-size:14px}
+.us-pill{display:inline-flex;align-items:center;height:42px;padding:0 6px 0 16px;border-radius:8px;background:var(--c-bg);border:1px solid #DDDDDD}
+html:not([data-theme=light]) .us-pill{border-color:#2C2C2E}
+.us-pill select{border:0;background:none;color:var(--c-ink);font:600 14px/1 var(--lp-font);height:100%;padding-right:8px;cursor:pointer}
+.us-count{margin-left:auto;color:var(--c-mute)}
+.us-viewall{height:42px;padding:0 22px;border-radius:999px;border:1px solid var(--c-ink);background:transparent;color:var(--c-ink);font:600 14px/1 var(--lp-font);cursor:pointer}
+.us-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.us-card{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--c-bg);border:1px solid #E5E5E5;border-radius:20px;padding:22px 22px 24px}
+html:not([data-theme=light]) .us-card{border-color:#1F1F22;background:#161617}
+.us-card h3{font:600 20px/1.25 var(--lp-font);letter-spacing:-.01em;padding-right:70px}
+.us-tag{position:absolute;top:22px;right:18px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--c-alt);border-radius:999px;padding:4px 10px}
+.us-pic{aspect-ratio:1/1;display:grid;place-items:center;margin:10px 0 6px}.us-pic img{width:86%;height:86%;object-fit:contain;mix-blend-mode:multiply}
 html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
-.us-card h3{font-size:17px;font-weight:700}
-.us-meta{display:flex;align-items:center;gap:8px;font-size:13px}.us-meta i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.us-dots{display:flex;justify-content:center;gap:10px;margin-bottom:8px!important}.us-dots i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--c-bg),0 0 0 3px var(--c-ink)}
+.us-meta{font-size:14px}
 .us-facts{font-size:12px;color:var(--c-mute)}.us-note{font-size:12px;color:var(--c-acc)}
 .us-price{font-size:20px;font-weight:700;margin-top:6px!important}
 .us-acts{display:grid;gap:8px;margin-top:12px}
-.us-acts .cxb{min-height:40px;font-size:14px}
+.us-acts .cxb{min-height:42px;font-size:14px}
 @media (max-width:1100px){.us-grid{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:800px){.us-grid{grid-template-columns:repeat(2,1fr)}.us-count{margin-left:0}}
-@media (max-width:480px){.us-grid{grid-template-columns:1fr}}
+@media (max-width:800px){.us-grid{grid-template-columns:repeat(2,1fr);gap:12px}.us-count{margin-left:0;width:100%}}
+@media (max-width:480px){.us-grid{grid-template-columns:1fr}.us-series{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
@@ -2478,6 +2511,12 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
         <a class="lp-btn" href="/shop?cat=all">Explore</a>
       </div>
     </div>
+    <div class="lp-card lp-used lp-used-s">
+      <h3>Shop used Galaxy</h3>
+      <img src="img/landing/galaxy-used-fan.webp" alt="Used Galaxy phones: Galaxy S25, Z Flip and S25 Ultra" width="1100" height="360" loading="lazy" decoding="async">
+      <p>Every used Galaxy is checked by us, graded honestly and covered by warranty, so your budget goes further.</p>
+      <a class="lp-btn" href="/used-samsung">Explore</a>
+    </div>
   </section>
 
   <section class="lp-strip lp-strip4" aria-label="Accessories">
@@ -2487,7 +2526,7 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
     <img src="img/landing/acc-skate.webp" alt="Skating with a phone in hand" width="800" height="1200" loading="lazy" decoding="async">
   </section>
 
-  <section class="lp-sec" aria-labelledby="lpTrade">
+  <section class="lp-sec" id="lp-trade" aria-labelledby="lpTrade">
     <div class="lp-card lp-trade">
       <div>
         <p class="lp-eyebrow">Trade-in</p>
@@ -2512,6 +2551,8 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 </div>
 
 
+<div class="cxback-top" id="cxBackTop" hidden><div class="bp-wrap"><a class="cxback" href="/" data-back aria-label="Back to the home page">Back</a></div></div>
+<a class="cxback cxback-fl" id="cxBackFl" href="/" data-back aria-label="Back to the home page" hidden>Back</a>
 <main id="cxPage" class="cxpage" hidden></main>
 
 <div class="cxroute" data-route="shop" hidden>
@@ -10935,6 +10976,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
    Front end only: the pages read the store's existing catalogue and stock, and a phone goes into the same cart as before. */
 (function(){
 const $i=id=>document.getElementById(id);
+const jump=y=>scrollTo({top:y,left:0,behavior:"instant"});   // the site scrolls smoothly by default; page changes must not glide
 const page=$i("cxPage");if(!page)return;
 const slug=s=>String(s).toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const home=()=>[document.getElementById("top"),document.querySelector(".gx-offer"),$i("landing")].filter(Boolean);
@@ -10960,6 +11002,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
 let cur={k:"home"};
 function setVisible(r){
   const isHome=r.k=="home";
+  const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
   page.hidden=!(r.k=="buy"||r.k=="used");
@@ -10972,17 +11015,25 @@ function show(r,opts){opts=opts||{};cur=r;shownAt=location.pathname+location.sea
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New, sealed, official warranty, delivered anywhere in Lebanon.`)}
   else if(r.k=="used"){renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.")}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
-  if(!opts.keepScroll){const h=opts.hash&&document.getElementById(opts.hash);
+  if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
+    jump(y);requestAnimationFrame(()=>{jump(y);setTimeout(()=>{jump(y);document.documentElement.style.scrollBehavior=se},60)})}
+  else if(!opts.keepScroll){const h=opts.hash&&document.getElementById(opts.hash);
     const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
-    if(h)setTimeout(()=>{const nav=document.querySelector(".nav");scrollTo(0,h.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight+20:80))},30);else scrollTo(0,0);
+    if(h)setTimeout(()=>{const nav=document.querySelector(".nav");jump(h.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight+20:80))},30);else jump(0);
     document.documentElement.style.scrollBehavior=se}
   sizeVars()}
+/* where the visitor was on the home page when they left it, so Back can return them to that exact spot */
+try{history.scrollRestoration="manual"}catch(e){}   // the pages restore their own scroll, so the browser must not jump afterwards
+let homeY=null;try{const v=sessionStorage.getItem("cx-homeY");if(v!=null)homeY=+v}catch(e){}
+function rememberHome(){if(cur.k!="home")return;homeY=scrollY;try{sessionStorage.setItem("cx-homeY",String(homeY))}catch(e){}}
 function nav(url,opts){const u=new URL(url,location.href),r=resolve(u.pathname);if(!r){location.href=u.href;return}
-  if(u.pathname+u.search!=location.pathname+location.search||(opts&&opts.replace))history[opts&&opts.replace?"replaceState":"pushState"](null,"",u.pathname+u.search+u.hash);
+  const moving=u.pathname+u.search!=location.pathname+location.search;
+  if(moving&&!(opts&&opts.replace)){rememberHome();try{history.replaceState(Object.assign({},history.state,{y:scrollY}),"")}catch(e){}}
+  if(moving||(opts&&opts.replace))history[opts&&opts.replace?"replaceState":"pushState"]({from:cur.k=="home"?"home":cur.k},"",u.pathname+u.search+u.hash);
   show(r,Object.assign({q:u.searchParams,hash:u.hash.slice(1)},opts||{}))}
 window.cxNav=nav;
 /* the store's own code asks for a section by id (shop, trade, grades): show its page first and hand the element back */
-window.cxShow=id=>{const want=ID2PATH[id];if(want&&!(cur.k=="sec"&&"/"+cur.r==want)){history.pushState(null,"",want);show(resolve(want),{keepScroll:true})}return document.getElementById(id)};
+window.cxShow=id=>{const want=ID2PATH[id];if(want&&!(cur.k=="sec"&&"/"+cur.r==want)){rememberHome();try{history.replaceState(Object.assign({},history.state,{y:scrollY}),"")}catch(e){}history.pushState({from:cur.k=="home"?"home":cur.k},"",want);show(resolve(want),{keepScroll:true})}return document.getElementById(id)};
 /* a phone opens its own buy page; the old popup stays for order links and accessories */
 window.cxOpenPhonePage=(id,color)=>{const m=typeof modelById=="function"&&modelById(id);if(!m){if(typeof openPhone=="function")openPhone(id,color);return}
   nav("/"+buySlug(m)+(color?"?color="+encodeURIComponent(color):""))};
@@ -10990,6 +11041,7 @@ window.cxOpenPhonePage=(id,color)=>{const m=typeof modelById=="function"&&modelB
 /* links: same-site pages move without a reload; old #section links find their new page */
 document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest("a[href]");if(!a||a.target&&a.target!="_self"||a.hasAttribute("download"))return;
+  if(a.hasAttribute("data-back")){e.preventDefault();goBack();return}
   const href=a.getAttribute("href");
   if(href.startsWith("#")){const id=href.slice(1);
     if(HASH2PATH[id]&&!(document.getElementById(id)&&document.getElementById(id).offsetParent)){e.preventDefault();nav(HASH2PATH[id]+(HASH2PATH[id]=="/"?"":"#"+id));return}
@@ -11000,7 +11052,18 @@ document.addEventListener("click",e=>{if(e.defaultPrevented||e.button||e.metaKey
   e.preventDefault();nav(u.pathname+u.search+u.hash)},true);
 let shownAt=location.pathname+location.search;
 addEventListener("popstate",()=>{const at=location.pathname+location.search;if(at==shownAt)return;   // only the #part changed: stay put
-  const r=resolve(location.pathname)||{k:"home"};show(r,{q:new URLSearchParams(location.search)})});
+  if(cur.k=="home")rememberHome();
+  const r=resolve(location.pathname)||{k:"home"},y=history.state&&history.state.y;
+  show(r,{q:new URLSearchParams(location.search),restoreY:y!=null?y:r.k=="home"&&homeY!=null?homeY:undefined})});
+/* Back: to the spot on the home page the visitor left from; someone who arrived straight on a page goes to its home section */
+function goBack(){
+  if(history.state&&history.state.from=="home"){history.back();return}
+  const anchor=cur.k=="buy"?(B&&B.apple?"lp-iphone":"lp-samsung"):cur.k=="used"?(cur.b=="apple"?"lp-iphone":"lp-samsung"):cur.k=="sec"&&cur.r=="trade-in"?"lp-trade":"";
+  if(homeY!=null)nav("/",{restoreY:homeY});else nav("/"+(anchor?"#"+anchor:""))}
+window.cxBack=goBack;
+/* the Back pill follows the visitor down the page once the one at the top has scrolled away */
+(function(){const top=$i("cxBackTop"),fl=$i("cxBackFl");if(!top||!fl)return;
+  new IntersectionObserver(en=>fl.classList.toggle("on",!en[0].isIntersecting&&cur.k!="home"),{rootMargin:"-60px 0px 0px 0px"}).observe(top)})();
 
 /* header height feeds the sticky bars on the buy pages */
 function sizeVars(){const n=document.querySelector(".nav");if(!n)return;const top=parseFloat(getComputedStyle(n).top)||0;document.documentElement.style.setProperty("--navb",(n.offsetHeight+top)+"px")}
@@ -11031,8 +11094,9 @@ function startBuy(m,q){const fam=brandOf(m)=="apple"?familyOf(m):[m];
   const color=q&&q.get&&q.get("color"),okColor=color&&m.colors.some(c=>c[0]==color);
   const apple=brandOf(m)=="apple";
   B={m,fam,apple,color:okColor?color:showColor(m)[0],st:m.st[0],sim:m.sims[0],trade:null,tradeOn:null,tr:null,
-    /* Apple's page starts with nothing chosen and opens each step in turn; Samsung's starts on its default configuration */
-    picked:apple?{model:fam.length==1||m!=fam[0]||!!qm,color:!!okColor,st:false,sim:m.sims.length==1}:{model:true,color:true,st:true,sim:true}}
+    /* both pages arrive on a complete configuration in full colour; the buyer changes what they want */
+    picked:{model:true,color:true,st:true,sim:true}}
+  const inStock=m.st.find(st=>unitsNew(m,u=>u.st==st&&u.c==B.color).length);if(inStock)B.st=inStock;   // open on a storage we actually have
 }
 const sel=()=>({color:B.color,st:B.st,cond:"new",sim:B.sim});
 const allPicked=()=>B.picked.model&&B.picked.color&&B.picked.st&&B.picked.sim;
@@ -11067,7 +11131,7 @@ function renderBuy(){if(!B||cur.k!="buy")return;page.className="cxpage cxp "+(B.
 
 /* ---------- Apple-style buy page ---------- */
 function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null,top=tradeTop(),famName=fam[0].name+(fam.length>1?` and ${fam[fam.length-1].name}`:"");
-  const step=(on,html)=>`<div class="bp-step${on?"":" dim"}" ${on?"":"aria-disabled=\"true\""}>${html}</div>`;
+  const step=(on,html)=>`<div class="bp-step">${html}</div>`;
   const sp=summaryPrice(),inStock=allPicked()&&comboOK(m,sel()),inCart=allPicked()&&cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`);
   const colorOn=B.picked.model,stOn=colorOn&&B.picked.color,simOn=stOn&&B.picked.st,restOn=simOn&&B.picked.sim;
   const isNew=fam.some(x=>x.tag);
@@ -11121,11 +11185,15 @@ function compareHTML(m){const list=models().filter(x=>brandOf(x)=="apple"&&!x.cu
   return `<section class="bp-wide bp-cmp"><h2>Which iPhone is right for you?</h2><div class="bp-cmpgrid">${list.map(x=>{const f=fromPrice(x);return `<a class="bp-cmpcard" href="/${buySlug(x)}"><img src="${esc(pic(x))}" data-fb="${esc(mPic(x))}" alt="" loading="lazy"><b>${esc(familyOf(x).map(y=>y.name).join(" and ").replace(/ and iPhone /," and "))}</b><small>${esc(x.display)}</small><span>${f?`From ${fmt$(f.p)}`:"Price on WhatsApp"}</span><em>Buy</em></a>`}).join("")}</div></section>`}
 
 /* ---------- Samsung-style buy page ---------- */
-function samsungHTML(){const m=B.m,line=lineOf(m),sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeTop();
+const SGROUPS=[["Galaxy S",x=>/Galaxy S\d/.test(x.name)],["Galaxy Z",x=>/Galaxy Z /.test(x.name)],["Galaxy A",x=>/Galaxy A\d/.test(x.name)],["More Galaxy",()=>true]];
+function samsungNav(m){const all=models().filter(x=>brandOf(x)=="samsung"),taken=new Set();
+  const groups=SGROUPS.map(([label,f])=>{const ms=all.filter(x=>!taken.has(x)&&f(x));ms.forEach(x=>taken.add(x));return[label,ms]}).filter(g=>g[1].length);
+  return `<nav class="bs-tabs" aria-label="Samsung Galaxy phones"><div class="bp-wrap">${groups.map(([label,ms])=>`<div class="bs-tg"><span class="bs-tl">${label}</span>${ms.map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div>`).join("")}<a class="bs-usedlink" href="/used-samsung">Used Galaxy</a></div></nav>`}
+function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeTop();
   const feats=[[m.display.split(",")[0],"Display"],[m.camera.split("+")[0].trim(),"Camera"],[m.chip,"Processor"]];
   const acc=goesWith(m);
   return `
-  ${line.length>1?`<nav class="bs-tabs" aria-label="${esc(m.name)} family"><div class="bp-wrap">${line.map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}>${esc(x.name)}</a>`).join("")}</div></nav>`:""}
+  ${samsungNav(m)}
   <div class="bs-bar"><div class="bp-wrap"><div class="bs-name"><h1>${esc(m.name)}</h1>${m.tag?`<span class="bs-badge">${esc(m.tag)}</span>`:""}<p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}</p></div>
     <div class="bs-price"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b>${sp&&!sp.stock?`<small>Reference price</small>`:""}</div>
     <a class="cxb cxb-main" href="#bpSum">Continue</a></div></div>
@@ -11166,7 +11234,7 @@ page.addEventListener("click",e=>{
   if(b.closest(".dim"))return;
   const a=b.dataset.act,v=b.dataset.v;
   if(cur.k=="used"){usedAct(a,b);return}
-  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(null,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
+  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(history.state,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
   else if(a=="color"){B.color=v;B.picked.color=true}
   else if(a=="st"){B.st=+v;B.picked.st=true}
   else if(a=="sim"){B.sim=v;B.picked.sim=true}
@@ -11178,10 +11246,10 @@ page.addEventListener("click",e=>{
   else if(a=="add"){addToBag();return}
   else if(a=="wa"){orderOnWA();return}
   else return;
-  const y=scrollY;renderBuy();scrollTo(0,y);
+  const y=scrollY;renderBuy();jump(y);
   if(a=="color"||a=="model"){const img=page.querySelector(".bp-galbox img,.bs-galbox img");if(img){img.style.opacity=0;requestAnimationFrame(()=>{img.style.transition="opacity .35s";img.style.opacity=1})}}});
-page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.value;if(s.dataset.tr=="m")B.tr.st="";const y=scrollY;renderBuy();scrollTo(0,y)});
-page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();scrollTo(0,y)});
+page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.value;if(s.dataset.tr=="m")B.tr.st="";const y=scrollY;renderBuy();jump(y)});
+page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
 /* ===================== used phones ===================== */
 const U={apple:{models:new Set(),conds:new Set(),st:new Set(),sort:"low",open:false},samsung:{line:"all",cond:"",st:"",sort:"low"}};
@@ -11220,26 +11288,31 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   const lineKey=m=>/Z (Fold|Flip)/.test(m.name)?"z":/Galaxy S\d/.test(m.name)?"s":/Galaxy A\d/.test(m.name)?"a":"other";
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
   const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||lineKey(m)==st.line)&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
-  const chips=[["all","All"],["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]];
-  return `<div class="bp-wrap">
-    <header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us, graded honestly and covered by warranty. Pay when it reaches you.</p></header>
-    <div class="us-chips" role="group" aria-label="Galaxy series">${chips.map(([v,l])=>`<button type="button" data-act="sline" data-v="${v}" aria-pressed="${st.line==v}">${l}</button>`).join("")}</div>
+  const tabs=[["all","All Galaxy"],["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]],filtered=st.line!="all"||st.cond||st.st;
+  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us, graded honestly and covered by warranty. Pay when it reaches you.</p>
+      <p class="us-new">Looking for a new one? ${models().filter(x=>brandOf(x)=="samsung"&&x.year>=2026).slice(0,4).map(x=>`<a href="/${buySlug(x)}">${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</p></header></div>
+  <div class="us-band"><div class="bp-wrap">
+    <div class="us-series" role="tablist" aria-label="Galaxy series">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>
     <div class="us-filters">
-      <label><span>Condition</span><select data-act="scond"><option value="">All conditions</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
-      <label><span>Storage</span><select data-act="sst"><option value="">All storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <span class="us-count">${list.length} Results</span>
-      <label class="us-sort"><span>Sort</span><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
-    <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card">${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}<div class="us-pic"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
-      <h3>${esc(m.name)}</h3><p class="us-meta"><i style="background:${hexOf(m,u.c)}"></i>${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
+      <label class="us-pill"><span class="sr">Condition</span><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Storage</span><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Sort</span><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <span class="us-count">${list.length} ${list.length==1?"result":"results"}</span>
+      ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
+    <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
+      <div class="us-pic"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
+      <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
+      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
       <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
       <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used Galaxy matches right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="samsung">Message us</button></div>`}</div>
-  </div>`}
+  </div></div>`}
 function usedAct(a,b){const st=U.apple,ss=U.samsung;
   if(a=="uf"){const k=b.dataset.k,raw=b.dataset.v,v=k=="st"?+raw:raw;st[k].has(v)?st[k].delete(v):st[k].add(v)}
   else if(a=="ureset"){st.models.clear();st.conds.clear();st.st.clear()}
   else if(a=="ftog"){st.open=!st.open}
   else if(a=="sline"){ss.line=b.dataset.v}
+  else if(a=="sreset"){ss.line="all";ss.cond="";ss.st=""}
   else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
@@ -11247,10 +11320,10 @@ function usedAct(a,b){const st=U.apple,ss=U.samsung;
     showWA(photoText(phoneAskParts(m,{color:u.c,st:u.st,cond:u.cond,sim:u.sim})),"Ask for real photos",`This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}). We send photos and a short video of this exact phone.`);return}
   else if(a=="uwant"){showWA(`Hello Connectify! I'm looking for a used ${b.dataset.b=="apple"?"iPhone":"Samsung Galaxy"}: `,"Tell us what you're looking for",`This opens WhatsApp so you can tell Connectify (${WA_SHOW}) which phone you want.`);return}
   else return;
-  const y=scrollY;renderUsed(cur.b);scrollTo(0,y)}
+  const y=scrollY;renderUsed(cur.b);jump(y)}
 page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");if(!s||cur.k!="used")return;const a=s.dataset.act;
   if(a=="usort")U.apple.sort=s.value;else if(a=="scond")U.samsung.cond=s.value;else if(a=="sst")U.samsung.st=s.value;else if(a=="ssort")U.samsung.sort=s.value;else return;
-  const y=scrollY;renderUsed(cur.b);scrollTo(0,y)});
+  const y=scrollY;renderUsed(cur.b);jump(y)});
 
 /* Apple's colour photos come from its image server; if that can't be reached, our own photo of the model stands in */
 page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.src=im.dataset.fb}},true);

@@ -75,12 +75,13 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.waitForFunction(() => location.pathname.startsWith("/buy-"));
     assert.equal(await page.locator("#pvModal.on").count(), 0);
 
-    // Apple-style page: steps open in turn, and a stocked choice goes into the normal cart
+    // Apple-style page: arrives on a full configuration in full colour, and a stocked choice goes into the normal cart
     await page.goto(base + "/buy-iphone-18-pro", {waitUntil: "domcontentloaded"});
     await ready();
     await page.evaluate(() => { const s = document.querySelector("#splash"); if (s) s.remove(); });
     assert.equal(await page.locator(".bp-a h1").innerText(), "Buy iPhone 18 Pro");
-    assert.equal(await page.locator('.bp-step.dim [data-act="color"]').count() > 0, true, "finish waits for the model");
+    assert.equal(await page.locator(".bp-step.dim").count(), 0, "no faded steps");
+    assert.equal(await page.locator('[data-act="color"][aria-pressed="true"]').count(), 1);
     await page.click('[data-act="model"][data-v="18promax"]');
     await page.click('[data-act="color"][data-v="Black"]');
     await page.click('[data-act="st"][data-v="256"]');
@@ -100,7 +101,9 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.goto(base + "/buy-galaxy-z-flip8", {waitUntil: "domcontentloaded"});
     await ready();
     assert.equal(await page.locator(".bp-s .bs-name h1").innerText(), "Galaxy Z Flip8");
-    assert.equal(await page.locator('.bs-tabs a[aria-current="page"]').innerText(), "Galaxy Z Flip8");
+    assert.equal(await page.locator('.bs-tabs a[aria-current="page"]').innerText(), "Z Flip8");
+    const samsungs = await page.evaluate(() => allModels().filter(m => brandOf(m) === "samsung").length);
+    assert.equal(await page.locator(".bs-tabs .bs-tg a").count(), samsungs, "every Samsung phone is listed");
     assert.equal(await page.locator('.bs-opt[data-act="st"][aria-pressed="true"]').count(), 1);
     assert.equal(await page.locator("#bpSum").count(), 1);
 
@@ -113,6 +116,20 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     const usedS = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "samsung").length);
     assert.equal(await page.locator(".us-card").count(), usedS);
+
+    // Back returns to the exact spot on the home page the visitor left from
+    await page.goto(base + "/", {waitUntil: "domcontentloaded"});
+    await ready();
+    await page.evaluate(() => { const s = document.querySelector("#splash"); if (s) s.remove(); document.querySelector(".lp-used-s a.lp-btn").scrollIntoView({block: "center", behavior: "instant"}); });
+    await page.waitForTimeout(300);
+    const left = await page.evaluate(() => scrollY);
+    await page.evaluate(() => document.querySelector(".lp-used-s a.lp-btn").click());
+    await page.waitForFunction(() => location.pathname === "/used-samsung");
+    assert.equal(await page.evaluate(() => scrollY), 0, "a page opens at its top");
+    await page.evaluate(() => document.querySelector("#cxBackTop a").click());
+    await page.waitForFunction(() => location.pathname === "/");
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), left);
 
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
