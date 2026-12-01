@@ -1,0 +1,123 @@
+/* The site's own pages: the landing ends at "One box, made personal", the store, trade-in and how-to-order
+   live at their own addresses, phones open an Apple- or Samsung-style buy page, and used phones have their own pages.
+   Front end only: every database write is blocked and must not happen. */
+import {CHROME, ROOT, loadPlaywright} from "./env.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const {chromium} = loadPlaywright();
+const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
+const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+const PAGE = /^\/(shop|trade-in|how-to-order|used-iphone|used-samsung|buy-[a-z0-9-]+)$/;
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    let name = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    if (name === "/" || PAGE.test(name)) name = "/index.html";   // the same pages vercel.json sends to index.html
+    const file = path.join(ROOT, name);
+    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (error, data) => {
+      if (error) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, {"content-type": TYPES[file.split(".").pop()] || "application/octet-stream"});
+      res.end(data);
+    });
+  });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+test("vercel sends every page address to the one page", () => {
+  const sources = (vercel.rewrites || []).map(r => r.source).join(" ");
+  for (const page of ["shop", "trade-in", "how-to-order", "used-iphone", "used-samsung"]) assert.match(sources, new RegExp(page));
+  assert.match(sources, /buy-\[a-z0-9-\]\+/);
+});
+
+test("pages: landing, store pages, buy pages and used phones", async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]});
+  const writes = [], errors = [];
+  const base = "http://127.0.0.1:" + server.address().port;
+  try {
+    const context = await browser.newContext({viewport: {width: 1280, height: 860}});
+    await context.addInitScript(() => sessionStorage.setItem("cx-splash", "1"));
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route(/fonts\.g|cdn\.shopify|google|storeimages/, route => route.abort());
+    await page.route("**/*supabase.co/**", route => { const m = route.request().method(); if (m !== "GET" && m !== "HEAD") writes.push(m + " " + route.request().url()); return route.abort(); });
+    const ready = () => page.waitForFunction(() => typeof cxNav === "function" && DB && DB.units, null, {timeout: 60000});
+
+    // the landing ends at "One box, made personal": the store sections are not on it, the footer still is
+    await page.goto(base + "/", {waitUntil: "domcontentloaded", timeout: 60000});
+    await ready();
+    await page.evaluate(() => { const s = document.querySelector("#splash"); if (s) s.remove(); });
+    assert.equal(await page.locator(".gx-offer").isVisible(), true);
+    assert.equal(await page.locator("#landing").isVisible(), true);
+    for (const id of ["#shop", "#trade", "#how", "#launch"]) assert.equal(await page.locator(id).isVisible(), false, id + " left the landing");
+    assert.equal(await page.locator("footer").isVisible(), true);
+
+    // header links move to the store's own pages without a reload
+    await page.locator('.nav .links a[href="/trade-in"]').click();
+    await page.waitForFunction(() => location.pathname === "/trade-in");
+    assert.equal(await page.locator("#trade").isVisible(), true);
+    assert.equal(await page.locator("#landing").isVisible(), false);
+    assert.match(await page.title(), /Trade in your phone/);
+    await page.goBack();
+    await page.waitForFunction(() => location.pathname === "/" && !document.getElementById("landing").hidden);
+
+    // the category menu still lands on the store grid
+    await page.evaluate(() => menuGo("apple"));
+    await page.waitForFunction(() => location.pathname === "/shop" && document.querySelector("#grid .card"));
+
+    // a phone card opens its buy page, not the popup
+    await page.locator('#grid .card[data-id]').first().click();
+    await page.waitForFunction(() => location.pathname.startsWith("/buy-"));
+    assert.equal(await page.locator("#pvModal.on").count(), 0);
+
+    // Apple-style page: steps open in turn, and a stocked choice goes into the normal cart
+    await page.goto(base + "/buy-iphone-18-pro", {waitUntil: "domcontentloaded"});
+    await ready();
+    await page.evaluate(() => { const s = document.querySelector("#splash"); if (s) s.remove(); });
+    assert.equal(await page.locator(".bp-a h1").innerText(), "Buy iPhone 18 Pro");
+    assert.equal(await page.locator('.bp-step.dim [data-act="color"]').count() > 0, true, "finish waits for the model");
+    await page.click('[data-act="model"][data-v="18promax"]');
+    await page.click('[data-act="color"][data-v="Black"]');
+    await page.click('[data-act="st"][data-v="256"]');
+    await page.click('[data-act="sim"][data-v="psim"]');
+    await page.click('[data-act="trade-off"]');
+    assert.equal(await page.locator("#bpSum [data-act]").innerText(), "Add to bag");
+    await page.click("#bpSum [data-act]");
+    await page.waitForSelector("#drawer.on");
+    const line = await page.evaluate(() => cart[cart.length - 1]);
+    assert.equal(line.kind, "phone");
+    assert.equal(line.id, "18promax");
+    assert.equal(line.key, "18promax|Black|256|new|psim");
+    assert.ok(line.unit, "the cart line points at the stock unit");
+    await page.evaluate(() => openCart(false));
+
+    // Samsung-style page: model tabs, defaults chosen, Continue and a summary
+    await page.goto(base + "/buy-galaxy-z-flip8", {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.equal(await page.locator(".bp-s .bs-name h1").innerText(), "Galaxy Z Flip8");
+    assert.equal(await page.locator('.bs-tabs a[aria-current="page"]').innerText(), "Galaxy Z Flip8");
+    assert.equal(await page.locator('.bs-opt[data-act="st"][aria-pressed="true"]').count(), 1);
+    assert.equal(await page.locator("#bpSum").count(), 1);
+
+    // used phones: only used stock of that brand, each one addable
+    await page.goto(base + "/used-iphone", {waitUntil: "domcontentloaded"});
+    await ready();
+    const used = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "apple").length);
+    assert.equal(await page.locator(".ua-card").count(), used);
+    await page.goto(base + "/used-samsung", {waitUntil: "domcontentloaded"});
+    await ready();
+    const usedS = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "samsung").length);
+    assert.equal(await page.locator(".us-card").count(), usedS);
+
+    assert.deepEqual(writes, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});

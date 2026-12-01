@@ -1019,6 +1019,7 @@ test("ask for availability carries the same product link as an order", async () 
       setShopCat("power");
       shop.limit = 200;
       renderGrid();
+      cxShow("shop");   // the store grid lives on its own page now, not on the landing
     });
     await charger.page.click('[data-ph="cx12"]');
     await waitReady(charger.page, "Apple Adapter 25W");
@@ -1040,6 +1041,7 @@ test("ask for availability carries the same product link as an order", async () 
       setShopCat("cases");
       shop.limit = 200;
       renderGrid();
+      cxShow("shop");   // the store grid lives on its own page now, not on the landing
     });
     await accessory.page.click('[data-ph="cx66"]');
     await waitReady(accessory.page, "MagSafe Case");

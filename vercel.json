@@ -36,5 +36,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/:page(shop|trade-in|how-to-order|used-iphone|used-samsung)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(buy-[a-z0-9-]+)",
+      "destination": "/index.html"
+    }
   ]
 }

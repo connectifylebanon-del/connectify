@@ -74,9 +74,9 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     // the old hero is retired; the gift-box story opens the page with the real box, and its last frame offers the builder
     assert.equal(await page.locator("header.hero").isVisible(), false);
     assert.equal(await page.evaluate(() => !!window.__giftReady), true, "the 3D gift box loaded");
-    await page.evaluate(() => { const g = document.getElementById("top"); scrollTo(0, g.offsetTop + g.offsetHeight - innerHeight); });
-    await page.waitForFunction(() => document.querySelector(".gx-end.on"), null, {timeout: 5000});
-    assert.match(await page.locator(".gx-price").innerText(), /\$79/);
+    // after the story, its own section offers the box from $79 with Customize, as in the design
+    await page.locator(".gx-offer").scrollIntoViewIfNeeded();
+    assert.match(await page.locator(".gx-oprice").innerText(), /\$79/);
 
     // only accessories: no phones, iPads/tablets or laptops, and everything in stock with a price
     const catalog = await page.evaluate(() => giftCatalog().map(x => ({name: x.p.name, sub: x.p.sub, dept: x.p.dept, ok: x.vs.every(v => v.v.ok && v.v.p > 0)})));
@@ -91,7 +91,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(await page.evaluate(() => giftLaptopName("Macbook Pro")), true);
 
     // the button opens it too; the $79 minimum holds "Continue" until the box is full
-    await page.click(".gx [data-giftbox]");
+    await page.click(".gx-offer [data-giftbox]");
     await page.waitForSelector("#gbModal.on");
     await page.click('#gbChips .gbchip[data-gbd=""]');
     assert.equal(await page.locator("#gbGo").isDisabled(), true);
@@ -120,7 +120,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
 
     // opening the builder again brings the same box back, and a second box replaces the first
     await page.evaluate(() => openCart(false));
-    await page.click(".gx [data-giftbox]");
+    await page.click(".gx-offer [data-giftbox]");
     assert.equal(await page.evaluate(() => GB.sel.length), cart.length - 1);
     await page.click("#gbGo");
     assert.equal(await page.evaluate(() => cart.filter(i => i.kind === "gift").length), 1);
