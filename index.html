@@ -2494,6 +2494,9 @@ button,input,select,textarea,optgroup{font-family:inherit}
 /* the announcement ribbon under the header is retired */
 #announce{display:none!important}
 .mdg.flat{text-decoration:none}
+.mdg.mdsub{margin:0 0 0 12px}
+.mdg.mdsub>summary{font-size:15px;padding:12px}
+.mdg.mdsub[open]>summary{background:rgba(127,127,127,.08)}
 @media (max-width:999px){
   .nav.nav{padding:0 12px 0 16px}
   .nav.nav .links a,.nav.nav .catbar .cb{display:none}
@@ -9951,9 +9954,10 @@ document.addEventListener("click",e=>{if(!mega.hidden&&!e.target.closest("#megaM
 /* ---- phone drawer ---- */
 const dr=$("mDrawer"),burger=$("burgerBtn");
 function renderDrawer(){const g=navGroups();
-  const secsFor=x=>x.accMenu?[{title:"Apple",items:accDepts("apple")},{title:"Samsung",items:accDepts("samsung")},{title:"Others",items:[]},...x.secs]:x.secs;
-  $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${secsFor(x).map(sec=>
-      `${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("")}</details>`).join("")
+  const secsHTML=secs=>secs.map(sec=>`${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("");
+  /* Accessories on the phone works like the desktop flyout: first Apple, Samsung or Others, then that choice's categories */
+  const accHTML=x=>[["apple","Apple"],["samsung","Samsung"],["","Others"]].map(([e,l])=>`<details class="mdg mdsub"><summary>${l}</summary>${secsHTML(e?accSecs(e):x.secs)}${e?`<button type="button" class="mdi small" data-cat="all" data-eco="${e}">Shop all ${l} accessories</button>`:""}</details>`).join("");
+  $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${x.accMenu?accHTML(x):secsHTML(x.secs)}</details>`).join("")
     +`<a class="mdg flat" href="/trade-in" data-mlink>Trade-in</a><a class="mdg flat" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Contact us</a>`
     +`<div class="mdlinks"><a href="/shop" data-mlink>Shop everything</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
 function openDrawer(){renderDrawer();dr.hidden=false;requestAnimationFrame(()=>dr.classList.add("on"));burger.setAttribute("aria-expanded","true");document.documentElement.style.overflow="hidden"}
