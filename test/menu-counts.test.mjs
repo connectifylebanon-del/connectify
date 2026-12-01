@@ -109,8 +109,9 @@ test("menu counts include every visible listing and ignore stock", async () => {
         if (allModels().some(m => inPhoneCat(m, cat, v)) || phoneItems(cat, v).length) rows.push({cat, sub: v, n: phone(cat, v), stock: inStockPhone(cat, v)});
       });
     };
-    ["apple", "samsung", "other"].forEach(addPhone);
-    const depts = ["ipad", ...PH.depts.map(d => d[0])];
+    // phones and tablets live in the Apple, Samsung and Used menus now (checked below); the counted menu is Accessories
+    void addPhone;
+    const depts = PH.depts.map(d => d[0]);
     depts.forEach(cat => {
       const all = goods(cat);
       if (!all.length) return;
@@ -197,40 +198,31 @@ test("menu counts include every visible listing and ignore stock", async () => {
   });
   grid.forEach(row => assert.equal(row.page, row.n, "grid " + row.cat + "/" + (row.sub || "all")));
 
-  const iphone11 = await page.evaluate(() => {
-    const ids = ["11", "11pro", "11promax"];
-    const models = ids.map(id => allModels().find(m => m.id === id));
-    DB.units.forEach(u => { if (ids.includes(u.m)) u.qty = 0; });
-    window.menuRefresh();
-    const badge = el => el && el.querySelector("span") ? el.querySelector("span").textContent.trim() : "";
-    [...document.querySelectorAll("#catbar [data-gi]")].find(b => b.textContent.startsWith("Phones")).click();
-    const desk = [...document.querySelectorAll("#megaMenu .mm")].find(b => b.dataset.cat === "apple" && b.dataset.sub === "11");
-    const drawer = document.querySelector("#mDrawer");
-    drawer.hidden = true;
-    drawer.classList.remove("on");
-    document.querySelector("#burgerBtn").click();
-    const mobile = [...document.querySelectorAll("#mdBody .mdi")].find(b => b.dataset.cat === "apple" && b.dataset.sub === "11" && !b.classList.contains("mdsec"));
-    menuGo("apple", "11");
-    const listed = models.filter(Boolean).map(m => ({id: m.id, name: m.name, status: status(m).k}));
-    const cards = [...document.querySelectorAll("#grid .card")].map(c => c.dataset.id);
-    return {
-      listed,
-      desktop: desk ? desk.textContent.trim() : "",
-      desktopBadge: badge(desk),
-      mobile: mobile ? mobile.textContent.trim() : "",
-      mobileBadge: badge(mobile),
-      cards,
-      page: parseInt($("countLine").textContent, 10)
+  const header = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll(".nav .catbar .cb, .nav .links a")]
+      .map(el => ({t: el.textContent.trim(), x: el.getBoundingClientRect().left})).sort((a, b) => a.x - b.x).map(a => a.t);
+    const open = label => {
+      [...document.querySelectorAll("#catbar [data-gi]")].find(b => b.textContent.trim() === label).click();
+      return [...document.querySelectorAll("#megaMenu .msec")].map(sec => ({
+        head: sec.querySelector(".mh").textContent.trim(),
+        items: [...sec.querySelectorAll(".mm")].map(a => ({t: a.textContent.trim(), href: a.getAttribute("href"), pid: a.dataset.pid || null}))
+      }));
     };
+    const apple = open("Apple"), samsung = open("Samsung"), used = open("Used");
+    const close = () => document.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+    close();
+    return {labels, apple, samsung, used, contact: document.getElementById("navContact").href};
   });
-  assert.deepEqual(iphone11.listed.map(m => m.id), ["11", "11pro", "11promax"]);
-  assert.deepEqual(iphone11.listed.map(m => m.status === "ok"), [false, false, false]);
-  assert.equal(iphone11.desktop, "iPhone 11");
-  assert.equal(iphone11.mobile, "iPhone 11");
-  assert.equal(iphone11.desktopBadge, "");
-  assert.equal(iphone11.mobileBadge, "");
-  assert.ok(iphone11.cards.includes("11") && iphone11.cards.includes("11pro") && iphone11.cards.includes("11promax"));
-  assert.equal(iphone11.page, 3, "iPhone 11 series page");
+  assert.deepEqual(header.labels, ["Apple", "Samsung", "Used", "Accessories", "Deals", "New in", "Trade-in", "Contact us"]);
+  assert.match(header.contact, /^https:\/\/wa\.me\//);
+  assert.deepEqual(header.apple.map(s => s.head), ["Shop iPhone", "iPad", "Laptops"]);
+  assert.deepEqual(header.apple[0].items.filter(i => !/Shop all/.test(i.t)).map(i => i.href),
+    ["/buy-iphone-18-pro", "/buy-iphone-duo", "/buy-iphone-17", "/buy-iphone-air", "/buy-iphone-16"], "only the iPhones sold new");
+  assert.ok(header.apple[1].items.length > 0 && header.apple[2].items.length > 0);
+  assert.deepEqual(header.samsung.map(s => s.head), ["Phones", "Tablets"]);
+  assert.ok(header.samsung[0].items.some(i => i.href === "/buy-galaxy-z-flip8"));
+  assert.ok(header.samsung[0].items.every(i => !/iPhone/.test(i.t)));
+  assert.deepEqual(header.used[0].items.map(i => i.href), ["/used-iphone", "/used-samsung"]);
 
   const owner = await page.evaluate(() => {
     window.menuRefresh();

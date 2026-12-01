@@ -82,7 +82,11 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.goto(base + "/shop-iphone", {waitUntil: "domcontentloaded"});
     await ready();
     assert.match(await page.locator(".sa-head h1").innerText(), /Shop\s+iPhone/);
-    assert.ok(await page.locator("#saRailAll .sa-card").count() >= 5, "the current iPhone families are listed");
+    assert.deepEqual(await page.locator("#saRailAll .sa-card h3").allInnerTexts(),
+      ["iPhone Duo", "iPhone 18 Pro & iPhone 18 Pro Max", "iPhone 17", "iPhone Air", "iPhone 16"], "only the iPhones sold new");
+    assert.equal(await page.locator("#saSave, .sa-gift").count(), 0, "no Ways to save section and no box image");
+    assert.equal(await page.locator(".announce:visible").count(), 0, "no ribbon under the header");
+    assert.ok((await page.locator(".sa-older a").evaluateAll(a => a.map(x => x.getAttribute("href")))).every(h => h.startsWith("/used-iphone")), "other models are offered used");
     await page.evaluate(() => [...document.querySelectorAll("#saRailAll .sa-card a")].find(a => a.getAttribute("href") === "/buy-iphone-18-pro").click());
     await page.waitForFunction(() => location.pathname === "/buy-iphone-18-pro");
     await page.evaluate(() => document.querySelector("#cxBackTop a").click());

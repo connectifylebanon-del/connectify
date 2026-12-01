@@ -2060,6 +2060,9 @@ html.refract.gx-live .nav.lg{-webkit-backdrop-filter:blur(18px) saturate(1.6);ba
 #landing{background:linear-gradient(#050505,#050505) top/100% 4px no-repeat}
 .lp-strip3{display:grid;line-height:0;background:#050505}
 .lp-strip3 img{display:block}
+/* phones show the three photos the way desktop does: square corners, edge to edge, no gaps */
+@media (max-width:640px){.lp-strip3{grid-template-columns:repeat(3,1fr);gap:0!important;padding:0!important;overflow:visible}
+  .lp-strip3 img{flex:none;width:100%;height:auto;aspect-ratio:3/4;border-radius:0!important;object-fit:cover}}
 .lp-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:-18px 0 clamp(28px,3.4vw,48px);font:400 17px/1.4 var(--lp-font)}
 .lp-links a{color:var(--lp-burgundy);text-decoration:none}.lp-links a::after{content:" \203A"}
 .lp-links a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -2259,7 +2262,7 @@ html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 html:not([data-theme=light]) .sa{--c-bg:#000;--c-card:#161617;background:#000}
 html[data-page=shopa] body{background:#F5F5F7}html:not([data-theme=light])[data-page=shopa] body{background:#000}
 html[data-page=shopa] .cxback-top{background:#F5F5F7}html:not([data-theme=light])[data-page=shopa] .cxback-top{background:#000}
-.sa-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:clamp(32px,5vw,72px) 0 clamp(28px,4vw,56px)}
+.sa-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:clamp(32px,5vw,72px) 0 clamp(28px,4vw,56px)}
 .sa-head h1{font:600 clamp(52px,6.4vw,96px)/1 var(--lp-font);letter-spacing:-.03em;color:var(--lp-burgundy)}
 html:not([data-theme=light]) .sa-head h1{color:#E3A3AC}
 .sa-gift{width:clamp(110px,11vw,170px);height:auto;border-radius:4px;box-shadow:0 22px 34px -18px rgba(0,0,0,.5)}
@@ -2312,7 +2315,7 @@ div.sa-tile{cursor:default}
 .sa-acc a{background:var(--c-card);border-radius:22px;overflow:hidden;color:var(--c-ink);text-decoration:none;display:flex;flex-direction:column}
 .sa-acc img{width:100%;aspect-ratio:4/3;object-fit:cover}.sa-acc b{padding:16px 20px 20px;font-size:16px}.sa-acc b::after{content:" \203A";color:var(--c-acc)}
 @media (max-width:1000px){.sa-why,.sa-acc{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.sa-head{grid-template-columns:1fr auto;}.sa-help{grid-column:1/-1;align-items:flex-start;flex-direction:row;gap:18px}.sa-gift{width:96px}
+@media (max-width:640px){.sa-head{grid-template-columns:1fr;}.sa-help{grid-column:1/-1;align-items:flex-start;flex-direction:row;gap:18px}.sa-gift{width:96px}
   .sa-why,.sa-acc{grid-template-columns:1fr}.sa-arrows{display:none}.sa-card{width:82vw}}
 /* ===================== used iPhone (Apple refurbished style) ===================== */
 .ua-local{border-bottom:1px solid var(--c-line)}
@@ -2405,7 +2408,6 @@ html:not([data-theme=light]) .nav.nav svg.wm{fill:#F5F5F7}
 /* menu items: Shop, the category menus, then Trade-in and How to order, all the same quiet 12px link */
 .nav.nav .links a,.nav.nav .catbar .cb{order:3;display:inline-flex;align-items:center;height:48px;padding:0 8px;margin:0;border:0;border-radius:0;background:none!important;
   font:400 12px/1 var(--lp-font)!important;letter-spacing:-.01em;color:rgba(0,0,0,.8)!important;white-space:nowrap;cursor:pointer;transition:color .2s}
-.nav.nav .links a:first-child{order:1}
 .nav.nav .catbar .cb{order:2}
 .nav.nav .catbar .cb svg{display:none}
 .nav.nav .links a:hover,.nav.nav .catbar .cb:hover,.nav.nav .catbar .cb[aria-expanded=true],.nav.nav .links a[aria-current=page]{color:#000!important}
@@ -2452,6 +2454,18 @@ html:not([data-theme=light]) #megaMenu .mm{color:#F5F5F7!important}
 html:not([data-theme=light]) #megaMenu .mm:hover,html:not([data-theme=light]) #megaMenu .mh:hover{color:#E3A3AC!important}
 /* the ribbon under the bar */
 .nav.nav+.announce{margin:0}
+/* the store's own menus (Apple, Samsung, Used): Apple's flyout columns, the first one in large type */
+#megaMenu.megamenu.gn{grid-template-columns:repeat(auto-fit,minmax(150px,max-content));gap:30px 72px;justify-content:start}
+#megaMenu.gn .msec{min-width:150px}
+#megaMenu.gn .mh{text-decoration:none}
+#megaMenu.gn a.mm,#megaMenu.gn button.mm{display:block;text-decoration:none;font:600 12px/1.3 var(--lp-font)!important;padding:5px 0;cursor:pointer;border:0}
+#megaMenu.gn .msec.big .mm{font:600 24px/1.2 var(--lp-font)!important;letter-spacing:-.015em;padding:4px 0}
+#megaMenu.gn .msec.big .mm.small,#megaMenu.gn .mm.small{font:400 12px/1.3 var(--lp-font)!important;color:#6E6E73!important;margin-top:10px}
+html:not([data-theme=light]) #megaMenu.gn .mm.small{color:#86868B!important}
+#megaMenu.gn .msec:not(.big) .mm.small{margin-top:0}
+/* the announcement ribbon under the header is retired */
+#announce{display:none!important}
+.mdg.flat{text-decoration:none}
 @media (max-width:999px){
   .nav.nav{padding:0 12px 0 16px}
   .nav.nav .links a,.nav.nav .catbar .cb{display:none}
@@ -2510,7 +2524,7 @@ html:not([data-theme=light]) #megaMenu .mm:hover,html:not([data-theme=light]) #m
   <div class="wrap">
     <a class="logo" href="/" aria-label="Connectify home"><svg class="wm" viewBox="0 0 605.05 127.83" aria-hidden="true"><use href="#cxWord"/></svg></a>
     <div class="links">
-      <a href="/shop">Shop</a><a href="/trade-in">Trade-in</a><a href="/how-to-order">How to order</a>
+      <a href="/trade-in">Trade-in</a><a href="/how-to-order" id="navContact">Contact us</a>
     </div>
     <div class="navr">
     <button class="hsopen-btn" id="hsOpen" type="button" aria-label="Search the store"><svg class="ic ic-search" width="22" height="22" viewBox="1193 704 504 504" fill="currentColor" aria-hidden="true"><path d="M1681.94,1171.62c3.99,3.99,6.88,19.25,2.61,21.57-4.26,2.32-12.77,3.37-20.09,3.5l-170.72-170.88c-72.4,61.62-178.46,53.52-241.48-12.79-66.14-69.61-64.85-177.82,1.64-245.65,66.25-67.59,174.5-71.46,245.54-6.65,68.47,62.47,77.74,170.39,15.44,243.95L1681.94,1171.62ZM1526.94,890.99c0-81.17-65.8-146.98-146.98-146.98s-146.97,65.81-146.97,146.98,65.8,146.97,146.97,146.97S1526.94,972.16,1526.94,890.99Z"/></svg></button>
@@ -9824,6 +9838,33 @@ function groups(){const G=[];
   if(acc.length)G.push({label:"Accessories",secs:acc,wide:true});
   return G}
 const FLAT=[{label:"Deals",cat:"all",sort:"deals"},{label:"New in",cat:"all",sort:"new"}];
+/* the header menus, in the store's order: Apple, Samsung, Used, Accessories (then Deals, New in, Trade-in, Contact us).
+   Apple and Samsung list only what we sell new; the store page and search still use the full catalogue above. */
+const NEW_IPHONES=["18pro","duo","17","air","16"];   // one entry per line we sell new (18 Pro covers 18 Pro Max)
+window.CX_NEW_IPHONES=["duo","18pro","18promax","17","air","16"];
+const navSlug=m=>"/buy-"+String(m.name).toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const byId=id=>allModels().find(m=>m.id==id);
+const isNewS=m=>m.tag||(DB.units||[]).some(u=>u.m==m.id&&u.cond=="new"&&u.qty>0);
+function navGroups(){const G=[];
+  const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
+  const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
+  const macs=storeItems().filter(x=>/^\s*(apple\s+)?mac\s?book/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
+  G.push({label:"Apple",gn:1,secs:[
+    {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
+    {title:"iPad",items:ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
+    {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]}]});
+  const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
+    .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
+  const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
+  G.push({label:"Samsung",gn:1,secs:[
+    {title:"Phones",href:"/buy-galaxy-z-flip8",items:sph},
+    {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]}]});
+  G.push({label:"Used",gn:1,secs:[
+    {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
+    {title:"More",items:[{label:"How we grade",href:"/shop#grades",small:1},{label:"Trade in your phone",href:"/trade-in",small:1}]}]});
+  const acc=groups().find(g=>g.label=="Accessories");if(acc)G.push(acc);
+  return G}
+
 let suppress=false;   // after a choice, the menu stays closed until the pointer leaves the bar
 function go(cat,sub,sort){if(window.cxShow)cxShow("shop");suppress=true;closeMega();closeDrawer();if(document.activeElement)document.activeElement.blur();
   setShopCat(cat,sort);if(sub){shop.series=sub;renderSeries();renderGrid(true)}
@@ -9832,14 +9873,19 @@ function go(cat,sub,sort){if(window.cxShow)cxShow("shop");suppress=true;closeMeg
 window.menuGo=go;window.menuGroups=groups;
 /* ---- desktop bar + dropdown ---- */
 const bar=$("catbar"),mega=$("megaMenu");let G=[],hideT=null,openIdx=-1;
-function renderBar(){G=groups();
+function renderBar(){G=navGroups();
   bar.innerHTML=G.map((g,i)=>`<button type="button" class="cb" data-gi="${i}" aria-haspopup="true" aria-expanded="false">${esc(g.label)}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join("")
     +FLAT.map((f,i)=>`<button type="button" class="cb flat" data-fi="${i}">${f.label}</button>`).join("")}
-const secHTML=sec=>`<div class="msec"><button type="button" class="mh" data-cat="${sec.cat}">${esc(sec.title)}</button>${sec.items.map(it=>`<button type="button" class="mm" data-cat="${sec.cat}" data-sub="${esc(it.sub)}">${esc(it.label)}</button>`).join("")}</div>`;
+const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':"";
+const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" href="${esc(it.href)}"${ext(it.href)}>${esc(it.label)}</a>`
+  :it.pid?`<button type="button" class="${cls}" data-pid="${esc(it.pid)}">${esc(it.label)}</button>`
+  :`<button type="button" class="${cls}" data-cat="${sec.cat}" data-sub="${esc(it.sub)}">${esc(it.label)}</button>`;
+const headHTML=(sec,cls)=>sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}">${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
+const secHTML=(sec,i)=>`<div class="msec${i===0?" big":""}">${headHTML(sec,"mh")}${sec.items.map(it=>itemHTML(sec,it,"mm")).join("")}</div>`;
 function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();return}
   openIdx=i;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded",b===btn?"true":"false"));
-  mega.className="megamenu"+(g.wide?" wide":"")+(g.secs.length>1&&!g.wide?" cols":"");
-  mega.innerHTML=g.secs.map(secHTML).join("");
+  mega.className="megamenu"+(g.wide?" wide":"")+(g.gn?" gn":"")+(g.secs.length>1&&!g.wide?" cols":"");
+  mega.innerHTML=g.secs.map((sec,k)=>secHTML(sec,g.gn?k:-1)).join("");
   mega.hidden=false;const r=btn.getBoundingClientRect(),w=mega.offsetWidth;
   mega.style.top=(r.bottom+8)+"px";mega.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left))+"px"}
 function closeMega(){openIdx=-1;mega.hidden=true;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded","false"))}
@@ -9851,26 +9897,31 @@ mega.addEventListener("mouseenter",()=>clearTimeout(hideT));mega.addEventListene
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx===i)closeMega();else openMega(i,b);return}
   const f=e.target.closest("[data-fi]");if(f)flat(FLAT[+f.dataset.fi])});
 function flat(x){if(x.href){closeMega();closeDrawer();const el=document.querySelector(x.href);if(el)el.scrollIntoView({behavior:"smooth"});return}go(x.cat,null,x.sort)}
-mega.addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)go(b.dataset.cat,b.dataset.sub||null)});
+mega.addEventListener("click",e=>{const p=e.target.closest("[data-pid]");if(p){suppress=true;closeMega();openPH(p.dataset.pid);return}
+  if(e.target.closest("a[href]")){suppress=true;closeMega();return}
+  const b=e.target.closest("[data-cat]");if(b)go(b.dataset.cat,b.dataset.sub||null)});
 addEventListener("scroll",()=>{if(!mega.hidden)closeMega()},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeMega();closeDrawer()}});
 document.addEventListener("click",e=>{if(!mega.hidden&&!e.target.closest("#megaMenu,#catbar"))closeMega()});
 /* ---- phone drawer ---- */
 const dr=$("mDrawer"),burger=$("burgerBtn");
-function renderDrawer(){const g=groups();
+function renderDrawer(){const g=navGroups();
   $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${x.secs.map(sec=>
-      `<button type="button" class="mdi mdsec" data-cat="${sec.cat}">${esc(sec.title)}</button>${sec.items.map(it=>`<button type="button" class="mdi" data-cat="${sec.cat}" data-sub="${esc(it.sub)}">${esc(it.label)}</button>`).join("")}`).join("")}</details>`).join("")
+      `${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("")}</details>`).join("")
     +FLAT.map((f,i)=>`<button type="button" class="mdg flat" data-mfi="${i}">${f.label}</button>`).join("")
-    +`<div class="mdlinks"><a href="/used-iphone" data-mlink>Used iPhone</a><a href="/used-samsung" data-mlink>Used Galaxy</a><a href="/trade-in" data-mlink>Trade-in your phone</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
+    +`<a class="mdg flat" href="/trade-in" data-mlink>Trade-in</a><a class="mdg flat" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Contact us</a>`
+    +`<div class="mdlinks"><a href="/shop" data-mlink>Shop everything</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
 function openDrawer(){renderDrawer();dr.hidden=false;requestAnimationFrame(()=>dr.classList.add("on"));burger.setAttribute("aria-expanded","true");document.documentElement.style.overflow="hidden"}
 function closeDrawer(){if(dr.hidden)return;dr.classList.remove("on");burger.setAttribute("aria-expanded","false");document.documentElement.style.overflow="";setTimeout(()=>{if(!dr.classList.contains("on"))dr.hidden=true},320)}
 burger.onclick=()=>dr.hidden?openDrawer():closeDrawer();
 dr.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")){closeDrawer();return}
   const f=e.target.closest("[data-mfi]");if(f){flat(FLAT[+f.dataset.mfi]);return}
+  const p=e.target.closest("[data-pid]");if(p){closeDrawer();openPH(p.dataset.pid);return}
   const b=e.target.closest("[data-cat]");if(b){go(b.dataset.cat,b.dataset.sub||null);return}
-  if(e.target.closest("[data-mlink]"))closeDrawer()});
+  if(e.target.closest("a[href]"))closeDrawer()});
 renderBar();
 window.menuRefresh=renderBar;
+const ct=$("navContact");if(ct){ct.href="https://wa.me/"+WA_NUM;ct.target="_blank";ct.rel="noopener"}
 })();
 /* an outside product photo that fails to load is hidden instead of showing a broken image */
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName=="IMG"&&/^https?:/.test(t.currentSrc||t.src||"")&&!/supabase/.test(t.src)){t.style.visibility="hidden"}},true);
@@ -11076,19 +11127,31 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
 
   /* camera and poses from the handoff; the camera backs off on narrow screens so the box keeps its width */
   function sizeGL(){renderer.setSize(W,H,false);camera.aspect=W/H;
-    const camZ=Math.max(.57,.3/(.86*2*TAN*camera.aspect));camera.position.set(0,0,camZ);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+    const camZ=Math.max(.57,.3/(.86*2*TAN*camera.aspect));camera.position.set(0,0,camZ);camera.lookAt(0,0,0);
+    camera.near=Math.max(.02,camZ-.45);camera.far=camZ+.45;camera.updateProjectionMatrix();
     const half=TAN*camZ,startC=Math.min(.925,.62+.1/(2*half)),endC=innerWidth<760?.52:.55;
     S.p.set(0,(1-2*startC)*half,0);
     E.p.set(.012*camZ/.57,(1-2*endC)*TAN*(camZ+.009),-.009);
-    E.s=.528*Math.min(camZ/.57,1.55)*(innerWidth<760?1:1.12)}   // on a narrow screen the camera backs off, so the resting box grows back to a readable size
+    E.s=.528*Math.min(camZ/.57,1.55)*(innerWidth<760?1:1.12);
+    fitEnd()}
+  /* on a phone the turned box is measured in its resting pose and centred, and kept inside the screen with a margin */
+  function fitEnd(){if(!box||innerWidth>=760)return;
+    const V=new T.Vector3(),bb=new T.Box3(),save=[box.position.clone(),box.quaternion.clone(),box.scale.clone()];
+    const measure=()=>{box.position.copy(E.p);box.quaternion.copy(E.q);box.scale.setScalar(E.s);box.updateMatrixWorld(true);bb.setFromObject(box);
+      let a=1,b=-1;for(let i=0;i<8;i++){V.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).project(camera);a=Math.min(a,V.x);b=Math.max(b,V.x)}return[a,b]};
+    for(let k=0;k<3;k++){const [a,b]=measure(),w=(b-a)/2,mid=(a+b)/2,depth=camera.position.z-E.p.z;
+      if(w>.88)E.s*=.88/w;
+      E.p.x-=mid*TAN*camera.aspect*depth}
+    box.position.copy(save[0]);box.quaternion.copy(save[1]);box.scale.copy(save[2]);box.updateMatrixWorld(true)}   // on a narrow screen the camera backs off, so the resting box grows back to a readable size
   function fallback(){sec.classList.add("nogl");window.__giftOff=1}
   function setup(){
     const H3=window.HERO3;if(!H3){fallback();return}
     T=H3.THREE;
     const small=innerWidth<760;
-    try{renderer=new T.WebGLRenderer({canvas:cv,antialias:!small,alpha:true,powerPreference:"high-performance"})}catch(e){fallback();return}
-    // a lighter canvas: never more than 1.5 device pixels on phones or 1.75 on desktop (the box has no fine detail to lose)
-    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:1.75));renderer.setClearColor(0x000000,0);
+    try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){fallback();return}
+    // full screen sharpness: the canvas only draws while the box moves (about a second), so phones get their real pixel density
+    // (a reduced canvas was scaled up by the phone and blurred the box; without antialiasing its edges stair-stepped)
+    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?3:2));renderer.setClearColor(0x000000,0);
     scene=new T.Scene();camera=new T.PerspectiveCamera(30,1,.01,10);
     const key=new T.DirectionalLight(0xffffff,1.5);key.position.set(-.5,1,.9);scene.add(key);
     const toQ=d=>new T.Quaternion().setFromEuler(new T.Euler(...d.map(T.MathUtils.degToRad),"XYZ"));
@@ -11098,8 +11161,10 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
       // the studio light is built once, after the model arrives, so it never competes with the first paint
       const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new H3.RoomEnvironment(),.04).texture;pm.dispose();
       box=g.scene.getObjectByName("GiftBox")||g.scene;
-      g.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if("envMapIntensity" in m)m.envMapIntensity=.5})}});
-      scene.add(g.scene);
+      const aniso=renderer.capabilities.getMaxAnisotropy();
+      g.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if("envMapIntensity" in m)m.envMapIntensity=.5;
+        ["map","normalMap","roughnessMap","metalnessMap","emissiveMap","alphaMap"].forEach(k=>{if(m[k]){m[k].anisotropy=aniso;m[k].needsUpdate=true}})})}});
+      scene.add(g.scene);sizeGL();
       renderer.compile(scene,camera);   // shaders ready before the first scroll, so the first move doesn't stutter
       ready=true;if(cur>=0)paint(cur);kickoff();
       requestAnimationFrame(()=>{sec.classList.add("ready");window.__giftReady=1})},
@@ -11162,7 +11227,8 @@ function show(r,opts){opts=opts||{};cur=r;shownAt=location.pathname+location.sea
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New, sealed, official warranty, delivered anywhere in Lebanon.`)}
   else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
-  else if(r.k=="used"){renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.")}
+  else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
+    renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.")}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
     jump(y);requestAnimationFrame(()=>{jump(y);setTimeout(()=>{jump(y);document.documentElement.style.scrollBehavior=se},60)})}
@@ -11237,7 +11303,8 @@ const info=()=>DB.content.info;
 
 /* ===================== buy pages ===================== */
 let B=null;   // the buyer's choices on the open buy page
-function startBuy(m,q){const fam=brandOf(m)=="apple"?familyOf(m):[m];
+function startBuy(m,q){let fam=brandOf(m)=="apple"?familyOf(m):[m];
+  if(brandOf(m)=="apple"&&fam.length>1){const nf=fam.filter(x=>newIphones().includes(x.id));if(nf.includes(m))fam=nf}
   const qm=q&&q.get&&q.get("model")&&modelById(q.get("model"));if(qm&&fam.includes(qm))m=qm;
   if(B&&B.m==m&&B.fam.length==fam.length&&B.fam.every((x,i)=>x==fam[i]))return;   // same page again (back button, fresh stock): keep the choices
   const color=q&&q.get&&q.get("color"),okColor=color&&m.colors.some(c=>c[0]==color);
@@ -11330,8 +11397,8 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
     <section class="bp-wide bp-box"><h2>What's in the box</h2><div class="bp-boxrow"><img src="${esc(pic(m,B.color))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><p>${esc(m.name)}<br><span>${esc(info().box.new)}</span></p></div></section>
     ${compareHTML(m)}
   </div>`}
-function compareHTML(m){const list=models().filter(x=>brandOf(x)=="apple"&&!x.custom&&x.year>=2025&&!familyOf(m).includes(x)).filter((x,i,a)=>familyOf(x)[0]==x).slice(0,4);if(!list.length)return"";
-  return `<section class="bp-wide bp-cmp"><h2>Which iPhone is right for you?</h2><div class="bp-cmpgrid">${list.map(x=>{const f=fromPrice(x);return `<a class="bp-cmpcard" href="/${buySlug(x)}"><img src="${esc(pic(x))}" data-fb="${esc(mPic(x))}" alt="" loading="lazy"><b>${esc(familyOf(x).map(y=>y.name).join(" and ").replace(/ and iPhone /," and "))}</b><small>${esc(x.display)}</small><span>${f?`From ${fmt$(f.p)}`:"Price on WhatsApp"}</span><em>Buy</em></a>`}).join("")}</div></section>`}
+function compareHTML(m){const NEWS=newIphones(),list=NEWS.map(modelById).filter(x=>x&&!familyOf(m).includes(x)).filter((x,i,a)=>a.findIndex(y=>familyOf(y)[0]==familyOf(x)[0])==i).slice(0,4);if(!list.length)return"";
+  return `<section class="bp-wide bp-cmp"><h2>Which iPhone is right for you?</h2><div class="bp-cmpgrid">${list.map(x=>{const f=fromPrice(x);return `<a class="bp-cmpcard" href="/${buySlug(x)}"><img src="${esc(pic(x))}" data-fb="${esc(mPic(x))}" alt="" loading="lazy"><b>${esc(familyOf(x).filter(y=>NEWS.includes(y.id)).map(y=>y.name).join(" and ").replace(/ and iPhone /," and "))}</b><small>${esc(x.display)}</small><span>${f?`From ${fmt$(f.p)}`:"Price on WhatsApp"}</span><em>Buy</em></a>`}).join("")}</div></section>`}
 
 /* ---------- Samsung-style buy page ---------- */
 const SGROUPS=[["Galaxy S",x=>/Galaxy S\d/.test(x.name)],["Galaxy Z",x=>/Galaxy Z /.test(x.name)],["Galaxy A",x=>/Galaxy A\d/.test(x.name)],["More Galaxy",()=>true]];
@@ -11491,10 +11558,14 @@ const NEWEST_YEAR=()=>Math.max(...models().filter(x=>brandOf(x)=="apple").map(x=
 function appleFamilies(){const seen=new Set(),out=[];
   models().filter(x=>brandOf(x)=="apple"&&!x.custom).forEach(x=>{const f=familyOf(x);if(!f.length||seen.has(f[0].id))return;seen.add(f[0].id);out.push(f)});
   return out.sort((a,b)=>Math.max(...b.map(x=>x.year))-Math.max(...a.map(x=>x.year)))}
+/* the iPhones we sell new right now (the owner's list); every other iPhone is sold used only */
+const newIphones=()=>(window.CX_NEW_IPHONES||[]).filter(id=>modelById(id));
 function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null}
 const famName=f=>f.map(x=>x.name).join(" & ");
 function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=shopAHTML()}
-function shopAHTML(){const fams=appleFamilies(),ny=NEWEST_YEAR(),cur3=fams.filter(f=>f[0].year>=ny-2),older=fams.filter(f=>f[0].year<ny-2);
+function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
+    cur3=fams.map(f=>f.filter(x=>NEWS.includes(x.id))).filter(f=>f.length).sort((a,b)=>NEWS.indexOf(a[0].id)-NEWS.indexOf(b[0].id)),
+    older=fams.filter(f=>!f.some(x=>NEWS.includes(x.id)));
   const top=tradeTop(),used=usedUnits("apple").sort((a,b)=>(a.p||1e9)-(b.p||1e9)).slice(0,8);
   const card=f=>{const m=f[0],fp=famFrom(f),isNew=f.some(x=>x.tag);return `<article class="sa-card">
       ${isNew?`<p class="sa-new">${f.some(x=>x.tag=="New")?"New":esc(m.tag||"New")}</p>`:`<p class="sa-new sa-blank">&nbsp;</p>`}
@@ -11508,18 +11579,12 @@ function shopAHTML(){const fams=appleFamilies(),ny=NEWEST_YEAR(),cur3=fams.filte
   return `<div class="bp-wrap">
     <header class="sa-head">
       <h1>Shop<br>iPhone</h1>
-      <img class="sa-gift" src="img/landing/box-front-cut.webp" alt="" width="1488" height="1096">
-      <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a><a href="/how-to-order">How to order &#8599;</a></div>
+            <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a><a href="/how-to-order">How to order &#8599;</a></div>
     </header>
-    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saSave">Ways to Save</a><a href="#saUsed">Used iPhone</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
+    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saUsed">Used iPhone</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
   </div>
   <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
-    ${older.length?`<div class="bp-wrap"><p class="sa-older"><span>Looking for an older model?</span>${older.map(f=>`<a href="/${buySlug(f[0])}">${esc(famName(f).replace(/ & iPhone /g," & "))}</a>`).join("")}</p></div>`:""}</section>
-  <section class="sa-sec" id="saSave"><div class="bp-wrap"><h2><b>Ways to save.</b> Find what works for you.</h2></div>${rail("saRailSave",`
-    <a class="sa-tile sa-dark" href="/trade-in"><small>Trade-in</small><h3>${top?`Get up to ${fmt$(top)} for your old phone.`:"Trade in your old phone."}</h3><p>Get an estimate in seconds. We collect it when we deliver your new one.</p><em>Estimate my phone</em></a>
-    <a class="sa-tile" href="/used-iphone"><small>Used iPhone</small><h3>Checked, graded honestly, under warranty.</h3><p>The same iPhone for less. Every one is tested by us before it's listed.</p><em>Shop used iPhone</em></a>
-    <div class="sa-tile"><small>Pay on delivery</small><h3>Check it first, then pay.</h3><p>${esc(payList().join(", "))}. Your warranty starts the day it arrives.</p></div>
-    <button type="button" class="sa-tile sa-gifttile" data-giftbox=""><small>Gift box</small><h3>The Christmas Gift Box, from $79.</h3><p>Pick the phone and the extras, and we wrap it all in one box.</p><em>Customize</em></button>`)}</section>
+    ${older.length?`<div class="bp-wrap"><p class="sa-older"><span>Looking for another model? Find it used.</span>${older.map(f=>`<a href="/used-iphone?model=${f.map(x=>x.id).join(",")}">${esc(famName(f).replace(/ & iPhone /g," & "))}</a>`).join("")}</p></div>`:""}</section>
   <section class="sa-sec" id="saUsed"><div class="bp-wrap"><h2><b>Used iPhone.</b> Save more on the iPhone you want.</h2></div>
     ${used.length?rail("saRailUsed",used.map(u=>{const m=modelById(u.m);return `<a class="sa-mini" href="/used-iphone"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><b>${esc(m.name)}</b><span>${fmtGB(u.st)}, ${esc(u.c)}, ${esc(CONDS[u.cond]?CONDS[u.cond].label:"")}</span><em>${u.p>0?fmt$(u.p):"Price on WhatsApp"}</em></a>`}).join("")+`<a class="sa-mini sa-more" href="/used-iphone"><b>See all used iPhone</b><em>&#8250;</em></a>`)
     :`<div class="bp-wrap"><a class="sa-link" href="/used-iphone">See used iPhone</a></div>`}</section>
