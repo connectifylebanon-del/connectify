@@ -2065,6 +2065,13 @@ html:not([data-theme=light]) .lp-links a{color:#E3A3AC}
   .bs-bar .bp-wrap{gap:10px;padding-block:10px}.bs-name{min-width:0}.bs-name h1{font-size:19px}.bs-name p,.bs-badge,.bs-price small{display:none}.bs-price b{font-size:17px}.bs-bar .cxb{min-height:36px;padding:0 16px}
   .ua-tools{flex-wrap:wrap;gap:10px 16px}.ua-sort{font-size:0}.ua-sort select{font-size:13px}
 }
+/* "One box, made personal" closes the landing on a dark band in both themes, so it meets the dark footer with the same
+   thin hairline everywhere (in light mode a cream strip showed between the last photo and the footer, glaring on phones) */
+.lp-onebox{position:relative;isolation:isolate;color:#F5F5F7}
+.lp-onebox::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:#0A0A0A;z-index:-1}
+.lp-onebox p{color:rgba(245,245,247,.72)!important}
+.lp-onebox .lp-btn{background:#F5F5F7;color:#111}
+footer{border-top:1px solid rgba(168,168,168,.16)!important}
 /* page switching */
 html[data-page=buy] body,html[data-page=used] body{background:#fff}
 html:not([data-theme=light])[data-page=buy] body,html:not([data-theme=light])[data-page=used] body{background:#000}
