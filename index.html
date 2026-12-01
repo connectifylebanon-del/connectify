@@ -1931,7 +1931,7 @@ body{overflow-x:clip}
 .lp-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ice)}
 
 /* ---------- gift-box story ---------- */
-.gx{position:relative;height:320vh;padding:0;color:#fff;font-family:var(--lp-font);background:#050505}
+.gx{position:relative;height:165vh;padding:0;color:#fff;font-family:var(--lp-font);background:#050505}
 .gx-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;
   background:radial-gradient(95% 85% at 4% -4%,#56192a 0%,#2a0d17 34%,#0c0609 64%,#050505 100%)}
 .gx-kicker,.gx-word{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;will-change:transform}
@@ -1947,7 +1947,7 @@ body{overflow-x:clip}
 .gx-hint{position:absolute;left:50%;bottom:22px;z-index:3;transform:translateX(-50%);font:500 12px/1 var(--lp-font);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .gx-hint i{width:1.5px;height:34px;background:linear-gradient(rgba(255,255,255,.7),transparent);animation:gxCue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes gxCue{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@media (max-width:760px){.gx{height:260vh}.gx-word{font-size:23vw}.gx-poster{width:78vw}}
+@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:23vw}.gx-poster{width:78vw}}
 .gx.static{height:auto}.gx.static .gx-stick{position:relative}
 
 /* ---------- sections ---------- */
@@ -2242,6 +2242,66 @@ html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 .bs-usedlink{margin-left:auto;color:var(--c-acc)!important}.bs-usedlink::after{content:" \203A"}
 @media (max-width:760px){.bs-tabs .bp-wrap{flex-wrap:nowrap;overflow-x:auto;gap:22px}.bs-tg{flex-wrap:nowrap;gap:16px}.bs-usedlink{margin-left:0}}
 .lp-used-s img{width:min(100%,820px)}
+/* ===================== Shop iPhone (Apple store landing style) ===================== */
+.sa{--c-bg:#F5F5F7;--c-card:#fff;background:#F5F5F7}
+html:not([data-theme=light]) .sa{--c-bg:#000;--c-card:#161617;background:#000}
+html[data-page=shopa] body{background:#F5F5F7}html:not([data-theme=light])[data-page=shopa] body{background:#000}
+html[data-page=shopa] .cxback-top{background:#F5F5F7}html:not([data-theme=light])[data-page=shopa] .cxback-top{background:#000}
+.sa-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:clamp(32px,5vw,72px) 0 clamp(28px,4vw,56px)}
+.sa-head h1{font:600 clamp(52px,6.4vw,96px)/1 var(--lp-font);letter-spacing:-.03em;color:var(--lp-burgundy)}
+html:not([data-theme=light]) .sa-head h1{color:#E3A3AC}
+.sa-gift{width:clamp(110px,11vw,170px);height:auto;border-radius:4px;box-shadow:0 22px 34px -18px rgba(0,0,0,.5)}
+.sa-help{display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:14px}
+.sa-help a{color:var(--c-acc);text-decoration:none}.sa-help a:hover{text-decoration:underline}
+.sa-sub{display:flex;gap:clamp(18px,2.6vw,34px);overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-size:16px}
+.sa-sub a{color:var(--c-ink);text-decoration:none;white-space:nowrap;opacity:.8}.sa-sub a:first-child{font-weight:600;opacity:1}.sa-sub a:hover{opacity:1}
+.sa-sec{padding-top:clamp(44px,5vw,72px)}
+.sa-sec h2{font:600 clamp(24px,2.2vw,32px)/1.2 var(--lp-font);letter-spacing:-.015em;color:var(--c-mute);margin-bottom:22px}
+.sa-sec h2 b{color:var(--lp-burgundy);font-weight:600}
+html:not([data-theme=light]) .sa-sec h2 b{color:#E3A3AC}
+.sa-railwrap{position:relative}
+.sa-rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(clamp(18px,4vw,48px),calc((100vw - 1260px)/2 + 48px));padding:8px max(clamp(18px,4vw,48px),calc((100vw - 1260px)/2 + 48px)) 28px;scrollbar-width:none}
+.sa-rail::-webkit-scrollbar{display:none}
+.sa-rail>*{scroll-snap-align:start;flex:0 0 auto}
+.sa-arrows{display:flex;justify-content:flex-end;gap:12px;max-width:1260px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.sa-arrow{width:36px;height:36px;border-radius:50%;border:0;background:rgba(210,210,215,.64);color:#1D1D1F;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:3px}
+.sa-arrow:hover{background:rgba(210,210,215,.9)}
+html:not([data-theme=light]) .sa-arrow{background:#2C2C2E;color:#F5F5F7}
+.sa-card{width:clamp(280px,28vw,400px);min-height:clamp(470px,40vw,560px);background:var(--c-card);border-radius:28px;padding:28px 28px 26px;display:flex;flex-direction:column;box-shadow:2px 4px 12px rgba(0,0,0,.08);transition:transform .3s cubic-bezier(0,0,.5,1),box-shadow .3s}
+.sa-card:hover{transform:scale(1.012);box-shadow:2px 4px 16px rgba(0,0,0,.16)}
+.sa-new{font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#B64400;margin-bottom:6px!important}.sa-blank{visibility:hidden}
+html:not([data-theme=light]) .sa-new{color:#F08A4B}
+.sa-card h3{font:600 clamp(22px,2vw,28px)/1.15 var(--lp-font);letter-spacing:-.015em}
+.sa-pic{flex:1;display:grid;place-items:center;padding:20px 0 12px;min-height:220px}
+.sa-pic img{max-height:260px;width:auto;max-width:100%;object-fit:contain}
+.sa-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px!important}.sa-dots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sa-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sa-foot p{font-size:14px;line-height:1.35}.sa-foot small{display:block;font-size:11px;color:var(--c-mute)}
+.sa-foot .cxb{min-height:36px;padding:0 18px;font-size:14px}
+.sa-older{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:6px!important}
+.sa-older span{color:var(--c-mute);width:100%}
+.sa-older a,.sa-link{color:var(--c-acc);text-decoration:none}.sa-older a::after,.sa-link::after{content:" \203A"}
+.sa-older a:hover,.sa-link:hover{text-decoration:underline}
+.sa-tile{width:clamp(260px,26vw,370px);min-height:300px;background:var(--c-card);border-radius:28px;padding:30px;display:flex;flex-direction:column;gap:10px;color:var(--c-ink);text-decoration:none;text-align:left;border:0;font:inherit;box-shadow:2px 4px 12px rgba(0,0,0,.08);cursor:pointer}
+.sa-tile small{font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--c-mute)}
+.sa-tile h3{font:600 24px/1.2 var(--lp-font);letter-spacing:-.01em}
+.sa-tile p{font-size:14px;line-height:1.5;color:var(--c-mute)}
+.sa-tile em{margin-top:auto;font-style:normal;color:var(--c-acc);font-size:15px}.sa-tile em::after{content:" \203A"}
+div.sa-tile{cursor:default}
+.sa-dark{background:linear-gradient(160deg,#4a1626,#0c0609 70%);color:#fff}.sa-dark small,.sa-dark p{color:rgba(255,255,255,.7)}.sa-dark em{color:#fff}
+.sa-mini{width:220px;background:var(--c-card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px;color:var(--c-ink);text-decoration:none;box-shadow:2px 4px 12px rgba(0,0,0,.06)}
+.sa-mini img{width:100%;aspect-ratio:1;object-fit:contain;margin-bottom:8px}
+.sa-mini b{font-size:15px}.sa-mini span{font-size:12px;color:var(--c-mute)}.sa-mini em{font-style:normal;font-weight:600;font-size:15px;margin-top:4px}
+.sa-more{justify-content:center;align-items:center;text-align:center}.sa-more em{font-size:30px;color:var(--c-acc)}
+.sa-why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sa-why>div{background:var(--c-card);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:8px}
+.sa-why h3{font:600 19px/1.25 var(--lp-font)}.sa-why p{font-size:14px;line-height:1.5;color:var(--c-mute)}
+.sa-acc{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sa-acc a{background:var(--c-card);border-radius:22px;overflow:hidden;color:var(--c-ink);text-decoration:none;display:flex;flex-direction:column}
+.sa-acc img{width:100%;aspect-ratio:4/3;object-fit:cover}.sa-acc b{padding:16px 20px 20px;font-size:16px}.sa-acc b::after{content:" \203A";color:var(--c-acc)}
+@media (max-width:1000px){.sa-why,.sa-acc{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.sa-head{grid-template-columns:1fr auto;}.sa-help{grid-column:1/-1;align-items:flex-start;flex-direction:row;gap:18px}.sa-gift{width:96px}
+  .sa-why,.sa-acc{grid-template-columns:1fr}.sa-arrows{display:none}.sa-card{width:82vw}}
 /* ===================== used iPhone (Apple refurbished style) ===================== */
 .ua-local{border-bottom:1px solid var(--c-line)}
 .ua-local .bp-wrap{display:flex;justify-content:space-between;align-items:center;height:52px}
@@ -2471,12 +2531,12 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 
   <section class="lp-sec" id="lp-iphone" aria-labelledby="lpIphone">
     <h2 class="lp-h" id="lpIphone">iPhone</h2>
-    <p class="lp-links"><a href="/buy-iphone-18-pro">Buy iPhone 18 Pro</a><a href="/used-iphone">Shop used iPhone</a></p>
+    <p class="lp-links"><a href="/shop-iphone">Shop iPhone</a><a href="/used-iphone">Shop used iPhone</a></p>
     <div class="lp-card lp-feature">
       <div class="lp-copy">
         <h3>The new iPhone 18 Pro and Pro Max</h3>
         <p>The newest iPhone is here, sealed in the box with official warranty. Order it in a minute and pay when it reaches your door, anywhere in Lebanon.</p>
-        <a class="lp-btn" href="/buy-iphone-18-pro">Shop</a>
+        <a class="lp-btn" href="/shop-iphone">Shop</a>
       </div>
       <div class="lp-art">
         <img class="lp-hero" src="img/landing/iphone-18-pro.webp" alt="iPhone 18 Pro in burgundy, back and side" width="1200" height="1656" loading="lazy" decoding="async">
@@ -10909,23 +10969,28 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   if(reduce)sec.classList.add("static");
 
   function layout(){W=stick.clientWidth;H=stick.clientHeight;navH=(nav?nav.offsetHeight:70)+(innerWidth<760?26:22);kH=kick.offsetHeight;wH=word.offsetHeight;
-    if(renderer)sizeGL();cur=-1;kickoff()}
+    if(renderer)sizeGL();if(cur>=0)paint(cur);kickoff()}   // a resize or late font redraws in place, without restarting the scene
   function progress(){if(reduce)return 1;const r=sec.getBoundingClientRect(),run=sec.offsetHeight-H;return run>0?clamp(-r.top/run,0,1):1}
 
   /* one frame: the titles rise to the top and the box turns from the closed top view to its resting pose */
-  function paint(p){const t=ease(clamp(p/.6,0,1));
+  function paint(p){const t=ease(clamp(p,0,1));
     const ky=lerp(H*.29,navH,t),wy=lerp(H*.56-wH/2,navH+kH+4,t);
     kick.style.transform=`translate3d(0,${ky.toFixed(1)}px,0)`;word.style.transform=`translate3d(0,${wy.toFixed(1)}px,0)`;
-    if(hint)hint.style.opacity=(1-clamp(p/.06,0,1)).toFixed(3);
+    if(hint)hint.style.opacity=(1-clamp(p/.15,0,1)).toFixed(3);
     if(ready){box.position.lerpVectors(S.p,E.p,t);box.quaternion.slerpQuaternions(S.q,E.q,t);box.scale.setScalar(lerp(S.s,E.s,t));renderer.render(scene,camera)}}
-  /* the scroll sets a target and the frame loop eases toward it: wheel steps and touch flicks turn into one smooth glide.
-     The loop runs only while the box is still moving and the section is on screen, then sleeps. */
-  function frame(now){raf=0;const dt=Math.min(64,now-(last||now));last=now;
-    if(cur<0)cur=target;else cur+=(target-cur)*(1-Math.exp(-dt/85));
-    if(Math.abs(target-cur)<.0004)cur=target;
+  /* one scroll plays the whole scene: the first nudge past the top runs the box to its resting pose on its own
+     (about a second), and scrolling back to the very top plays it back. The page only pins briefly while it plays.
+     The loop runs only while the box is moving and the section is on screen, then sleeps. */
+  const DUR=1050;let from=0,start=0;
+  function frame(){raf=0;const now=performance.now();   // the same clock kickoff uses (a frame timestamp can run on another base)
+    if(cur<0){cur=target;from=target;start=now}
+    const span=Math.abs(target-from)*DUR||1,k=Math.min(1,(now-start)/span);
+    cur=from+(target-from)*k;
     paint(cur);
-    if(cur!==target&&onScreen)raf=requestAnimationFrame(frame);else last=0}
-  function kickoff(){target=progress();if(!raf&&onScreen&&(cur!==target||cur<0))raf=requestAnimationFrame(frame)}
+    if(k<1&&onScreen)raf=requestAnimationFrame(frame)}
+  function kickoff(){const p=progress(),want=reduce?1:p>.004?1:0;
+    if(want!==target){from=cur<0?want:cur;target=want;start=performance.now()}
+    if(!raf&&onScreen&&(cur!==target||cur<0))raf=requestAnimationFrame(frame)}
 
   /* camera and poses from the handoff; the camera backs off on narrow screens so the box keeps its width */
   function sizeGL(){renderer.setSize(W,H,false);camera.aspect=W/H;
@@ -10954,7 +11019,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
       g.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if("envMapIntensity" in m)m.envMapIntensity=.5})}});
       scene.add(g.scene);
       renderer.compile(scene,camera);   // shaders ready before the first scroll, so the first move doesn't stutter
-      ready=true;cur=-1;kickoff();
+      ready=true;if(cur>=0)paint(cur);kickoff();
       requestAnimationFrame(()=>{sec.classList.add("ready");window.__giftReady=1})},
       undefined,e=>{console.warn("gift box:",e);fallback()});
   }
@@ -10995,6 +11060,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(path=="/")return{k:"home"};
   const seg=path.slice(1);
   if(SECTIONS[seg])return{k:"sec",r:seg};
+  if(seg=="shop-iphone")return{k:"shopa"};
   if(seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
   if(seg.startsWith("buy-")){const m=models().find(x=>buySlug(x)==seg);if(m)return{k:"buy",m}}
@@ -11005,7 +11071,7 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
@@ -11013,6 +11079,7 @@ function show(r,opts){opts=opts||{};cur=r;shownAt=location.pathname+location.sea
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New, sealed, official warranty, delivered anywhere in Lebanon.`)}
+  else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.")}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
@@ -11057,8 +11124,8 @@ addEventListener("popstate",()=>{const at=location.pathname+location.search;if(a
   show(r,{q:new URLSearchParams(location.search),restoreY:y!=null?y:r.k=="home"&&homeY!=null?homeY:undefined})});
 /* Back: to the spot on the home page the visitor left from; someone who arrived straight on a page goes to its home section */
 function goBack(){
-  if(history.state&&history.state.from=="home"){history.back();return}
-  const anchor=cur.k=="buy"?(B&&B.apple?"lp-iphone":"lp-samsung"):cur.k=="used"?(cur.b=="apple"?"lp-iphone":"lp-samsung"):cur.k=="sec"&&cur.r=="trade-in"?"lp-trade":"";
+  if(history.state&&history.state.from){history.back();return}   // came from another of our pages: return there, at the same spot
+  const anchor=cur.k=="shopa"?"lp-iphone":cur.k=="buy"?(B&&B.apple?"lp-iphone":"lp-samsung"):cur.k=="used"?(cur.b=="apple"?"lp-iphone":"lp-samsung"):cur.k=="sec"&&cur.r=="trade-in"?"lp-trade":"";
   if(homeY!=null)nav("/",{restoreY:homeY});else nav("/"+(anchor?"#"+anchor:""))}
 window.cxBack=goBack;
 /* the Back pill follows the visitor down the page once the one at the top has scrolled away */
@@ -11229,11 +11296,14 @@ function wireSticky(){if(barObs){barObs.disconnect();barObs=null}const head=page
   barObs=new IntersectionObserver(en=>bar.classList.toggle("on",!en[0].isIntersecting&&en[0].boundingClientRect.top<0),{rootMargin:"-120px 0px 0px 0px"});barObs.observe(head)}
 
 page.addEventListener("click",e=>{
+  const gb=e.target.closest("[data-giftbox]");if(gb&&typeof openGiftBuilder=="function"){openGiftBuilder(gb.dataset.giftbox||"");return}   // buttons drawn after load
   const ph=e.target.closest("[data-ph]");if(ph&&typeof openPH=="function"){openPH(ph.dataset.ph);return}
   const b=e.target.closest("[data-act]");if(!b||!B&&cur.k=="buy")return;
   if(b.closest(".dim"))return;
   const a=b.dataset.act,v=b.dataset.v;
+  if(a=="rail"){const r=$i(b.dataset.rail);if(r)r.scrollBy({left:(+b.dataset.dir)*Math.min(r.clientWidth*.8,840),behavior:"smooth"});return}
   if(cur.k=="used"){usedAct(a,b);return}
+  if(cur.k=="shopa")return;
   if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(history.state,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
   else if(a=="color"){B.color=v;B.picked.color=true}
   else if(a=="st"){B.st=+v;B.picked.st=true}
@@ -11329,10 +11399,58 @@ page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");
 page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.src=im.dataset.fb}},true);
 
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="shopa"){renderShopA();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
 if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy")setTimeout(refresh,0)}catch(e){}return r}}
+
+/* ===================== Shop iPhone (Apple's store landing): every iPhone family, then ways to save ===================== */
+const NEWEST_YEAR=()=>Math.max(...models().filter(x=>brandOf(x)=="apple").map(x=>x.year));
+function appleFamilies(){const seen=new Set(),out=[];
+  models().filter(x=>brandOf(x)=="apple"&&!x.custom).forEach(x=>{const f=familyOf(x);if(!f.length||seen.has(f[0].id))return;seen.add(f[0].id);out.push(f)});
+  return out.sort((a,b)=>Math.max(...b.map(x=>x.year))-Math.max(...a.map(x=>x.year)))}
+function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null}
+const famName=f=>f.map(x=>x.name).join(" & ");
+function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=shopAHTML()}
+function shopAHTML(){const fams=appleFamilies(),ny=NEWEST_YEAR(),cur3=fams.filter(f=>f[0].year>=ny-2),older=fams.filter(f=>f[0].year<ny-2);
+  const top=tradeTop(),used=usedUnits("apple").sort((a,b)=>(a.p||1e9)-(b.p||1e9)).slice(0,8);
+  const card=f=>{const m=f[0],fp=famFrom(f),isNew=f.some(x=>x.tag);return `<article class="sa-card">
+      ${isNew?`<p class="sa-new">${f.some(x=>x.tag=="New")?"New":esc(m.tag||"New")}</p>`:`<p class="sa-new sa-blank">&nbsp;</p>`}
+      <h3>${esc(famName(f))}</h3>
+      <div class="sa-pic"><img src="${esc(pic(m))}" data-fb="${esc(mPic(m))}" alt="${esc(m.name)}" loading="lazy"></div>
+      <p class="sa-dots">${m.colors.slice(0,6).map(([c,h])=>`<i style="background:${h}" title="${esc(c)}"></i>`).join("")}</p>
+      <div class="sa-foot"><p>${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?`<small>Reference price</small>`:""}</p><a class="cxb cxb-main" href="/${buySlug(m)}">Buy</a></div>
+    </article>`};
+  const rail=(id,html)=>`<div class="sa-railwrap"><div class="sa-rail" id="${id}">${html}</div>
+    <div class="sa-arrows"><button type="button" class="sa-arrow" data-act="rail" data-rail="${id}" data-dir="-1" aria-label="Previous">&#8249;</button><button type="button" class="sa-arrow" data-act="rail" data-rail="${id}" data-dir="1" aria-label="Next">&#8250;</button></div></div>`;
+  return `<div class="bp-wrap">
+    <header class="sa-head">
+      <h1>Shop<br>iPhone</h1>
+      <img class="sa-gift" src="img/landing/box-front-cut.webp" alt="" width="1488" height="1096">
+      <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a><a href="/how-to-order">How to order &#8599;</a></div>
+    </header>
+    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saSave">Ways to Save</a><a href="#saUsed">Used iPhone</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
+  </div>
+  <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
+    ${older.length?`<div class="bp-wrap"><p class="sa-older"><span>Looking for an older model?</span>${older.map(f=>`<a href="/${buySlug(f[0])}">${esc(famName(f).replace(/ & iPhone /g," & "))}</a>`).join("")}</p></div>`:""}</section>
+  <section class="sa-sec" id="saSave"><div class="bp-wrap"><h2><b>Ways to save.</b> Find what works for you.</h2></div>${rail("saRailSave",`
+    <a class="sa-tile sa-dark" href="/trade-in"><small>Trade-in</small><h3>${top?`Get up to ${fmt$(top)} for your old phone.`:"Trade in your old phone."}</h3><p>Get an estimate in seconds. We collect it when we deliver your new one.</p><em>Estimate my phone</em></a>
+    <a class="sa-tile" href="/used-iphone"><small>Used iPhone</small><h3>Checked, graded honestly, under warranty.</h3><p>The same iPhone for less. Every one is tested by us before it's listed.</p><em>Shop used iPhone</em></a>
+    <div class="sa-tile"><small>Pay on delivery</small><h3>Check it first, then pay.</h3><p>${esc(payList().join(", "))}. Your warranty starts the day it arrives.</p></div>
+    <button type="button" class="sa-tile sa-gifttile" data-giftbox=""><small>Gift box</small><h3>The Christmas Gift Box, from $79.</h3><p>Pick the phone and the extras, and we wrap it all in one box.</p><em>Customize</em></button>`)}</section>
+  <section class="sa-sec" id="saUsed"><div class="bp-wrap"><h2><b>Used iPhone.</b> Save more on the iPhone you want.</h2></div>
+    ${used.length?rail("saRailUsed",used.map(u=>{const m=modelById(u.m);return `<a class="sa-mini" href="/used-iphone"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><b>${esc(m.name)}</b><span>${fmtGB(u.st)}, ${esc(u.c)}, ${esc(CONDS[u.cond]?CONDS[u.cond].label:"")}</span><em>${u.p>0?fmt$(u.p):"Price on WhatsApp"}</em></a>`}).join("")+`<a class="sa-mini sa-more" href="/used-iphone"><b>See all used iPhone</b><em>&#8250;</em></a>`)
+    :`<div class="bp-wrap"><a class="sa-link" href="/used-iphone">See used iPhone</a></div>`}</section>
+  <section class="sa-sec" id="saWhy"><div class="bp-wrap"><h2><b>The Connectify experience.</b> Buying an iPhone, made easy.</h2>
+    <div class="sa-why">
+      <div><h3>Delivered across Lebanon</h3><p>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}. 7 days a week.</p></div>
+      <div><h3>Official warranty</h3><p>${esc(info().warranty.new)} on new iPhones, ${esc(info().warranty.used)} on used ones.</p></div>
+      <div><h3>Checked by us</h3><p>${esc((info().checks||[]).slice(0,3).join(". "))}.</p></div>
+      <div><h3>Help on WhatsApp</h3><p>Not sure which iPhone fits you? Ask us and we'll help you choose.</p><a class="sa-link" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us</a></div>
+    </div></div></section>
+  <section class="sa-sec" id="saAcc"><div class="bp-wrap"><h2><b>iPhone essentials.</b> Cases, chargers and more.</h2>
+    <div class="sa-acc"><a href="/shop?cat=cases"><img src="img/landing/acc-cases.webp" alt="" loading="lazy"><b>Cases</b></a><a href="/shop?cat=power"><img src="img/landing/acc-charger.webp" alt="" loading="lazy"><b>Chargers and power</b></a><a href="/shop?cat=audio"><img src="img/landing/acc-buds.webp" alt="" loading="lazy"><b>Audio</b></a><a href="/shop?cat=wear"><img src="img/landing/acc-watch.webp" alt="" loading="lazy"><b>Watches</b></a></div>
+  </div></section>`}
 
 /* ---------- first page ---------- */
 const first=resolve(location.pathname);

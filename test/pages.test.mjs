@@ -11,7 +11,7 @@ import path from "node:path";
 const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-const PAGE = /^\/(shop|trade-in|how-to-order|used-iphone|used-samsung|buy-[a-z0-9-]+)$/;
+const PAGE = /^\/(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|buy-[a-z0-9-]+)$/;
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -30,7 +30,7 @@ function startServer() {
 
 test("vercel sends every page address to the one page", () => {
   const sources = (vercel.rewrites || []).map(r => r.source).join(" ");
-  for (const page of ["shop", "trade-in", "how-to-order", "used-iphone", "used-samsung"]) assert.match(sources, new RegExp(page));
+  for (const page of ["shop", "shop-iphone", "trade-in", "how-to-order", "used-iphone", "used-samsung"]) assert.match(sources, new RegExp(page));
   assert.match(sources, /buy-\[a-z0-9-\]\+/);
 });
 
@@ -74,6 +74,19 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.locator('#grid .card[data-id]').first().click();
     await page.waitForFunction(() => location.pathname.startsWith("/buy-"));
     assert.equal(await page.locator("#pvModal.on").count(), 0);
+
+    // Shop iPhone: every recent iPhone family as a card, each leading to its buy page; the landing's Shop goes here
+    await page.goto(base + "/", {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.equal(await page.locator('#lp-iphone .lp-feature a.lp-btn').getAttribute("href"), "/shop-iphone");
+    await page.goto(base + "/shop-iphone", {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.match(await page.locator(".sa-head h1").innerText(), /Shop\s+iPhone/);
+    assert.ok(await page.locator("#saRailAll .sa-card").count() >= 5, "the current iPhone families are listed");
+    await page.evaluate(() => [...document.querySelectorAll("#saRailAll .sa-card a")].find(a => a.getAttribute("href") === "/buy-iphone-18-pro").click());
+    await page.waitForFunction(() => location.pathname === "/buy-iphone-18-pro");
+    await page.evaluate(() => document.querySelector("#cxBackTop a").click());
+    await page.waitForFunction(() => location.pathname === "/shop-iphone");
 
     // Apple-style page: arrives on a full configuration in full colour, and a stocked choice goes into the normal cart
     await page.goto(base + "/buy-iphone-18-pro", {waitUntil: "domcontentloaded"});
