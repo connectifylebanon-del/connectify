@@ -346,6 +346,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
 test("a phone-width order receipt stays readable for phones, chargers, and a tablet", async () => {
   await boot;
   const context = await browser.newContext({viewport: {width: 390, height: 844}, locale: "en-US"});
+  await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
   const orderPosts = [];
   await page.route("**/*supabase.co/**", route => {
@@ -432,6 +433,7 @@ async function openPage(urlPath, viewport = {width: 1280, height: 900}, prepare)
   await boot;
   const context = await browser.newContext({viewport, locale: "en-US"});
   if (prepare) await prepare(context);
+  await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
   const writes = [];
   await page.route("**/*supabase.co/**", route => {
@@ -687,6 +689,7 @@ test("the homepage and the admin hash do not open a product", async () => {
 test("every orderable category gets its own link through checkout, including a charger", async () => {
   await boot;
   const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
   const orderPosts = [];
   await page.route("**/*supabase.co/**", route => {
@@ -844,6 +847,7 @@ test("every orderable category gets its own link through checkout, including a c
 test("a failed charger checkout keeps the cart and the retry reuses one reference with a link", async () => {
   await boot;
   const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
   let fail = true;
   const codes = [];

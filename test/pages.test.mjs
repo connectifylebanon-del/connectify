@@ -66,14 +66,14 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.goBack();
     await page.waitForFunction(() => location.pathname === "/" && !document.getElementById("landing").hidden);
 
-    // the category menu still lands on the store grid
-    await page.evaluate(() => menuGo("apple"));
-    await page.waitForFunction(() => location.pathname === "/shop" && document.querySelector("#grid .card"));
-
-    // a phone card opens its buy page, not the popup
-    await page.locator('#grid .card[data-id]').first().click();
-    await page.waitForFunction(() => location.pathname.startsWith("/buy-"));
-    assert.equal(await page.locator("#pvModal.on").count(), 0);
+    // the old all-in-one shop page is retired: its address opens the home page, and nothing visible links to it
+    await page.goto(base + "/shop?cat=cases", {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.equal(new URL(page.url()).pathname, "/");
+    assert.equal(await page.locator('.cxroute[data-route="shop"]').isVisible(), false);
+    const shopLinks = () => page.evaluate(() => [...document.querySelectorAll('a[href^="/shop"]')].filter(a => !a.getAttribute("href").startsWith("/shop-iphone") && a.offsetParent).map(a => a.getAttribute("href")));
+    assert.deepEqual(await shopLinks(), []);
+    assert.deepEqual((await page.locator("#catbar .cb").allInnerTexts()).map(s => s.trim()), ["Apple", "Samsung", "Used"]);
 
     // Shop iPhone: every recent iPhone family as a card, each leading to its buy page; the landing's Shop goes here
     await page.goto(base + "/", {waitUntil: "domcontentloaded"});
@@ -155,15 +155,13 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     const h0 = await page.evaluate(() => history.length);
     await page.click("#burgerBtn");
-    assert.deepEqual(await page.locator(".gm-pane.on .gm-list .gm-big").allInnerTexts(), ["Apple", "Samsung", "Used", "Accessories", "Trade-in", "Contact us"]);
+    assert.deepEqual(await page.locator(".gm-pane.on .gm-list .gm-big").allInnerTexts(), ["Apple", "Samsung", "Used", "Trade-in", "Contact us"]);
     await page.click('.gm-pane.on [data-go="apple"]');
     assert.equal(await page.locator(".gm-pane.on .gm-first .gm-big").count(), 5, "the iPhones sold new, in big type");
     await page.click(".gm-pane.on [data-gmback]");
-    await page.click('.gm-pane.on [data-go="acc"]');
-    await page.click('.gm-pane.on [data-go="acc-apple"]');
-    await page.locator(".gm-pane.on .mdi[data-sub]").first().click();
-    await page.waitForFunction(() => location.pathname === "/shop" && !document.querySelector("#mDrawer").classList.contains("on"));
-    assert.match(await page.locator("#countLine").innerText(), /Apple accessor/);
+    await page.click('.gm-pane.on [data-go="samsung"]');
+    await page.locator(".gm-pane.on .gm-first .gm-big").first().click();
+    await page.waitForFunction(() => location.pathname.startsWith("/buy-galaxy-s") && !document.querySelector("#mDrawer").classList.contains("on"));
     assert.equal(await page.evaluate(() => history.length), h0 + 1, "one step for the page, none left over by the menu");
     await page.goBack();
     await page.waitForFunction(() => location.pathname === "/shop-iphone");

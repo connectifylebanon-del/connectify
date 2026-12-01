@@ -47,6 +47,7 @@ test("menu counts include every visible listing and ignore stock", async () => {
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
   });
   const page = await browser.newPage({viewport: {width: 1280, height: 800}});
+  await page.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these checks cover the store grid kept behind the retired /shop page
   const writes = [];
   await page.route("**/*supabase.co/**", route => {
     const method = route.request().method();

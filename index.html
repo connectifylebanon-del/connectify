@@ -41,6 +41,10 @@ if(t=="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.c
 @font-face{font-family:"Poppins";font-style:normal;font-weight:450 1000;font-display:swap;src:local("Poppins Medium"),local("Poppins-Medium"),url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9V1s.ttf) format("truetype")}
 </style>
 <script>window.CX_LIVE_PAGE=1</script>
+<script>/* the old all-in-one shop page (/shop) is retired while the dedicated pages are designed: its sections and every link to it
+   are off. The products and their data are untouched; set this to true to bring the old page back. */
+if(window.CX_SHOP_PAGE!==true)window.CX_SHOP_PAGE=false;
+if(!window.CX_SHOP_PAGE)document.documentElement.classList.add("noshop")</script>
 <style>
 
 :root{
@@ -2491,6 +2495,7 @@ html:not([data-theme=light]) #megaMenu.gn .mm.small{color:#86868B!important}
 /* Poppins everywhere, form controls included; the big display titles use the ExtraLight cut */
 button,input,select,textarea,optgroup{font-family:inherit}
 .lp-h,.gx-word,.gx-otitle{font-weight:200!important}
+html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!important}
 /* the announcement ribbon under the header is retired */
 #announce{display:none!important}
 .mdg.flat{text-decoration:none}
@@ -2721,7 +2726,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
           <img src="img/landing/acc-buds.webp" alt="Wireless earbuds" width="480" height="347" loading="lazy" decoding="async">
           <img src="img/landing/acc-charger.webp" alt="Fast wall charger" width="480" height="379" loading="lazy" decoding="async">
         </div>
-        <a class="lp-btn" href="/shop?cat=all">Explore</a>
+        <a class="lp-btn" href="/shop?cat=all" data-shoplink>Explore</a>
       </div>
     </div>
     <div class="lp-card lp-used lp-used-s">
@@ -2971,7 +2976,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
         <a class="logo" href="/" aria-label="Connectify home"><svg class="wm" viewBox="0 0 605.05 127.83" aria-hidden="true"><use href="#cxWord"/></svg></a>
         <p>Connecting you to the latest tech. Phones, accessories and electronics, delivered all over Lebanon.</p>
       </div>
-      <ul><li><a href="/shop">Shop</a></li><li><a href="/used-iphone">Used iPhone</a></li><li><a href="/used-samsung">Used Galaxy</a></li><li><a href="/trade-in">Trade-in</a></li><li><a href="/shop#grades">Conditions</a></li><li><button class="adminlink" data-open-info>Warranty and exchange</button></li><li><button class="adminlink" data-open-admin>Store admin</button></li></ul>
+      <ul><li data-shoplink><a href="/shop">Shop</a></li><li><a href="/used-iphone">Used iPhone</a></li><li><a href="/used-samsung">Used Galaxy</a></li><li><a href="/trade-in">Trade-in</a></li><li data-shoplink><a href="/shop#grades">Conditions</a></li><li><button class="adminlink" data-open-info>Warranty and exchange</button></li><li><button class="adminlink" data-open-admin>Store admin</button></li></ul>
       <ul><li><a href="https://www.instagram.com/connectify.lb/" target="_blank" rel="noopener">Instagram @connectify.lb</a></li><li><a href="https://wa.me/96171062768" target="_blank" rel="noopener">WhatsApp +961 71 062 768</a></li><li>Delivery all over Lebanon</li><li>Cash on delivery</li></ul>
     </div>
     <div class="concept"><span>Powered by Connectify</span></div>
@@ -9928,19 +9933,19 @@ function navGroups(){const G=[];
     {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
     {title:"iPad",items:ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
     {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    {title:"Accessories",items:accDepts("apple")}]});
+    ...(window.CX_SHOP_PAGE?[{title:"Accessories",items:accDepts("apple")}]:[])]});
   const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
   const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Samsung",gn:1,secs:[
     {title:"Phones",href:(()=>{const s1=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&/Galaxy S\d/.test(m.name)).sort((a,b)=>b.year-a.year)[0];return s1?navSlug(s1):"/buy-galaxy-z-flip8"})(),items:sph},
     {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    {title:"Accessories",items:accDepts("samsung")}]});
+    ...(window.CX_SHOP_PAGE?[{title:"Accessories",items:accDepts("samsung")}]:[])]});
   G.push({label:"Used",gn:1,secs:[
     {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
     {title:"More",items:[{label:"Trade in your phone",href:"/trade-in",small:1}]}]});
   const acc=groups().find(g=>g.label=="Accessories");
-  if(acc)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
+  if(acc&&window.CX_SHOP_PAGE)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
   return G}
 
 let suppress=false;   // after a choice, the menu stays closed until the pointer leaves the bar
@@ -10008,9 +10013,9 @@ function gmHead(sec,i){const st=` style="--i:${i}"`;
 function gmSecs(secs,firstBig){let i=0;
   return secs.map((sec,k)=>{const big=firstBig&&k==0;return `<section class="gm-sec${big?" gm-first":""}">${gmHead(sec,i++)}${sec.items.map(it=>gmItem(sec,it,big&&!it.small?"gm-big":"mdi gm-i"+(it.small?" gm-small":""),i++)).join("")}</section>`}).join("")}
 function gmPane(key){const g=navGroups(),grp=l=>g.find(x=>x.label==l);
-  if(key=="root")return `<nav class="gm-list" aria-label="Menu">${[["apple","Apple"],["samsung","Samsung"],["used","Used"],["acc","Accessories"]].map(([k,l],i)=>`<button type="button" class="gm-big" data-go="${k}" style="--i:${i}">${l}${CHEV}</button>`).join("")}
+  if(key=="root")return `<nav class="gm-list" aria-label="Menu">${[["apple","Apple"],["samsung","Samsung"],["used","Used"],["acc","Accessories"]].filter(([k])=>k!="acc"||window.CX_SHOP_PAGE).map(([k,l],i)=>`<button type="button" class="gm-big" data-go="${k}" style="--i:${i}">${l}${CHEV}</button>`).join("")}
       <button type="button" class="gm-big" data-href="/trade-in" style="--i:4">Trade-in</button><a class="gm-big" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="--i:5">Contact us</a></nav>
-    <div class="gm-quick" style="--i:6"><p class="gm-h">Quick links</p><button type="button" class="mdi gm-i" data-href="/shop">Shop everything</button><button type="button" class="mdi gm-i" data-href="/how-to-order">How to order</button><a class="mdi gm-i" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`;
+    <div class="gm-quick" style="--i:6"><p class="gm-h">Quick links</p>${window.CX_SHOP_PAGE?`<button type="button" class="mdi gm-i" data-href="/shop">Shop everything</button>`:""}<button type="button" class="mdi gm-i" data-href="/how-to-order">How to order</button><a class="mdi gm-i" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`;
   if(GM_GROUP[key]){const x=grp(GM_GROUP[key]);return x?gmSecs(x.secs,true):""}
   if(key=="acc")return `<p class="mdi mdsec gm-h" style="--i:0">Accessories</p>`+GM_ACC.map(([k,l],i)=>`<button type="button" class="gm-big" data-go="acc-${k}" style="--i:${i+1}">${l}${CHEV}</button>`).join("");
   if(key.indexOf("acc-")==0){const e=key.slice(4),x=grp("Accessories");if(!x)return"";
@@ -10100,13 +10105,13 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   function render(){const q=inp.value,r=find(q);sel=-1;rows=[];
     if(!r){hide();return}
     let h="";
-    if(r.cats.length){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
+    if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
     if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.map(p=>{rows.push({k:"phone",p});const st=status(p.m),pr=unitPrice(DB.units.filter(u=>u.m==p.m.id));
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(brandName(brandOf(p.m)))}${p.colorHit?" · "+esc(p.colorHit[0]):""}${st.k=="soon"?" · "+esc(st.t):""}</small></span>${st.k=="ok"&&pr?`<span class="hspr">from ${money(pr)}</span>`:""}</button>`}).join("")}
     if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
     const total=r.phones.length+r.items.length;
-    if(r.items.length){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
+    if(r.items.length&&window.CX_SHOP_PAGE){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
     if(!total&&!r.cats.length){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
       clearTimeout(missT);if(q.trim().length>2)missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     res.innerHTML=h;place();res.hidden=false;inp.setAttribute("aria-expanded","true")}
@@ -11331,6 +11336,7 @@ const buySlug=m=>"buy-"+slug(m.name);
 function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\/+$/,"")||"/";
   if(path=="/")return{k:"home"};
   const seg=path.slice(1);
+  if(seg=="shop"&&!window.CX_SHOP_PAGE)return{k:"home",redir:"/"};   // the old shop page is retired: its address opens the home page
   if(SECTIONS[seg])return{k:"sec",r:seg};
   if(seg=="shop-iphone")return{k:"shopa"};
   if(seg=="used-iphone")return{k:"used",b:"apple"};
@@ -11347,7 +11353,7 @@ function setVisible(r){
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
-function show(r,opts){opts=opts||{};cur=r;shownAt=location.pathname+location.search;setVisible(r);
+function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New, sealed, official warranty, delivered anywhere in Lebanon.`)}
@@ -11373,7 +11379,8 @@ function nav(url,opts){const u=new URL(url,location.href),r=resolve(u.pathname);
   show(r,Object.assign({q:u.searchParams,hash:u.hash.slice(1)},opts||{}))}
 window.cxNav=nav;
 /* the store's own code asks for a section by id (shop, trade, grades): show its page first and hand the element back */
-window.cxShow=id=>{const want=ID2PATH[id];if(want&&!(cur.k=="sec"&&"/"+cur.r==want)){rememberHome();try{history.replaceState(Object.assign({},history.state,{y:scrollY}),"")}catch(e){}history.pushState({from:cur.k=="home"?"home":cur.k},"",want);show(resolve(want),{keepScroll:true})}return document.getElementById(id)};
+window.cxShow=id=>{const want=ID2PATH[id];
+  if(want=="/shop"&&!window.CX_SHOP_PAGE){if(cur.k!="home")nav("/");return document.getElementById(id)}if(want&&!(cur.k=="sec"&&"/"+cur.r==want)){rememberHome();try{history.replaceState(Object.assign({},history.state,{y:scrollY}),"")}catch(e){}history.pushState({from:cur.k=="home"?"home":cur.k},"",want);show(resolve(want),{keepScroll:true})}return document.getElementById(id)};
 /* a phone opens its own buy page; the old popup stays for order links and accessories */
 window.cxOpenPhonePage=(id,color)=>{const m=typeof modelById=="function"&&modelById(id);if(!m){if(typeof openPhone=="function")openPhone(id,color);return}
   nav("/"+buySlug(m)+(color?"?color="+encodeURIComponent(color):""))};
@@ -11617,9 +11624,9 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
   const list=all.filter(u=>(!st.models.size||st.models.has(u.m))&&(!st.conds.size||st.conds.has(u.cond))&&(!st.st.size||st.st.has(u.st))).sort(sorter(st.sort));
   const fl=(title,key,vals,lab)=>`<div class="ua-fg"><h3>${title}</h3>${vals.map(v=>`<button type="button" class="ua-fi" data-act="uf" data-k="${key}" data-v="${esc(String(v))}" aria-pressed="${st[key].has(v)}">${esc(lab(v))}</button>`).join("")}</div>`;
   return `
-  <div class="ua-local"><div class="bp-wrap"><b>Used iPhone</b><a href="/shop#grades">How we grade</a></div></div>
+  <div class="ua-local"><div class="bp-wrap"><b>Used iPhone</b><a href="/shop#grades" data-shoplink>How we grade</a></div></div>
   <div class="bp-wrap">
-    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us, graded honestly and covered by warranty.</p><a class="ua-more" href="/shop#grades">What each condition means</a></div>
+    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us, graded honestly and covered by warranty.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span>${list.length} ${list.length==1?"phone":"phones"}</span>
       <label class="ua-sort">Sort by <select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
@@ -11711,7 +11718,7 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
       <h1>Shop<br>iPhone</h1>
             <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div>
     </header>
-    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc">Accessories</a></nav>
+    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc" data-shoplink>Accessories</a></nav>
   </div>
   <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
 </section>
@@ -11722,14 +11729,14 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
       <div><h3>Checked by us</h3><p>${esc((info().checks||[]).slice(0,3).join(". "))}.</p></div>
       <div><h3>Help on WhatsApp</h3><p>Not sure which iPhone fits you? Ask us and we'll help you choose.</p><a class="sa-link" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us</a></div>
     </div></div></section>
-  <section class="sa-sec" id="saAcc"><div class="bp-wrap"><h2><b>iPhone essentials.</b> Cases, chargers and more.</h2>
+  <section class="sa-sec" id="saAcc" data-shoplink><div class="bp-wrap"><h2><b>iPhone essentials.</b> Cases, chargers and more.</h2>
     <div class="sa-acc"><a href="/shop?cat=cases"><img src="img/landing/acc-cases.webp" alt="" loading="lazy"><b>Cases</b></a><a href="/shop?cat=power"><img src="img/landing/acc-charger.webp" alt="" loading="lazy"><b>Chargers and power</b></a><a href="/shop?cat=audio"><img src="img/landing/acc-buds.webp" alt="" loading="lazy"><b>Audio</b></a><a href="/shop?cat=wear"><img src="img/landing/acc-watch.webp" alt="" loading="lazy"><b>Watches</b></a></div>
   </div></section>`}
 
 /* ---------- first page ---------- */
 const first=resolve(location.pathname);
 if(first&&first.k!="home"){window.__pageReady=1;show(first,{q:new URLSearchParams(location.search),hash:location.hash.slice(1)})}
-else{cur={k:"home"};setVisible(cur);sizeVars()}
+else{if(first&&first.redir){try{history.replaceState(history.state,"",first.redir)}catch(e){}}cur={k:"home"};setVisible(cur);sizeVars()}
 })();
 </script>
 <script>/* the database library works out its own address from a script tag; this page has none, so give it the page address */self.importScripts=self.importScripts||function(){};</script>
