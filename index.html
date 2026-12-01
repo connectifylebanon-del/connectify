@@ -2481,6 +2481,13 @@ html:not([data-theme=light]) #megaMenu .mm:hover,html:not([data-theme=light]) #m
 #megaMenu.gn .msec.big .mm.small,#megaMenu.gn .mm.small{font:400 12px/1.3 var(--lp-font)!important;color:#6E6E73!important;margin-top:10px}
 html:not([data-theme=light]) #megaMenu.gn .mm.small{color:#86868B!important}
 #megaMenu.gn .msec:not(.big) .mm.small{margin-top:0}
+/* Accessories flyout: Apple / Samsung / Others on the left, that choice's categories on the right */
+#megaMenu.megamenu.gn.acc{grid-template-columns:190px minmax(0,1fr);gap:0 56px}
+#megaMenu.acc .mpick .mm{background:none;border:0;padding:4px 0;text-align:left;cursor:pointer}
+#megaMenu.acc .mpick .mm[aria-pressed=false]:not(.small){color:#86868B!important}
+#megaMenu.acc .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;align-content:start}
+#megaMenu.acc .mgrid .mm{font:500 14px/1.35 var(--lp-font)!important;padding:4px 0}
+@media (max-width:1200px){#megaMenu.acc .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Poppins everywhere, form controls included; the big display titles use the ExtraLight cut */
 button,input,select,textarea,optgroup{font-family:inherit}
 .lp-h,.gx-word,.gx-otitle{font-weight:200!important}
@@ -9525,7 +9532,7 @@ function renderSeries(){
   const subs=shop.cat=="ipad"||shop.cat=="all"?[]:(typeof DB!="undefined"&&DB?deptSubs(shop.cat):(PH.subs[shop.cat]||[]));
   $("series").innerHTML=[["all","All"],...subs.map(s=>[s,s])].map(([v,l])=>`<button data-v="${esc(v)}" aria-pressed="${v==shop.series}">${esc(l)}</button>`).join("");
 }
-function setShopCat(c,sort){shop.cat=c;shop.series="all";shop.limit=24;shop.brand="";shop.sort=sort||"featured";if($("sortSel"))$("sortSel").value=shop.sort;
+function setShopCat(c,sort){shop.cat=c;shop.series="all";shop.limit=24;shop.brand="";shop.eco="";shop.sort=sort||"featured";if($("sortSel"))$("sortSel").value=shop.sort;
   if(!["cases","holders","car","power"].includes(c))shop.fit="";
   $("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==c));
   const acc=isAccDept(c);
@@ -9540,6 +9547,15 @@ $("brandSel").onchange=e=>{shop.brand=e.target.value;shop.limit=24;renderGrid()}
 $("sortSel").onchange=e=>{shop.sort=e.target.value;shop.limit=24;renderGrid()};
 
 const lc2=s=>String(s||"").toLowerCase();
+/* which phone family an accessory is for, read from the phones it fits and its name (nothing stored):
+   Apple (iPhone, iPad, AirPods, Apple Watch, MacBook, MagSafe) and/or Samsung (Galaxy). Phones and tablets themselves are not accessories. */
+const ECO_RX={apple:/\b(iphone|ipad|airpods?|apple|magsafe|mac ?book|imac|lightning)\b/i,samsung:/\b(samsung|galaxy)\b/i};
+function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones")}
+function ecoOf(x){if(x._eco)return x._eco;const e=new Set();
+  (x.fits||[]).forEach(id=>{const m=modelById(id);if(m){const b=brandOf(m);if(b=="apple"||b=="samsung")e.add(b)}});
+  const t=x.name||"";Object.keys(ECO_RX).forEach(k=>{if(ECO_RX[k].test(t))e.add(k)});
+  return x._eco=e}
+const ecoHas=(x,eco)=>isAccessory(x)&&ecoOf(x).has(eco);
 function matchQ(x,q){if(window.siteMatch)return siteMatch(x,q);const hay=lc2(x.name+" "+x.brand+" "+x.sub+" "+(DEPT_LABEL[x.dept]||""));return q.split(/\s+/).every(t=>hay.includes(t))}   // same matching as the search boxes
 function shopList(){const q=lc2(shop.q).trim();
   let list=storeItems();
@@ -9547,6 +9563,7 @@ function shopList(){const q=lc2(shop.q).trim();
   else if(shop.cat!="all")list=list.filter(x=>x.dept==shop.cat);
   if(!q&&shop.series!="all")list=list.filter(x=>x.sub==shop.series);
   if(shop.brand)list=list.filter(x=>x.brand==shop.brand);
+  if(shop.eco)list=list.filter(x=>ecoHas(x,shop.eco));
   // phone filter: cases & protectors must be made for that phone; chargers, holders etc. that fit any phone stay
   if(shop.fit)list=list.filter(x=>x.fits.includes(shop.fit)||(!x.fits.length&&x.dept!="cases"));
   const S={
@@ -9583,7 +9600,7 @@ function renderGrid(reanimate){
     const ins=list.filter(x=>x.ok).length;
     const lead=shop.cat=="all"&&!shop.q?(shop.sort=="deals"?"Best deals first. ":shop.sort=="new"?"Newest first. ":""):"";
     $("countLine").textContent=lead+(shop.q?`${n} result${n==1?"":"s"} for “${shop.q}” across the store`
-      :`${n} product${n==1?"":"s"}${shop.fit&&modelById(shop.fit)?` for the ${modelById(shop.fit).name}`:""}`);
+      :`${n} ${shop.eco?(shop.eco=="apple"?"Apple ":"Samsung ")+(n==1?"accessory":"accessories"):"product"+(n==1?"":"s")}${shop.fit&&modelById(shop.fit)?` for the ${modelById(shop.fit).name}`:""}`);
   }
   const g=$("grid");g.innerHTML=html;$("empty").style.display=n?"none":"block";
   const left=n-Math.min(n,shop.limit);$("more").hidden=left<=0;$("more").textContent=`Show more (${left} left)`;
@@ -9852,6 +9869,14 @@ window.CX_NEW_IPHONES=["duo","18pro","18promax","17","air","16"];
 const navSlug=m=>"/buy-"+String(m.name).toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const byId=id=>allModels().find(m=>m.id==id);
 const isNewS=m=>m.tag||(DB.units||[]).some(u=>u.m==m.id&&u.cond=="new"&&u.qty>0);
+/* accessory menu sections for Apple or Samsung: only the departments and kinds that have items for it */
+const ECO_NAME={apple:"Apple",samsung:"Samsung"};
+function accSecs(eco){const acc=groups().find(g=>g.label=="Accessories");if(!acc)return[];
+  const its=storeItems().filter(x=>ecoHas(x,eco));
+  return acc.secs.map(sec=>({title:sec.title,cat:sec.cat,eco,items:sec.items.filter(it=>its.some(x=>x.dept==sec.cat&&x.sub==it.sub)).map(it=>Object.assign({},it,{eco}))}))
+    .filter(sec=>its.some(x=>x.dept==sec.cat))}
+function accDepts(eco){return accSecs(eco).map(sec=>({label:sec.title,cat:sec.cat,eco,dept:1}))
+  .concat([{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}])}
 function navGroups(){const G=[];
   const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
   const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
@@ -9859,22 +9884,25 @@ function navGroups(){const G=[];
   G.push({label:"Apple",gn:1,secs:[
     {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
     {title:"iPad",items:ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]}]});
+    {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
+    {title:"Accessories",items:accDepts("apple")}]});
   const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
   const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Samsung",gn:1,secs:[
     {title:"Phones",href:(()=>{const s1=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&/Galaxy S\d/.test(m.name)).sort((a,b)=>b.year-a.year)[0];return s1?navSlug(s1):"/buy-galaxy-z-flip8"})(),items:sph},
-    {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]}]});
+    {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
+    {title:"Accessories",items:accDepts("samsung")}]});
   G.push({label:"Used",gn:1,secs:[
     {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
     {title:"More",items:[{label:"Trade in your phone",href:"/trade-in",small:1}]}]});
-  const acc=groups().find(g=>g.label=="Accessories");if(acc)G.push(acc);
+  const acc=groups().find(g=>g.label=="Accessories");
+  if(acc)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
   return G}
 
 let suppress=false;   // after a choice, the menu stays closed until the pointer leaves the bar
-function go(cat,sub,sort){if(window.cxShow)cxShow("shop");suppress=true;closeMega();closeDrawer();if(document.activeElement)document.activeElement.blur();
-  setShopCat(cat,sort);if(sub){shop.series=sub;renderSeries();renderGrid(true)}
+function go(cat,sub,sort,eco){if(window.cxShow)cxShow("shop");suppress=true;closeMega();closeDrawer();if(document.activeElement)document.activeElement.blur();
+  setShopCat(cat,sort);if(sub){shop.series=sub;renderSeries()}if(sub||eco){shop.eco=eco||"";renderGrid(true)}
   const el=document.getElementById("shop"),nav=document.querySelector(".nav");
   setTimeout(()=>scrollTo({top:el.getBoundingClientRect().top+scrollY-(nav?nav.offsetHeight+16:80),behavior:"smooth"}),30)}
 window.menuGo=go;window.menuGroups=groups;
@@ -9886,15 +9914,24 @@ function renderBar(){G=navGroups();
 const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':"";
 const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" href="${esc(it.href)}"${ext(it.href)}>${esc(it.label)}</a>`
   :it.pid?`<button type="button" class="${cls}" data-pid="${esc(it.pid)}">${esc(it.label)}</button>`
-  :`<button type="button" class="${cls}" data-cat="${sec.cat}" data-sub="${esc(it.sub)}">${esc(it.label)}</button>`;
-const headHTML=(sec,cls)=>sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}">${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
+  :`<button type="button" class="${cls}${it.small?" small":""}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}>${esc(it.label)}</button>`;
+const headHTML=(sec,cls)=>sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
 const secHTML=(sec,i)=>`<div class="msec${i===0?" big":""}">${headHTML(sec,"mh")}${sec.items.map(it=>itemHTML(sec,it,"mm")).join("")}</div>`;
 function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();return}
   openIdx=i;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded",b===btn?"true":"false"));
-  mega.className="megamenu"+(g.wide?" wide":"")+(g.gn?" gn":"")+(g.secs.length>1&&!g.wide?" cols":"");
-  mega.innerHTML=g.secs.map((sec,k)=>secHTML(sec,g.gn?k:-1)).join("");
+  mega.className="megamenu"+(g.wide?" wide":"")+(g.gn?" gn":"")+(g.accMenu?" acc":"")+(g.secs.length>1&&!g.wide?" cols":"");
+  accPick="";mega.innerHTML=megaBody(g);
   mega.hidden=false;const r=btn.getBoundingClientRect(),w=mega.offsetWidth;
   mega.style.top=(r.bottom+8)+"px";mega.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left))+"px"}
+/* Accessories: first Apple, Samsung or Others (everything); the categories beside follow the choice */
+let accPick="";
+function megaBody(g){if(!g.accMenu)return g.secs.map((sec,k)=>secHTML(sec,g.gn?k:-1)).join("");
+  const secs=accPick?accSecs(accPick):g.secs;
+  return `<div class="msec big mpick">${["apple","samsung",""].map(e=>`<button type="button" class="mm" data-pick="${e}" aria-pressed="${e==accPick}">${e?ECO_NAME[e]:"Others"}</button>`).join("")}
+    ${accPick?`<button type="button" class="mm small" data-cat="all" data-eco="${accPick}">Shop all ${ECO_NAME[accPick]} accessories</button>`:""}</div>
+    <div class="mgrid">${secs.map(sec=>secHTML(sec,-1)).join("")}</div>`}
+function pickAcc(e){if(accPick===e||openIdx<0)return;accPick=e;mega.innerHTML=megaBody(G[openIdx])}
+mega.addEventListener("mouseover",e=>{const b=e.target.closest("[data-pick]");if(b&&matchMedia("(hover:hover)").matches)pickAcc(b.dataset.pick)});
 function closeMega(){openIdx=-1;mega.hidden=true;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded","false"))}
 bar.addEventListener("mouseover",e=>{const b=e.target.closest("[data-gi]");if(b&&!suppress&&matchMedia("(hover:hover)").matches)openMega(+b.dataset.gi,b)});
 bar.addEventListener("mouseleave",()=>{suppress=false;hideT=setTimeout(closeMega,220)});
@@ -9904,16 +9941,18 @@ mega.addEventListener("mouseenter",()=>clearTimeout(hideT));mega.addEventListene
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx===i)closeMega();else openMega(i,b);return}
   const f=e.target.closest("[data-fi]");if(f)flat(FLAT[+f.dataset.fi])});
 function flat(x){if(x.href){closeMega();closeDrawer();const el=document.querySelector(x.href);if(el)el.scrollIntoView({behavior:"smooth"});return}go(x.cat,null,x.sort)}
-mega.addEventListener("click",e=>{const p=e.target.closest("[data-pid]");if(p){suppress=true;closeMega();openPH(p.dataset.pid);return}
+mega.addEventListener("click",e=>{const k=e.target.closest("[data-pick]");if(k){pickAcc(k.dataset.pick);return}
+  const p=e.target.closest("[data-pid]");if(p){suppress=true;closeMega();openPH(p.dataset.pid);return}
   if(e.target.closest("a[href]")){suppress=true;closeMega();return}
-  const b=e.target.closest("[data-cat]");if(b)go(b.dataset.cat,b.dataset.sub||null)});
+  const b=e.target.closest("[data-cat]");if(b)go(b.dataset.cat,b.dataset.sub||null,null,b.dataset.eco||"")});
 addEventListener("scroll",()=>{if(!mega.hidden)closeMega()},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeMega();closeDrawer()}});
 document.addEventListener("click",e=>{if(!mega.hidden&&!e.target.closest("#megaMenu,#catbar"))closeMega()});
 /* ---- phone drawer ---- */
 const dr=$("mDrawer"),burger=$("burgerBtn");
 function renderDrawer(){const g=navGroups();
-  $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${x.secs.map(sec=>
+  const secsFor=x=>x.accMenu?[{title:"Apple",items:accDepts("apple")},{title:"Samsung",items:accDepts("samsung")},{title:"Others",items:[]},...x.secs]:x.secs;
+  $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${secsFor(x).map(sec=>
       `${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("")}</details>`).join("")
     +`<a class="mdg flat" href="/trade-in" data-mlink>Trade-in</a><a class="mdg flat" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Contact us</a>`
     +`<div class="mdlinks"><a href="/shop" data-mlink>Shop everything</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
@@ -9923,7 +9962,7 @@ burger.onclick=()=>dr.hidden?openDrawer():closeDrawer();
 dr.addEventListener("click",e=>{if(e.target.closest("[data-mclose]")){closeDrawer();return}
   const f=e.target.closest("[data-mfi]");if(f){flat(FLAT[+f.dataset.mfi]);return}
   const p=e.target.closest("[data-pid]");if(p){closeDrawer();openPH(p.dataset.pid);return}
-  const b=e.target.closest("[data-cat]");if(b){go(b.dataset.cat,b.dataset.sub||null);return}
+  const b=e.target.closest("[data-cat]");if(b){go(b.dataset.cat,b.dataset.sub||null,null,b.dataset.eco||"");return}
   if(e.target.closest("a[href]"))closeDrawer()});
 renderBar();
 window.menuRefresh=renderBar;

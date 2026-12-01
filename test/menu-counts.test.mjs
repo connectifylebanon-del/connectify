@@ -67,6 +67,7 @@ test("menu counts include every visible listing and ignore stock", async () => {
       btn.click();
       document.querySelectorAll("#megaMenu .msec").forEach(sec => {
         const head = sec.querySelector(".mh");
+        if (!head) return;   // the Accessories picker (Apple, Samsung, Others) has no heading
         desktop.push({
           cat: head.dataset.cat,
           n: badge(head),
@@ -203,26 +204,37 @@ test("menu counts include every visible listing and ignore stock", async () => {
       .map(el => ({t: el.textContent.trim(), x: el.getBoundingClientRect().left})).sort((a, b) => a.x - b.x).map(a => a.t);
     const open = label => {
       [...document.querySelectorAll("#catbar [data-gi]")].find(b => b.textContent.trim() === label).click();
-      return [...document.querySelectorAll("#megaMenu .msec")].map(sec => ({
+      return [...document.querySelectorAll("#megaMenu .msec")].filter(sec => sec.querySelector(".mh")).map(sec => ({
         head: sec.querySelector(".mh").textContent.trim(),
         items: [...sec.querySelectorAll(".mm")].map(a => ({t: a.textContent.trim(), href: a.getAttribute("href"), pid: a.dataset.pid || null}))
       }));
     };
     const apple = open("Apple"), samsung = open("Samsung"), used = open("Used");
+    [...document.querySelectorAll("#catbar [data-gi]")].find(b => b.textContent.trim() === "Accessories").click();
+    const picker = [...document.querySelectorAll("#megaMenu [data-pick]")].map(b => b.textContent.trim());
+    const allSecs = document.querySelectorAll("#megaMenu .mgrid .msec").length;
+    document.querySelector('#megaMenu [data-pick="apple"]').click();
+    const appleSecs = document.querySelectorAll("#megaMenu .mgrid .msec").length;
+    const appleOnly = storeItems().filter(x => ecoHas(x, "apple")).every(x => ecoOf(x).has("apple"));
+    const acc = {picker, allSecs, appleSecs, appleOnly};
     const close = () => document.dispatchEvent(new MouseEvent("click", {bubbles: true}));
     close();
-    return {labels, apple, samsung, used, contact: document.getElementById("navContact").href};
+    return {labels, apple, samsung, used, acc, contact: document.getElementById("navContact").href};
   });
   assert.deepEqual(header.labels, ["Apple", "Samsung", "Used", "Accessories", "Trade-in", "Contact us"]);
   assert.match(header.contact, /^https:\/\/wa\.me\//);
-  assert.deepEqual(header.apple.map(s => s.head), ["Shop iPhone", "iPad", "Laptops"]);
+  assert.deepEqual(header.apple.map(s => s.head), ["Shop iPhone", "iPad", "Laptops", "Accessories"]);
+  assert.ok(header.apple[3].items.length > 1 && /Shop all Apple accessories/.test(header.apple[3].items.at(-1).t));
   assert.deepEqual(header.apple[0].items.filter(i => !/Shop all/.test(i.t)).map(i => i.href),
     ["/buy-iphone-18-pro", "/buy-iphone-duo", "/buy-iphone-17", "/buy-iphone-air", "/buy-iphone-16"], "only the iPhones sold new");
   assert.ok(header.apple[1].items.length > 0 && header.apple[2].items.length > 0);
-  assert.deepEqual(header.samsung.map(s => s.head), ["Phones", "Tablets"]);
+  assert.deepEqual(header.samsung.map(s => s.head), ["Phones", "Tablets", "Accessories"]);
+  assert.ok(/Shop all Samsung accessories/.test(header.samsung[2].items.at(-1).t));
   assert.ok(header.samsung[0].items.some(i => i.href === "/buy-galaxy-z-flip8"));
   assert.ok(header.samsung[0].items.every(i => !/iPhone/.test(i.t)));
   assert.deepEqual(header.used[0].items.map(i => i.href), ["/used-iphone", "/used-samsung"]);
+  assert.deepEqual(header.acc.picker, ["Apple", "Samsung", "Others"]);
+  assert.ok(header.acc.appleSecs > 0 && header.acc.appleSecs <= header.acc.allSecs && header.acc.appleOnly);
 
   const owner = await page.evaluate(() => {
     window.menuRefresh();
