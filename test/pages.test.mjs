@@ -119,8 +119,18 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     assert.equal(await page.locator(".bp-s .bs-name h1").innerText(), "Galaxy Z Flip8");
     assert.equal(await page.locator('.bs-tabs a[aria-current="page"]').innerText(), "Z Flip8");
+    // one dropdown picks the series; it opens on the open phone's series, and each series lists all of its phones
+    const series = await page.locator("select[data-act=series] option").allInnerTexts();
+    assert.deepEqual(series, ["Galaxy S", "Galaxy A", "Galaxy Z"]);
+    assert.equal(await page.locator("select[data-act=series]").inputValue(), "Galaxy Z");
+    let listed = 0;
+    for (const s of series) {
+      await page.selectOption("select[data-act=series]", s);
+      listed += await page.locator(".bs-tabs .bs-tg a").count();
+    }
     const samsungs = await page.evaluate(() => allModels().filter(m => brandOf(m) === "samsung").length);
-    assert.equal(await page.locator(".bs-tabs .bs-tg a").count(), samsungs, "every Samsung phone is listed");
+    assert.equal(listed, samsungs, "every Samsung phone is listed under its series");
+    assert.equal(await page.locator("#bpPay").count(), 0, "no payment section");
     assert.equal(await page.locator('.bs-opt[data-act="st"][aria-pressed="true"]').count(), 1);
     assert.equal(await page.locator("#bpSum").count(), 1);
 
