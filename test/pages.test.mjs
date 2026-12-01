@@ -127,7 +127,12 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     for (const s of series) {
       await page.selectOption("select[data-act=series]", s);
       listed += await page.locator(".bs-tabs .bs-tg a").count();
+      // the phone on the page switches with the series: the page always shows a phone of the chosen series
+      const shown = await page.locator(".bs-name h1").innerText();
+      assert.ok(shown.startsWith(s + (s === "Galaxy Z" ? " " : "")), s + " shows " + shown);
+      assert.equal(await page.locator('.bs-tabs .bs-tg a[aria-current="page"]').count(), 1);
     }
+    assert.equal(new URL(page.url()).pathname, "/buy-galaxy-z-fold8-ultra", "Galaxy Z opens its first phone");
     const samsungs = await page.evaluate(() => allModels().filter(m => brandOf(m) === "samsung").length);
     assert.equal(listed, samsungs, "every Samsung phone is listed under its series");
     assert.equal(await page.locator("#bpPay").count(), 0, "no payment section");

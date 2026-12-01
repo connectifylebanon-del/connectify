@@ -9864,7 +9864,7 @@ function navGroups(){const G=[];
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
   const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Samsung",gn:1,secs:[
-    {title:"Phones",href:"/buy-galaxy-z-flip8",items:sph},
+    {title:"Phones",href:(()=>{const s1=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&/Galaxy S\d/.test(m.name)).sort((a,b)=>b.year-a.year)[0];return s1?navSlug(s1):"/buy-galaxy-z-flip8"})(),items:sph},
     {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]}]});
   G.push({label:"Used",gn:1,secs:[
     {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
@@ -11474,7 +11474,12 @@ page.addEventListener("click",e=>{
   else return;
   const y=scrollY;renderBuy();jump(y);
   if(a=="color"||a=="model"){const img=page.querySelector(".bp-galbox img,.bs-galbox img");if(img){img.style.opacity=0;requestAnimationFrame(()=>{img.style.transition="opacity .35s";img.style.opacity=1})}}});
-page.addEventListener("change",e=>{const v=e.target.closest("select[data-act=series]");if(!v||!B)return;sSer=v.value;const y=scrollY;renderBuy();jump(y);const n=page.querySelector("select[data-act=series]");if(n)n.focus()});
+/* picking a series opens that series' first phone (Galaxy S: S26 Ultra), so the page always shows a phone from the series in the dropdown */
+page.addEventListener("change",e=>{const v=e.target.closest("select[data-act=series]");if(!v||!B)return;
+  const all=models().filter(x=>brandOf(x)=="samsung"&&!x.custom),g=SGROUPS.find(([l])=>l==v.value),ms=g?all.filter(g[1]):[];
+  if(!ms.length||ms.includes(B.m))return;
+  const st=history.state;sSer=v.value;nav("/"+buySlug(ms[0]),{replace:true,keepScroll:true});try{history.replaceState(st,"")}catch(e){}
+  const n=page.querySelector("select[data-act=series]");if(n)n.focus()});
 page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.value;if(s.dataset.tr=="m")B.tr.st="";const y=scrollY;renderBuy();jump(y)});
 page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
