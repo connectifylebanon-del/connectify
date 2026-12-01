@@ -2383,7 +2383,8 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 .nav.nav,.nav.nav.lg,.nav.nav.lg.mini{position:sticky!important;top:0!important;z-index:50;margin:0!important;max-width:none!important;width:100%;border-radius:0!important;border:0!important;overflow:visible!important;
   box-shadow:none!important;background:rgba(250,250,252,.8)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important;
   display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 max(22px,calc((100% - 1024px)/2));transition:background .3s}
-html:not([data-theme=light]) .nav.nav{background:rgba(22,22,23,.8)!important}
+html[data-theme=light] .nav.nav,html[data-theme=light] .nav.nav.lg,html[data-theme=light] .nav.nav.lg.mini{background:rgba(250,250,252,.8)!important}
+html:not([data-theme=light]) .nav.nav,html:not([data-theme=light]) .nav.nav.lg,html:not([data-theme=light]) .nav.nav.lg.mini{background:rgba(22,22,23,.8)!important}   /* also once scrolled (.mini), which outranked it */
 .nav.nav .lg-rim,.nav.nav .lg-sp{display:none!important}
 .nav.nav .wrap,.nav.nav .links,.nav.nav .catbar{display:contents}
 .nav.nav .wrap>.logo{order:0;--wm-h:15px!important;transform:none!important;flex:none;height:48px;padding:0 8px 0 0;display:flex;align-items:center}
