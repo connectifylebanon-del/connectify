@@ -213,7 +213,7 @@ test("menu counts include every visible listing and ignore stock", async () => {
     close();
     return {labels, apple, samsung, used, contact: document.getElementById("navContact").href};
   });
-  assert.deepEqual(header.labels, ["Apple", "Samsung", "Used", "Accessories", "Deals", "New in", "Trade-in", "Contact us"]);
+  assert.deepEqual(header.labels, ["Apple", "Samsung", "Used", "Accessories", "Trade-in", "Contact us"]);
   assert.match(header.contact, /^https:\/\/wa\.me\//);
   assert.deepEqual(header.apple.map(s => s.head), ["Shop iPhone", "iPad", "Laptops"]);
   assert.deepEqual(header.apple[0].items.filter(i => !/Shop all/.test(i.t)).map(i => i.href),

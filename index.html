@@ -9882,7 +9882,7 @@ window.menuGo=go;window.menuGroups=groups;
 const bar=$("catbar"),mega=$("megaMenu");let G=[],hideT=null,openIdx=-1;
 function renderBar(){G=navGroups();
   bar.innerHTML=G.map((g,i)=>`<button type="button" class="cb" data-gi="${i}" aria-haspopup="true" aria-expanded="false">${esc(g.label)}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join("")
-    +FLAT.map((f,i)=>`<button type="button" class="cb flat" data-fi="${i}">${f.label}</button>`).join("")}
+}   // Deals and New in are no longer in the header
 const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':"";
 const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" href="${esc(it.href)}"${ext(it.href)}>${esc(it.label)}</a>`
   :it.pid?`<button type="button" class="${cls}" data-pid="${esc(it.pid)}">${esc(it.label)}</button>`
@@ -9915,7 +9915,6 @@ const dr=$("mDrawer"),burger=$("burgerBtn");
 function renderDrawer(){const g=navGroups();
   $("mdBody").innerHTML=g.map(x=>`<details class="mdg"><summary>${esc(x.label)}</summary>${x.secs.map(sec=>
       `${headHTML(sec,"mdi mdsec")}${sec.items.map(it=>itemHTML(sec,it,"mdi")).join("")}`).join("")}</details>`).join("")
-    +FLAT.map((f,i)=>`<button type="button" class="mdg flat" data-mfi="${i}">${f.label}</button>`).join("")
     +`<a class="mdg flat" href="/trade-in" data-mlink>Trade-in</a><a class="mdg flat" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Contact us</a>`
     +`<div class="mdlinks"><a href="/shop" data-mlink>Shop everything</a><a href="/how-to-order" data-mlink>How to order</a><a href="/how-to-order#reviews" data-mlink>Reviews</a><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`}
 function openDrawer(){renderDrawer();dr.hidden=false;requestAnimationFrame(()=>dr.classList.add("on"));burger.setAttribute("aria-expanded","true");document.documentElement.style.overflow="hidden"}
