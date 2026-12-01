@@ -2377,6 +2377,75 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 @media (max-width:1100px){.us-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:800px){.us-grid{grid-template-columns:repeat(2,1fr);gap:12px}.us-count{margin-left:0;width:100%}}
 @media (max-width:480px){.us-grid{grid-template-columns:1fr}.us-series{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}}
+/* ===================== Apple-style global header =====================
+   One thin full-width bar: the wordmark, then the menu spread evenly in a single row, then search, theme and bag as bare icons.
+   Frosted near-white on the light page, near-black on the dark one. The announcement ribbon sits under it, as on apple.com. */
+.nav.nav,.nav.nav.lg,.nav.nav.lg.mini{position:sticky!important;top:0!important;z-index:50;margin:0!important;max-width:none!important;width:100%;border-radius:0!important;border:0!important;overflow:visible!important;
+  box-shadow:none!important;background:rgba(250,250,252,.8)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px)!important;
+  display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 max(22px,calc((100% - 1024px)/2));transition:background .3s}
+html:not([data-theme=light]) .nav.nav{background:rgba(22,22,23,.8)!important}
+.nav.nav .lg-rim,.nav.nav .lg-sp{display:none!important}
+.nav.nav .wrap,.nav.nav .links,.nav.nav .catbar{display:contents}
+.nav.nav .wrap>.logo{order:0;--wm-h:15px!important;transform:none!important;flex:none;height:48px;padding:0 8px 0 0;display:flex;align-items:center}
+html[data-theme=light] .nav.nav svg.wm{fill:#1D1D1F}
+html:not([data-theme=light]) .nav.nav svg.wm{fill:#F5F5F7}
+/* menu items: Shop, the category menus, then Trade-in and How to order, all the same quiet 12px link */
+.nav.nav .links a,.nav.nav .catbar .cb{order:3;display:inline-flex;align-items:center;height:48px;padding:0 8px;margin:0;border:0;border-radius:0;background:none!important;
+  font:400 12px/1 var(--lp-font)!important;letter-spacing:-.01em;color:rgba(0,0,0,.8)!important;white-space:nowrap;cursor:pointer;transition:color .2s}
+.nav.nav .links a:first-child{order:1}
+.nav.nav .catbar .cb{order:2}
+.nav.nav .catbar .cb svg{display:none}
+.nav.nav .links a:hover,.nav.nav .catbar .cb:hover,.nav.nav .catbar .cb[aria-expanded=true],.nav.nav .links a[aria-current=page]{color:#000!important}
+html:not([data-theme=light]) .nav.nav .links a,html:not([data-theme=light]) .nav.nav .catbar .cb{color:rgba(255,255,255,.8)!important}
+html:not([data-theme=light]) .nav.nav .links a:hover,html:not([data-theme=light]) .nav.nav .catbar .cb:hover,html:not([data-theme=light]) .nav.nav .catbar .cb[aria-expanded=true],html:not([data-theme=light]) .nav.nav .links a[aria-current=page]{color:#fff!important}
+/* the right side: bare icons, no pills or borders */
+.nav.nav .navr{order:4;display:flex;align-items:center;gap:2px;height:48px}
+.nav.nav .hsopen-btn,.nav.nav .thbtn,.nav.nav .cartbtn,.nav.nav .burger{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:auto;display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:32px;height:44px;padding:0 7px;margin:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:rgba(0,0,0,.8);cursor:pointer}
+html:not([data-theme=light]) .nav.nav .hsopen-btn,html:not([data-theme=light]) .nav.nav .thbtn,html:not([data-theme=light]) .nav.nav .cartbtn,html:not([data-theme=light]) .nav.nav .burger{color:rgba(255,255,255,.8)}
+.nav.nav .hsopen-btn:hover,.nav.nav .thbtn:hover,.nav.nav .cartbtn:hover{color:#000}
+html:not([data-theme=light]) .nav.nav .hsopen-btn:hover,html:not([data-theme=light]) .nav.nav .thbtn:hover,html:not([data-theme=light]) .nav.nav .cartbtn:hover{color:#fff}
+.nav.nav .hsopen-btn svg,.nav.nav .cartbtn svg.ic-cart{width:15px;height:15px}
+.nav.nav .thbtn svg{width:15px;height:15px}
+.nav.nav .cartbtn{position:relative;gap:0}
+.nav.nav .cartbtn .ctext{display:none}
+.nav.nav .cartbtn .count{position:absolute;top:22px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;font:600 9px/14px var(--lp-font);text-align:center;background:#1D1D1F;color:#fff}
+html:not([data-theme=light]) .nav.nav .cartbtn .count{background:#F5F5F7;color:#1D1D1F}
+.nav.nav .burger{display:none;flex-direction:column;gap:5px}
+.nav.nav .burger span{width:16px;height:1.5px;background:currentColor}
+.nav.nav .burger span:nth-child(3){display:none}
+/* search: an icon that opens a field across the bar, as on apple.com */
+.nav.nav .hsbox{display:none}
+.nav.nav.hsopen .hsbox{display:flex;position:absolute;left:max(22px,calc((100% - 1024px)/2));right:max(22px,calc((100% - 1024px)/2));top:50%;transform:translateY(-50%);width:auto!important;height:38px;z-index:5;border-radius:10px;
+  background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.1);color:#1D1D1F;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+html:not([data-theme=light]) .nav.nav.hsopen .hsbox{background:#1D1D1F;border-color:rgba(255,255,255,.14);color:#F5F5F7}
+.nav.nav.hsopen .hsbox input{color:inherit;font:400 15px var(--lp-font)}
+.nav.nav.hsopen .hsx{display:inline-flex;color:inherit}
+.nav.nav .progress{position:absolute;left:0;right:0;bottom:0;height:1px}
+/* category menus open as Apple's flyout: a full-width frosted panel straight under the bar */
+.nav.nav~.megamenu,#megaMenu.megamenu{position:fixed;top:48px!important;left:0!important;right:0;width:100%;max-width:none!important;max-height:calc(100vh - 48px);margin:0;border:0;border-radius:0;
+  padding:34px max(22px,calc((100% - 1024px)/2)) 48px calc(max(22px,calc((100% - 1024px)/2)) + 8px);
+  background:rgba(250,250,252,.97);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 24px 40px -24px rgba(0,0,0,.25);display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:30px 40px;animation:gnIn .24s ease}
+#megaMenu.megamenu[hidden]{display:none!important}
+html:not([data-theme=light]) #megaMenu.megamenu{background:rgba(22,22,23,.97);box-shadow:0 24px 40px -24px rgba(0,0,0,.7)}
+@keyframes gnIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#megaMenu .msec{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:0}
+#megaMenu .mh{padding:0 0 12px;font:400 12px/1.3 var(--lp-font)!important;color:#6E6E73!important;background:none!important;border-radius:0}
+#megaMenu .mh span,#megaMenu .mm span{display:none}
+#megaMenu .mm{padding:4px 0;font:600 17px/1.35 var(--lp-font)!important;letter-spacing:-.01em;color:#1D1D1F!important;background:none!important;border-radius:0;text-align:left}
+#megaMenu .mm:hover,#megaMenu .mh:hover{color:var(--lp-burgundy)!important}
+html:not([data-theme=light]) #megaMenu .mh{color:#86868B!important}
+html:not([data-theme=light]) #megaMenu .mm{color:#F5F5F7!important}
+html:not([data-theme=light]) #megaMenu .mm:hover,html:not([data-theme=light]) #megaMenu .mh:hover{color:#E3A3AC!important}
+/* the ribbon under the bar */
+.nav.nav+.announce{margin:0}
+@media (max-width:999px){
+  .nav.nav{padding:0 12px 0 16px}
+  .nav.nav .links a,.nav.nav .catbar .cb{display:none}
+  .nav.nav .burger{display:inline-flex}
+  .nav.nav .wrap>.logo{--wm-h:15px!important;margin-right:auto}
+  .nav.nav.hsopen .hsbox{left:12px;right:12px}
+}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
@@ -2424,7 +2493,6 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 })();
 </script>
 
-<div class="announce" id="announce" hidden><span id="announceText"></span></div>
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="/" aria-label="Connectify home"><svg class="wm" viewBox="0 0 605.05 127.83" aria-hidden="true"><use href="#cxWord"/></svg></a>
@@ -2448,6 +2516,7 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
   <div class="catbar" id="catbar" role="menubar" aria-label="Shop by category"></div>
   <div class="progress" id="progress" aria-hidden="true"></div>
 </nav>
+<div class="announce" id="announce" hidden><span id="announceText"></span></div>
 <div class="megamenu" id="megaMenu" role="menu" hidden></div>
 <div class="hsres" id="hsRes" role="listbox" hidden></div>
 <div class="mdrawer" id="mDrawer" hidden>
