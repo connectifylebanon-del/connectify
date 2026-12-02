@@ -2565,7 +2565,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
 #splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0A0A0A;transition:opacity .5s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sp-mark{opacity:0;animation:spFade .6s ease .1s forwards}
-#splash .sp-mark .wm{display:block;width:clamp(200px,52vw,320px);height:auto;fill:#F5F5F7}
+#splash .sp-mark .wm{display:block;width:clamp(150px,38vw,240px);height:auto;fill:#F5F5F7}
 @keyframes spFade{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#splash .sp-mark{animation:none;opacity:1}}
 </style>
@@ -11231,7 +11231,8 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   let T,renderer,scene,camera,box,S,E,ready=false;
   if(reduce)sec.classList.add("static");
 
-  function layout(){W=stick.clientWidth;H=stick.clientHeight;navH=(nav?nav.offsetHeight:70)+(innerWidth<760?26:22);kH=kick.offsetHeight;wH=word.offsetHeight;
+  function layout(){if(!stick.clientWidth||!stick.clientHeight)return;   // hidden (another page is showing): keep the last size, never a 0x0 canvas
+    W=stick.clientWidth;H=stick.clientHeight;navH=(nav?nav.offsetHeight:70)+(innerWidth<760?26:22);kH=kick.offsetHeight;wH=word.offsetHeight;
     if(renderer)sizeGL();if(cur>=0)paint(cur);kickoff()}   // a resize or late font redraws in place, without restarting the scene
   function progress(){if(reduce)return 1;const r=sec.getBoundingClientRect(),run=sec.offsetHeight-H;return run>0?clamp(-r.top/run,0,1):1}
 
@@ -11301,7 +11302,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
       undefined,e=>{console.warn("gift box:",e);fallback()});
   }
   // while the box is on screen the header's glass drops its lens effect (it re-renders on every frame over a moving canvas)
-  new IntersectionObserver(en=>{onScreen=en[0].isIntersecting;document.documentElement.classList.toggle("gx-live",onScreen);if(onScreen)kickoff()},{rootMargin:"0px 0px 0px 0px"}).observe(sec);
+  new IntersectionObserver(en=>{onScreen=en[0].isIntersecting;document.documentElement.classList.toggle("gx-live",onScreen);if(onScreen)layout()},{rootMargin:"0px 0px 0px 0px"}).observe(sec);   // back on screen (e.g. returning from another page): size and draw the box again straight away
   addEventListener("scroll",kickoff,{passive:true});
   addEventListener("resize",layout);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
