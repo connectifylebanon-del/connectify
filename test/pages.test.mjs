@@ -73,7 +73,17 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     assert.equal(await page.locator('.cxroute[data-route="shop"]').isVisible(), false);
     const shopLinks = () => page.evaluate(() => [...document.querySelectorAll('a[href^="/shop"]')].filter(a => !a.getAttribute("href").startsWith("/shop-iphone") && a.offsetParent).map(a => a.getAttribute("href")));
     assert.deepEqual(await shopLinks(), []);
-    assert.deepEqual((await page.locator("#catbar .cb").allInnerTexts()).map(s => s.trim()), ["Apple", "Samsung", "Used"]);
+    assert.deepEqual((await page.locator("#catbar .cb").allInnerTexts()).map(s => s.trim()), ["Apple", "Samsung", "Used", "Accessories"]);
+    // the accessory categories are listed (Apple / Samsung / Others) but are not links until their pages exist
+    const accMenu = await page.evaluate(() => {
+      [...document.querySelectorAll("#catbar [data-gi]")].find(b => b.textContent.trim() === "Accessories").click();
+      const picks = [...document.querySelectorAll("#megaMenu [data-pick]")].map(b => b.textContent.trim());
+      const shown = document.querySelectorAll("#megaMenu .mgrid .mm").length, links = document.querySelectorAll("#megaMenu [data-cat]").length;
+      document.body.click();
+      return {picks, shown, links};
+    });
+    assert.deepEqual(accMenu.picks, ["Apple", "Samsung", "Others"]);
+    assert.ok(accMenu.shown > 10 && accMenu.links === 0, JSON.stringify(accMenu));
 
     // Shop iPhone: every recent iPhone family as a card, each leading to its buy page; the landing's Shop goes here
     await page.goto(base + "/", {waitUntil: "domcontentloaded"});
@@ -155,7 +165,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     const h0 = await page.evaluate(() => history.length);
     await page.click("#burgerBtn");
-    assert.deepEqual(await page.locator(".gm-pane.on .gm-list .gm-big").allInnerTexts(), ["Apple", "Samsung", "Used", "Trade-in", "Contact us"]);
+    assert.deepEqual(await page.locator(".gm-pane.on .gm-list .gm-big").allInnerTexts(), ["Apple", "Samsung", "Used", "Accessories", "Trade-in", "Contact us"]);
     await page.click('.gm-pane.on [data-go="apple"]');
     assert.equal(await page.locator(".gm-pane.on .gm-first .gm-big").count(), 5, "the iPhones sold new, in big type");
     await page.click(".gm-pane.on [data-gmback]");

@@ -219,7 +219,7 @@ test("menu counts include every visible listing and ignore stock", async () => {
     const appleSecs = document.querySelectorAll("#megaMenu .mgrid .msec").length;
     const appleOnly = storeItems().filter(x => ecoHas(x, "apple")).every(x => ecoOf(x).has("apple"));
     const acc = {picker, allSecs, appleSecs, appleOnly};
-    const close = () => document.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+    const close = () => document.body.click();
     close();
     return {labels, apple, samsung, used, acc, contact: document.getElementById("navContact").href};
   });

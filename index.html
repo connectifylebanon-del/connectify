@@ -2480,7 +2480,7 @@ html:not([data-theme=light]) #megaMenu .mm:hover,html:not([data-theme=light]) #m
 #megaMenu.megamenu.gn{grid-template-columns:repeat(auto-fit,minmax(150px,max-content));gap:30px 72px;justify-content:start}
 #megaMenu.gn .msec{min-width:150px}
 #megaMenu.gn .mh{text-decoration:none}
-#megaMenu.gn a.mm,#megaMenu.gn button.mm{display:block;text-decoration:none;font:600 12px/1.3 var(--lp-font)!important;padding:5px 0;cursor:pointer;border:0}
+#megaMenu.gn a.mm,#megaMenu.gn button.mm,#megaMenu.gn span.mm{display:block;text-decoration:none;font:600 12px/1.3 var(--lp-font)!important;padding:5px 0;cursor:pointer;border:0}
 #megaMenu.gn .msec.big .mm{font:600 24px/1.2 var(--lp-font)!important;letter-spacing:-.015em;padding:4px 0}
 #megaMenu.gn .msec.big .mm.small,#megaMenu.gn .mm.small{font:400 12px/1.3 var(--lp-font)!important;color:#6E6E73!important;margin-top:10px}
 html:not([data-theme=light]) #megaMenu.gn .mm.small{color:#86868B!important}
@@ -2499,6 +2499,8 @@ html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!i
 /* asking for real photos shows only the message and the buttons, no title or explanation */
 #waModal.wa-bare #mt,#waModal.wa-bare #waLead{display:none}
 #waModal.wa-bare .bubble{margin-top:0}
+/* accessory categories are listed but not links yet: no pointer, no hover colour */
+#megaMenu .nolink,.gm-pane .nolink{cursor:default;pointer-events:none}
 /* the announcement ribbon under the header is retired */
 #announce{display:none!important}
 .mdg.flat{text-decoration:none}
@@ -9924,7 +9926,7 @@ function accSecs(eco){const acc=groups().find(g=>g.label=="Accessories");if(!acc
   return acc.secs.map(sec=>({title:sec.title,cat:sec.cat,eco,items:sec.items.filter(it=>its.some(x=>x.dept==sec.cat&&x.sub==it.sub)).map(it=>Object.assign({},it,{eco}))}))
     .filter(sec=>its.some(x=>x.dept==sec.cat))}
 function accDepts(eco){return accSecs(eco).map(sec=>({label:sec.title,cat:sec.cat,eco,dept:1}))
-  .concat([{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}])}
+  .concat(window.CX_SHOP_PAGE?[{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}]:[])}
 function navGroups(){const G=[];
   const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
   const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
@@ -9933,19 +9935,19 @@ function navGroups(){const G=[];
     {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
     {title:"iPad",items:ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
     {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    ...(window.CX_SHOP_PAGE?[{title:"Accessories",items:accDepts("apple")}]:[])]});
+    {title:"Accessories",items:accDepts("apple")}]});
   const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
   const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Samsung",gn:1,secs:[
     {title:"Phones",href:(()=>{const s1=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&/Galaxy S\d/.test(m.name)).sort((a,b)=>b.year-a.year)[0];return s1?navSlug(s1):"/buy-galaxy-z-flip8"})(),items:sph},
     {title:"Tablets",items:tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    ...(window.CX_SHOP_PAGE?[{title:"Accessories",items:accDepts("samsung")}]:[])]});
+    {title:"Accessories",items:accDepts("samsung")}]});
   G.push({label:"Used",gn:1,secs:[
     {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
     {title:"More",items:[{label:"Trade in your phone",href:"/trade-in",small:1}]}]});
   const acc=groups().find(g=>g.label=="Accessories");
-  if(acc&&window.CX_SHOP_PAGE)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
+  if(acc)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
   return G}
 
 let suppress=false;   // after a choice, the menu stays closed until the pointer leaves the bar
@@ -9962,8 +9964,9 @@ function renderBar(){G=navGroups();
 const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':"";
 const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" href="${esc(it.href)}"${ext(it.href)}>${esc(it.label)}</a>`
   :it.pid?`<button type="button" class="${cls}" data-pid="${esc(it.pid)}">${esc(it.label)}</button>`
+  :!window.CX_SHOP_PAGE?`<span class="${cls} nolink">${esc(it.label)}</span>`
   :`<button type="button" class="${cls}${it.small?" small":""}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}>${esc(it.label)}</button>`;
-const headHTML=(sec,cls)=>sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
+const headHTML=(sec,cls)=>sec.cat&&!window.CX_SHOP_PAGE?`<p class="${cls}">${esc(sec.title)}</p>`:sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
 const secHTML=(sec,i)=>`<div class="msec${i===0?" big":""}">${headHTML(sec,"mh")}${sec.items.map(it=>itemHTML(sec,it,"mm")).join("")}</div>`;
 function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();return}
   openIdx=i;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded",b===btn?"true":"false"));
@@ -9976,7 +9979,7 @@ let accPick="";
 function megaBody(g){if(!g.accMenu)return g.secs.map((sec,k)=>secHTML(sec,g.gn?k:-1)).join("");
   const secs=accPick?accSecs(accPick):g.secs;
   return `<div class="msec big mpick">${["apple","samsung",""].map(e=>`<button type="button" class="mm" data-pick="${e}" aria-pressed="${e==accPick}">${e?ECO_NAME[e]:"Others"}</button>`).join("")}
-    ${accPick?`<button type="button" class="mm small" data-cat="all" data-eco="${accPick}">Shop all ${ECO_NAME[accPick]} accessories</button>`:""}</div>
+    ${accPick&&window.CX_SHOP_PAGE?`<button type="button" class="mm small" data-cat="all" data-eco="${accPick}">Shop all ${ECO_NAME[accPick]} accessories</button>`:""}</div>
     <div class="mgrid">${secs.map(sec=>secHTML(sec,-1)).join("")}</div>`}
 function pickAcc(e){if(accPick===e||openIdx<0)return;accPick=e;mega.innerHTML=megaBody(G[openIdx])}
 mega.addEventListener("mouseover",e=>{const b=e.target.closest("[data-pick]");if(b&&matchMedia("(hover:hover)").matches)pickAcc(b.dataset.pick)});
@@ -10006,21 +10009,22 @@ const GM_GROUP={apple:"Apple",samsung:"Samsung",used:"Used"},GM_ACC=[["apple","A
 function gmItem(sec,it,cls,i){const st=` style="--i:${i}"`,lab=esc(it.label);
   if(it.href)return /^https?:/.test(it.href)?`<a class="${cls}" href="${esc(it.href)}" target="_blank" rel="noopener"${st}>${lab}</a>`:`<button type="button" class="${cls}" data-href="${esc(it.href)}"${st}>${lab}</button>`;
   if(it.pid)return `<button type="button" class="${cls}" data-pid="${esc(it.pid)}"${st}>${lab}</button>`;
+  if(!window.CX_SHOP_PAGE)return `<span class="${cls} nolink"${st}>${lab}</span>`;   // categories are listed; their pages come later
   return `<button type="button" class="${cls}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}${st}>${lab}</button>`}
 function gmHead(sec,i){const st=` style="--i:${i}"`;
-  return sec.cat?`<button type="button" class="mdi mdsec gm-h" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}${st}>${esc(sec.title)}</button>`
+  return sec.cat&&!window.CX_SHOP_PAGE?`<p class="mdi mdsec gm-h"${st}>${esc(sec.title)}</p>`:sec.cat?`<button type="button" class="mdi mdsec gm-h" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}${st}>${esc(sec.title)}</button>`
     :sec.href?`<button type="button" class="mdi mdsec gm-h" data-href="${esc(sec.href)}"${st}>${esc(sec.title)}</button>`:`<p class="mdi mdsec gm-h"${st}>${esc(sec.title)}</p>`}
 function gmSecs(secs,firstBig){let i=0;
   return secs.map((sec,k)=>{const big=firstBig&&k==0;return `<section class="gm-sec${big?" gm-first":""}">${gmHead(sec,i++)}${sec.items.map(it=>gmItem(sec,it,big&&!it.small?"gm-big":"mdi gm-i"+(it.small?" gm-small":""),i++)).join("")}</section>`}).join("")}
 function gmPane(key){const g=navGroups(),grp=l=>g.find(x=>x.label==l);
-  if(key=="root")return `<nav class="gm-list" aria-label="Menu">${[["apple","Apple"],["samsung","Samsung"],["used","Used"],["acc","Accessories"]].filter(([k])=>k!="acc"||window.CX_SHOP_PAGE).map(([k,l],i)=>`<button type="button" class="gm-big" data-go="${k}" style="--i:${i}">${l}${CHEV}</button>`).join("")}
+  if(key=="root")return `<nav class="gm-list" aria-label="Menu">${[["apple","Apple"],["samsung","Samsung"],["used","Used"],["acc","Accessories"]].map(([k,l],i)=>`<button type="button" class="gm-big" data-go="${k}" style="--i:${i}">${l}${CHEV}</button>`).join("")}
       <button type="button" class="gm-big" data-href="/trade-in" style="--i:4">Trade-in</button><a class="gm-big" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="--i:5">Contact us</a></nav>
     <div class="gm-quick" style="--i:6"><p class="gm-h">Quick links</p>${window.CX_SHOP_PAGE?`<button type="button" class="mdi gm-i" data-href="/shop">Shop everything</button>`:""}<button type="button" class="mdi gm-i" data-href="/how-to-order">How to order</button><a class="mdi gm-i" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">WhatsApp ${WA_SHOW}</a></div>`;
   if(GM_GROUP[key]){const x=grp(GM_GROUP[key]);return x?gmSecs(x.secs,true):""}
   if(key=="acc")return `<p class="mdi mdsec gm-h" style="--i:0">Accessories</p>`+GM_ACC.map(([k,l],i)=>`<button type="button" class="gm-big" data-go="acc-${k}" style="--i:${i+1}">${l}${CHEV}</button>`).join("");
   if(key.indexOf("acc-")==0){const e=key.slice(4),x=grp("Accessories");if(!x)return"";
     if(e=="others")return `<p class="gm-title" style="--i:0">All accessories</p>`+gmSecs(x.secs,false);
-    return `<p class="gm-title" style="--i:0">${ECO_NAME[e]} accessories</p>`+gmSecs(accSecs(e),false)+`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-cat="all" data-eco="${e}">Shop all ${ECO_NAME[e]} accessories</button></section>`}
+    return `<p class="gm-title" style="--i:0">${ECO_NAME[e]} accessories</p>`+gmSecs(accSecs(e),false)+(window.CX_SHOP_PAGE?`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-cat="all" data-eco="${e}">Shop all ${ECO_NAME[e]} accessories</button></section>`:"")}
   return ""}
 function gmShow(key,dir){const v=$("mdBody"),old=v.querySelector(".gm-pane.on"),p=document.createElement("div");
   p.className="gm-pane on"+(dir>0?" in-r":dir<0?" in-l":"");p.setAttribute("data-key",key);
