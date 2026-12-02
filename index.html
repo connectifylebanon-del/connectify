@@ -2496,6 +2496,9 @@ html:not([data-theme=light]) #megaMenu.gn .mm.small{color:#86868B!important}
 button,input,select,textarea,optgroup{font-family:inherit}
 .lp-h,.gx-word,.gx-otitle{font-weight:200!important}
 html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!important}
+/* asking for real photos shows only the message and the buttons, no title or explanation */
+#waModal.wa-bare #mt,#waModal.wa-bare #waLead{display:none}
+#waModal.wa-bare .bubble{margin-top:0}
 /* the announcement ribbon under the header is retired */
 #announce{display:none!important}
 .mdg.flat{text-decoration:none}
@@ -2634,7 +2637,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
   <div class="wrap">
     <div>
       <h1><span><i>Premium phones.</i></span><span><i>Not premium</i></span><span><i>prices.</i></span></h1>
-      <p class="lede">Brand new or barely used, every phone is tested by us and backed by warranty. Delivered to your door anywhere in Lebanon, and you pay when it arrives.</p>
+      <p class="lede">Brand new or barely used, every phone is tested by us. Delivered to your door anywhere in Lebanon, and you pay when it arrives.</p>
       <div class="finder" id="finder">
         <label for="heroQ">Which phone are you looking for?</label>
         <div class="fbox">
@@ -2693,7 +2696,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
     <div class="lp-card lp-feature">
       <div class="lp-copy">
         <h3>The new iPhone 18 Pro and Pro Max</h3>
-        <p>The newest iPhone is here, sealed in the box with official warranty. Order it in a minute and pay when it reaches your door, anywhere in Lebanon.</p>
+        <p>The newest iPhone is here, sealed in the box. Order it in a minute and pay when it reaches your door, anywhere in Lebanon.</p>
         <a class="lp-btn" href="/shop-iphone">Shop</a>
       </div>
       <div class="lp-art">
@@ -2704,7 +2707,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
     <div class="lp-card lp-used">
       <h3>Shop used iPhone</h3>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660" loading="lazy" decoding="async">
-      <p>Every used iPhone is checked by us, graded honestly and covered by warranty, so your budget goes further.</p>
+      <p>Every used iPhone is checked by us and graded honestly, so your budget goes further.</p>
       <a class="lp-btn" href="/used-iphone">Explore</a>
     </div>
   </section>
@@ -2715,7 +2718,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
     <div class="lp-trio">
       <div class="lp-card lp-txt">
         <h3>Samsung Galaxy Z&nbsp;Flip8</h3>
-        <p>Folds into your pocket, opens into a full screen. The newest Galaxy flip is in stock now, with official warranty.</p>
+        <p>Folds into your pocket, opens into a full screen. The newest Galaxy flip is in stock now.</p>
         <a class="lp-btn" href="/buy-galaxy-z-flip8">Buy</a>
       </div>
       <div class="lp-card lp-photo"><img src="img/landing/galaxy-flip-hand.webp" alt="A hand holding the Galaxy Z Flip, folded" width="900" height="1592" loading="lazy" decoding="async"></div>
@@ -2732,7 +2735,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
     <div class="lp-card lp-used lp-used-s">
       <h3>Shop used Galaxy</h3>
       <img src="img/landing/galaxy-used-fan.webp" alt="Used Galaxy phones: Galaxy S25, Z Flip and S25 Ultra" width="1100" height="360" loading="lazy" decoding="async">
-      <p>Every used Galaxy is checked by us, graded honestly and covered by warranty, so your budget goes further.</p>
+      <p>Every used Galaxy is checked by us and graded honestly, so your budget goes further.</p>
       <a class="lp-btn" href="/used-samsung">Explore</a>
     </div>
   </section>
@@ -2917,14 +2920,14 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
       <div class="step"><h3>Search your iPhone</h3><p>See instantly if your model and color are in stock.</p></div>
       <div class="step"><h3>Pick the details</h3><p>Storage, condition and SIM type. Ask us and we send the price plus real photos of the exact phone.</p></div>
       <div class="step"><h3>We deliver to you</h3><p>Anywhere in Lebanon, 7 days a week. Trading in? Our driver takes your old phone on the spot.</p></div>
-      <div class="step"><h3>Pay on arrival</h3><p>Check the phone, then pay. Your warranty starts that day.</p></div>
+      <div class="step"><h3>Pay on arrival</h3><p>Check the phone, then pay.</p></div>
     </div>
   </div>
 </section>
 
 <section id="deliver">
   <div class="wrap">
-    <div class="head"><h2>Delivery, payment and warranty</h2><p>Everything you need to know before you order.</p></div>
+    <div class="head"><h2>Delivery and payment</h2><p>Everything you need to know before you order.</p></div>
     <div class="dgrid" id="dInfo"></div>
     <div class="brandrow"><span class="blabel">Brands we carry</span><div class="brands" id="brands"></div></div>
   </div>
@@ -2976,7 +2979,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
         <a class="logo" href="/" aria-label="Connectify home"><svg class="wm" viewBox="0 0 605.05 127.83" aria-hidden="true"><use href="#cxWord"/></svg></a>
         <p>Connecting you to the latest tech. Phones, accessories and electronics, delivered all over Lebanon.</p>
       </div>
-      <ul><li data-shoplink><a href="/shop">Shop</a></li><li><a href="/used-iphone">Used iPhone</a></li><li><a href="/used-samsung">Used Galaxy</a></li><li><a href="/trade-in">Trade-in</a></li><li data-shoplink><a href="/shop#grades">Conditions</a></li><li><button class="adminlink" data-open-info>Warranty and exchange</button></li><li><button class="adminlink" data-open-admin>Store admin</button></li></ul>
+      <ul><li data-shoplink><a href="/shop">Shop</a></li><li><a href="/used-iphone">Used iPhone</a></li><li><a href="/used-samsung">Used Galaxy</a></li><li><a href="/trade-in">Trade-in</a></li><li data-shoplink><a href="/shop#grades">Conditions</a></li><li><button class="adminlink" data-open-admin>Store admin</button></li></ul>
       <ul><li><a href="https://www.instagram.com/connectify.lb/" target="_blank" rel="noopener">Instagram @connectify.lb</a></li><li><a href="https://wa.me/96171062768" target="_blank" rel="noopener">WhatsApp +961 71 062 768</a></li><li>Delivery all over Lebanon</li><li>Cash on delivery</li></ul>
     </div>
     <div class="concept"><span>Powered by Connectify</span></div>
@@ -3432,7 +3435,7 @@ const COL={
 };
 const ST={a:[64,128,256],b:[128,256,512],c:[128,256,512,1024],d:[64,256,512],e:[256,512],f:[256,512,1024],g:[256,512,1024,2048]};
 const SIMS={psim:{label:"Nano-SIM + eSIM",tip:"Your physical SIM card plus an eSIM"},esim:{label:"eSIM only",tip:"No SIM tray, runs two eSIMs (US version)"},dual:{label:"Dual nano-SIM",tip:"Two physical SIM cards (Hong Kong / China version)"}};
-const CONDS={new:{label:"New",tip:"Sealed in the box with official warranty"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"}};
+const CONDS={new:{label:"New",tip:"Sealed in the box"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"}};
 const CK=Object.keys(CONDS);
 const fmtGB=g=>g>=1024?(g/1024)+"TB":g+"GB";
 
@@ -9412,14 +9415,12 @@ const IC={truck:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" str
   shield:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`};
 function infoBlocks(cond,phone){const I=DB.content.info;
   return `<div class="pvinfo">
-  <details open><summary>Warranty and what's in the box</summary><div class="specs">
-    <div><span>Warranty</span><b>${esc(I.warranty[cond])}</b></div>${phone?`<div><span>In the box</span><b>${esc(I.box[cond])}</b></div>`:""}</div></details>
+  ${phone?`<details open><summary>What's in the box</summary><div class="specs"><div><span>In the box</span><b>${esc(I.box[cond])}</b></div></div></details>`:""}
   ${phone&&cond!="new"?`<details><summary>What we check before selling</summary><ul class="checks">${I.checks.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></details>`:""}
   <details><summary>Delivery and payment</summary><div class="specs">
     <div><span>Beirut</span><b>${esc(I.beirut)}</b></div><div><span>Other areas</span><b>${esc(I.other)}</b></div>
     <div><span>Delivery fee</span><b>${esc(I.fee)}</b></div><div><span>Days</span><b>7 days a week, Sundays too</b></div>
-    <div><span>Payment</span><b>${esc(payList().join(", "))}</b></div></div></details>
-  <button class="linkbtn" data-open-info>Warranty and exchange policy</button></div>`}
+    <div><span>Payment</span><b>${esc(payList().join(", "))}</b></div></div></details></div>`}
 function fitsStrip(m){
   const fit=DB.accs.filter(a=>accOK(a)&&FIT_CATS.includes(a.cat)&&fitsPhone(a,m.id)&&!(a.cat=="cover"&&!a.fits.length))
     .sort((x,y)=>(y.fits.includes(m.id))-(x.fits.includes(m.id))).slice(0,8);
@@ -9429,8 +9430,7 @@ const BYPHONE=["18promax","18pro","17promax","17pro","air","17","16promax","16pr
 function renderInfo(){const I=DB.content.info;
   if($("dInfo"))$("dInfo").innerHTML=`
     <div class="dcard">${IC.truck}<h3>Delivery all over Lebanon</h3><ul><li><span>Beirut</span><b>${esc(I.beirut)}</b></li><li><span>Other areas</span><b>${esc(I.other)}</b></li><li><span>Delivery fee</span><b>${esc(I.fee)}</b></li><li><span>Days</span><b>7 days a week</b></li></ul></div>
-    <div class="dcard">${IC.card}<h3>Pay your way</h3><div class="paychips">${payList().map(p=>`<span>${esc(p)}</span>`).join("")}</div><p>Check your phone first, then pay. No account or card needed to order.</p></div>
-    <div class="dcard">${IC.shield}<h3>Warranty on every phone</h3><ul>${CK.map(k=>`<li><span>${CONDS[k].label}</span><b>${esc(I.warranty[k])}</b></li>`).join("")}</ul><button class="linkbtn" data-open-info>Warranty and exchange policy</button></div>`;
+    <div class="dcard">${IC.card}<h3>Pay your way</h3><div class="paychips">${payList().map(p=>`<span>${esc(p)}</span>`).join("")}</div><p>Check your phone first, then pay. No account or card needed to order.</p></div>`;
   const br=I.brands.split(",").map(x=>x.trim()).filter(Boolean);
   if($("brands"))$("brands").innerHTML=br.map(b=>`<span>${esc(b)}</span>`).join("");
   if($("byphone"))$("byphone").innerHTML=BYPHONE.map(modelById).filter(Boolean).map(m=>{const n=DB.accs.filter(a=>accOK(a)&&FIT_CATS.includes(a.cat)&&a.fits.includes(m.id)).length+PHI.filter(p=>phOK(p)&&p.fits.includes(m.id)).length;
@@ -11326,7 +11326,7 @@ const routeBoxes=()=>[...document.querySelectorAll(".cxroute")];
 const metaD=document.querySelector('meta[name="description"]'),baseDesc=metaD?metaD.content:"";const baseTitle=document.title;
 const SECTIONS={shop:{t:"Shop phones and accessories",d:"Every iPhone and Galaxy we carry, and 1,300+ accessories, with live stock and delivery anywhere in Lebanon."},
   "trade-in":{t:"Trade in your phone",d:"Get an estimate for your old phone in seconds. We collect it when we deliver your new one."},
-  "how-to-order":{t:"How to order",d:"From search to doorstep: delivery, payment on arrival, warranty and reviews."}};
+  "how-to-order":{t:"How to order",d:"From search to doorstep: delivery, payment on arrival and reviews."}};
 const HASH2PATH={top:"/",shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const ID2PATH={shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const models=()=>typeof allModels=="function"?allModels():[];
@@ -11356,10 +11356,10 @@ function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTi
 function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
-  else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New, sealed, official warranty, delivered anywhere in Lebanon.`)}
+  else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
   else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
-    renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us, graded honestly and covered by warranty. Delivered anywhere in Lebanon.")}
+    renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
     jump(y);requestAnimationFrame(()=>{jump(y);setTimeout(()=>{jump(y);document.documentElement.style.scrollBehavior=se},60)})}
@@ -11489,7 +11489,7 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
     <header class="bp-head">
       <div>${isNew?`<p class="bp-new">New</p>`:""}<h1>Buy ${esc(fam[0].name)}</h1>
         <p class="bp-from">${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?` <span class="bp-ref">reference price</span>`:""}</p>
-        <p class="bp-sub">New, sealed in the box, official warranty. Pay when it reaches you, anywhere in Lebanon.</p></div>
+        <p class="bp-sub">New and sealed in the box. Pay when it reaches you, anywhere in Lebanon.</p></div>
       <div class="bp-pills">${top?`<a class="bp-pill" href="#bpTrade">Get up to ${fmt$(top)} for your trade-in</a>`:""}</div>
     </header>
     <div class="bp-grid">
@@ -11512,9 +11512,6 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
       <div class="bp-two"><button type="button" class="bp-tile bp-big" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Add a trade-in</b><small>Answer a few questions to get your estimate.</small></button>
       <button type="button" class="bp-tile bp-big" data-act="trade-off" aria-pressed="${B.tradeOn===false}"><b>No trade-in</b></button></div>
       ${B.tradeOn?tradeHTML(true):""}${B.trade?`<p class="bp-note">Trade-in added: ${esc(B.trade.label)}, estimate ${esc(B.trade.est)}.</p>`:""}</section>`)}
-    ${step(restOn,`<section class="bp-wide"><h2><b>Warranty.</b> Peace of mind included.</h2>
-      <div class="bp-two"><div class="bp-tile bp-info"><b>${esc(info().warranty.new)}</b><small>Every new phone is sealed in the box. ${esc(info().box.new)}.</small></div>
-      <div class="bp-tile bp-info"><b>Exchange policy</b><small>See what's covered and how exchanges work.</small><button type="button" class="cxb cxb-link" data-open-info>Warranty and exchange policy</button></div></div></section>`)}
     <section class="bp-sum${allPicked()?"":" dim"}" id="bpSum">
       <div><h2>Your new ${esc(B.picked.model?m.name:fam[0].name)}. Make it yours.</h2>
         <p class="bp-sumline">${allPicked()?esc(`${fmtGB(B.st)}, ${B.color}, ${SIMS[B.sim].label}`):"Choose your model, finish, storage and SIM above."}</p>
@@ -11564,7 +11561,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
   </div>
   <div class="bp-wrap">
     ${acc?`<section class="bs-wide"><h2>Goes great with your ${esc(m.name)}</h2>${acc}</section>`:""}
-    <section class="bs-wide"><h2>Your purchase will also include:</h2><div class="bs-incl"><div><b>${esc(info().warranty.new)}</b><small>Official warranty, starting the day it's delivered.</small></div><div><b>In the box</b><small>${esc(info().box.new)}.</small></div><div><b>Delivery, 7 days a week</b><small>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}.</small></div></div></section>
+    <section class="bs-wide"><h2>Your purchase will also include:</h2><div class="bs-incl"><div><b>In the box</b><small>${esc(info().box.new)}.</small></div><div><b>Delivery, 7 days a week</b><small>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}.</small></div></div></section>
     <section class="bs-sum" id="bpSum"><div><p class="bs-sumname">${esc(m.name)}</p><p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}${B.trade?` | Trade-in estimate ${esc(B.trade.est)}`:""}</p></div>
       <div class="bs-sumr"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b><button type="button" class="cxb cxb-main cxb-lg" data-act="${inStock?"add":"wa"}" ${inCart?"disabled":""}>${inCart?"In your cart":inStock?"Add to cart":"Confirm on WhatsApp"}</button></div></section>
   </div>`}
@@ -11626,7 +11623,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
   return `
   <div class="ua-local"><div class="bp-wrap"><b>Used iPhone</b><a href="/shop#grades" data-shoplink>How we grade</a></div></div>
   <div class="bp-wrap">
-    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us, graded honestly and covered by warranty.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
+    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span>${list.length} ${list.length==1?"phone":"phones"}</span>
       <label class="ua-sort">Sort by <select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
@@ -11639,7 +11636,6 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
     </div>
     <section class="ua-why"><h2>Why buy used from Connectify</h2><div class="ua-whygrid">
       <div><b>Checked by us</b><span>${esc((info().checks||[]).slice(0,3).join(". "))}${(info().checks||[]).length?".":"Every phone is tested before it's listed."}</span></div>
-      <div><b>Warranty included</b><span>${esc(info().warranty.likenew)} on like-new phones, ${esc(info().warranty.used)} on used ones.</span></div>
       <div><b>Pay on delivery</b><span>${esc(payList().join(", "))}. Check the phone first, then pay.</span></div></div></section>
   </div>`}
 function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
@@ -11647,7 +11643,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
   const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||lineKey(m)==st.line)&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
   const tabs=[["all","All Galaxy"],["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]],filtered=st.line!="all"||st.cond||st.st;
-  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us, graded honestly and covered by warranty. Pay when it reaches you.</p>
+  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us and graded honestly. Pay when it reaches you.</p>
       <p class="us-new">Looking for a new one? ${models().filter(x=>brandOf(x)=="samsung"&&x.year>=2026).slice(0,4).map(x=>`<a href="/${buySlug(x)}">${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</p></header></div>
   <div class="us-band"><div class="bp-wrap">
     <div class="us-series" role="tablist" aria-label="Galaxy series">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>
@@ -11686,6 +11682,8 @@ page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");
 /* Apple's colour photos come from its image server; if that can't be reached, our own photo of the model stands in */
 page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.src=im.dataset.fb}},true);
 
+/* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
+if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
 function refresh(){if(cur.k=="shopa"){renderShopA();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
@@ -11718,17 +11716,10 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
       <h1>Shop<br>iPhone</h1>
             <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div>
     </header>
-    <nav class="sa-sub" aria-label="On this page"><a href="#saAll">All Models</a><a href="#saWhy">The Connectify Experience</a><a href="#saAcc" data-shoplink>Accessories</a></nav>
+    <nav class="sa-sub" aria-label="On this page" data-shoplink><a href="#saAll">All Models</a><a href="#saAcc" data-shoplink>Accessories</a></nav>
   </div>
   <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
 </section>
-  <section class="sa-sec" id="saWhy"><div class="bp-wrap"><h2><b>The Connectify experience.</b> Buying an iPhone, made easy.</h2>
-    <div class="sa-why">
-      <div><h3>Delivered across Lebanon</h3><p>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}. 7 days a week.</p></div>
-      <div><h3>Official warranty</h3><p>${esc(info().warranty.new)} on new iPhones, ${esc(info().warranty.used)} on used ones.</p></div>
-      <div><h3>Checked by us</h3><p>${esc((info().checks||[]).slice(0,3).join(". "))}.</p></div>
-      <div><h3>Help on WhatsApp</h3><p>Not sure which iPhone fits you? Ask us and we'll help you choose.</p><a class="sa-link" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us</a></div>
-    </div></div></section>
   <section class="sa-sec" id="saAcc" data-shoplink><div class="bp-wrap"><h2><b>iPhone essentials.</b> Cases, chargers and more.</h2>
     <div class="sa-acc"><a href="/shop?cat=cases"><img src="img/landing/acc-cases.webp" alt="" loading="lazy"><b>Cases</b></a><a href="/shop?cat=power"><img src="img/landing/acc-charger.webp" alt="" loading="lazy"><b>Chargers and power</b></a><a href="/shop?cat=audio"><img src="img/landing/acc-buds.webp" alt="" loading="lazy"><b>Audio</b></a><a href="/shop?cat=wear"><img src="img/landing/acc-watch.webp" alt="" loading="lazy"><b>Watches</b></a></div>
   </div></section>`}
