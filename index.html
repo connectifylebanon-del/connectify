@@ -11640,8 +11640,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
         :`<div class="ua-empty"><b>No used iPhone matches right now.</b><span>Tell us what you're looking for and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="apple">Message us</button></div>`}</div>
     </div>
     <section class="ua-why"><h2>Why buy used from Connectify</h2><div class="ua-whygrid">
-      <div><b>Checked by us</b><span>${esc((info().checks||[]).slice(0,3).join(". "))}${(info().checks||[]).length?".":"Every phone is tested before it's listed."}</span></div>
-      <div><b>Pay on delivery</b><span>${esc(payList().join(", "))}. Check the phone first, then pay.</span></div></div></section>
+      <div><b>Checked by us</b><span>${esc((info().checks||[]).slice(0,3).join(". "))}${(info().checks||[]).length?".":"Every phone is tested before it's listed."}</span></div></div></section>
   </div>`}
 function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   const lineKey=m=>/Z (Fold|Flip)/.test(m.name)?"z":/Galaxy S\d/.test(m.name)?"s":/Galaxy A\d/.test(m.name)?"a":"other";
