@@ -39,11 +39,15 @@
   ],
   "rewrites": [
     {
-      "source": "/:page(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|gift-box)",
+      "source": "/:page(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories)",
       "destination": "/index.html"
     },
     {
       "source": "/:page(buy-[a-z0-9-]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(p-[a-z0-9-]+)",
       "destination": "/index.html"
     }
   ]

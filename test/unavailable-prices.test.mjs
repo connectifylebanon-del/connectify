@@ -60,6 +60,7 @@ test("unavailable products and variants show no price, in-stock products still d
   try {
     const origin = `http://127.0.0.1:${server.address().port}/`;
     const page = await browser.newPage({viewport: {width: 1280, height: 900}});
+    await page.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // checks the store grid and product sheet kept behind the retired /shop page
     await page.route("**/*supabase.co/**", route => {
       const method = route.request().method();
       // anonymous visitor stats (rest/v1/events) are batched 4 s after a view; they are not store or price writes

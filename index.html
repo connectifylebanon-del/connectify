@@ -2499,6 +2499,100 @@ html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!i
 /* asking for real photos shows only the message and the buttons, no title or explanation */
 #waModal.wa-bare #mt,#waModal.wa-bare #waLead{display:none}
 #waModal.wa-bare .bubble{margin-top:0}
+/* ===== accessories pages: the Gift Box design language (light grey tiles, 18px cards, black pills, burgundy accents) ===== */
+.cxp .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ap-page{--c-card:#fff;--c-tile:#F5F5F7}
+html:not([data-theme=light]) .ap-page,html:not([data-theme=light]) .pp-page{--c-card:#161617;--c-tile:#1D1D1F}
+.ap-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(28px,4vw,56px) 0 clamp(22px,3vw,36px)}
+.ap-head h1{margin:0;max-width:22ch;font:500 clamp(30px,4vw,48px)/1.1 var(--lp-font);letter-spacing:-.02em;color:var(--c-mute)}
+.ap-head h1 b{font-weight:500;color:var(--c-acc)}
+.ap-eco{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--c-alt)}
+.ap-eco a{padding:8px 18px;border-radius:999px;font:400 14px var(--lp-font);color:var(--c-ink);text-decoration:none}
+.ap-eco a[aria-current]{background:var(--c-ink);color:var(--c-bg);font-weight:500}
+.ap-tiles{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 18px;margin:0 -2px}
+.ap-tiles::-webkit-scrollbar{display:none}
+.ap-tile{flex:none;width:132px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--c-ink);cursor:pointer;font-family:var(--lp-font);text-align:center}
+.ap-tpic{width:132px;height:132px;border-radius:22px;background:var(--c-tile);display:grid;place-items:center;overflow:hidden;color:var(--c-mute);transition:box-shadow .25s,transform .25s}
+.ap-tpic img{width:78%;height:78%;object-fit:contain}
+.ap-tile b{font:500 13px/1.25 var(--lp-font);margin-top:4px}
+.ap-tile small{font:300 12px var(--lp-font);color:var(--c-mute)}
+.ap-tile:hover .ap-tpic{transform:translateY(-2px)}
+.ap-tile[aria-pressed=true] .ap-tpic{box-shadow:inset 0 0 0 2px var(--c-ink)}
+.ap-tools{display:flex;gap:12px;align-items:center;margin:6px 0 18px}
+.ap-search{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg);color:var(--c-mute)}
+.ap-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:300 15px var(--lp-font);color:var(--c-ink)}
+.ap-search:focus-within{border-color:var(--c-ink)}
+.ap-sort select{appearance:none;-webkit-appearance:none;height:48px;padding:0 40px 0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;font:400 14px var(--lp-font);color:var(--c-ink);cursor:pointer}
+.ap-chips,.ap-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ap-chips button,.ap-pills button{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 13px var(--lp-font);cursor:pointer;white-space:nowrap}
+.ap-chips button[aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-bg);font-weight:500}
+.ap-pills button{height:30px;padding:0 13px;font-size:12px;background:var(--c-alt);border-color:transparent}
+.ap-pills button[aria-pressed=true]{background:color-mix(in srgb,var(--c-acc) 14%,var(--c-bg));color:var(--c-acc);font-weight:500}
+.ap-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px}
+.ap-count{margin:0;font:300 13px var(--lp-font);color:var(--c-mute)}
+.ap-stock{border:0;background:none;padding:0;font:400 13px var(--lp-font);color:var(--c-acc);cursor:pointer}
+.ap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ap-card{position:relative;border:1px solid color-mix(in srgb,var(--c-line) 60%,transparent);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--c-card);transition:box-shadow .25s,transform .25s}
+.ap-card:hover{box-shadow:0 10px 28px -12px rgba(0,0,0,.18);transform:translateY(-2px)}
+.ap-hit{position:absolute;inset:0;border-radius:inherit;z-index:1}
+.ap-img{background:var(--c-tile);border-radius:12px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.ap-img img{width:82%;height:82%;object-fit:contain}
+.ap-card.na .ap-img img{opacity:.55}
+.ap-brand{margin:4px 0 0;font:300 12px var(--lp-font);color:var(--c-mute)}
+.ap-card h3{margin:0;font:500 14px/1.4 var(--lp-font);color:var(--c-ink);min-height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ap-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:34px}
+.ap-price{font:500 16px var(--lp-font);color:var(--c-ink)}
+.ap-ask{font-size:13px;font-weight:400;color:var(--c-mute)}
+.ap-add{position:relative;z-index:2;display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:999px;border:0;background:var(--c-ink);color:var(--c-bg);font:500 13px var(--lp-font);cursor:pointer}
+.ap-choose{z-index:0;background:none;color:var(--c-ink);box-shadow:inset 0 0 0 1.5px var(--c-line)}
+.ap-in{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font:500 13px var(--lp-font)}
+.ap-na{font:400 12px var(--lp-font);color:var(--c-mute)}
+.ap-more{text-align:center;margin:26px 0 0}
+.ap-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 16px;text-align:center;border-radius:22px;background:var(--c-alt)}
+.ap-empty b{font:500 18px var(--lp-font)}.ap-empty span{font:300 14px var(--lp-font);color:var(--c-mute)}
+.ap-page .bp-wrap,.pp-page .bp-wrap{padding-bottom:clamp(48px,6vw,96px)}
+@media (max-width:1060px){.ap-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.ap-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ap-card{padding:10px;border-radius:16px;gap:6px}.ap-card h3{font-size:12.5px;min-height:35px}
+  .ap-price{font-size:14px}.ap-add,.ap-in{height:30px;padding:0 12px;font-size:12px}.ap-tile{width:96px}.ap-tpic{width:96px;height:96px;border-radius:18px}
+  .ap-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*clamp(18px,4vw,48px))}.ap-chips::-webkit-scrollbar{display:none}
+  .ap-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ap-pills::-webkit-scrollbar{display:none}
+  .ap-eco{width:100%}.ap-eco a{flex:1;text-align:center;padding:8px 10px}.ap-sort select{width:48px;padding:0;color:transparent;background-position:center}}
+/* ===== one page per product ===== */
+.pp-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:clamp(16px,2.4vw,28px) 0 clamp(14px,2vw,24px);font:300 13px var(--lp-font);color:var(--c-mute)}
+.pp-crumbs a{color:var(--c-mute);text-decoration:none}.pp-crumbs a:hover{color:var(--c-acc)}
+.pp-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.pp-gal{position:sticky;top:72px}
+.pp-main{background:var(--c-tile,#F5F5F7);border-radius:28px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.pp-page{--c-tile:#F5F5F7;--c-card:#fff}
+.pp-main img{width:80%;height:80%;object-fit:contain}
+.pp-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.pp-thumbs button{flex:none;width:68px;height:68px;border-radius:14px;border:0;padding:6px;background:var(--c-tile);cursor:pointer}
+.pp-thumbs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c-ink)}
+.pp-thumbs img{width:100%;height:100%;object-fit:contain}
+.pp-brand{margin:0 0 8px;font:300 13px var(--lp-font);color:var(--c-mute)}
+.pp-info h1{margin:0 0 14px;font:500 clamp(26px,3vw,38px)/1.15 var(--lp-font);letter-spacing:-.015em;color:var(--c-ink)}
+.pp-price{margin:0 0 26px;font:500 24px var(--lp-font);color:var(--c-ink)}
+.pp-price s{font-size:16px;font-weight:300;color:var(--c-mute)}
+.pp-noprice{font-size:16px;font-weight:300;color:var(--c-mute)}
+.pp-off{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font-size:12px;vertical-align:middle}
+.pp-opt{margin-bottom:22px}
+.pp-opt h2,.pp-sec h2{margin:0 0 10px;font:500 15px var(--lp-font);color:var(--c-ink)}
+.pp-opt h2 span{font-weight:300;color:var(--c-mute);margin-left:6px}
+.pp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pp-chips button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 14px var(--lp-font);cursor:pointer}
+.pp-chips button[aria-pressed=true]{border-color:var(--c-ink);box-shadow:inset 0 0 0 1px var(--c-ink);font-weight:500}
+.pp-chips button.na{color:var(--c-mute);border-style:dashed}
+.pp-stock{margin:4px 0 14px;font:400 13px var(--lp-font);color:var(--c-mute)}
+.pp-stock.ok{color:#1E7A3D}
+html:not([data-theme=light]) .pp-stock.ok{color:#6FD08C}
+.pp-acts .cxb{width:100%;min-height:52px;font-size:16px}
+.pp-sec{margin-top:30px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--c-line) 60%,transparent)}
+.pp-sec p{margin:0;font:300 15px/1.7 var(--lp-font);color:var(--c-mute)}
+.pp-more{margin-top:clamp(48px,6vw,88px)}
+.pp-more h2{margin:0 0 20px;font:500 clamp(24px,2.6vw,32px)/1.2 var(--lp-font);letter-spacing:-.015em}
+.pp-more h2 b{font-weight:500;color:var(--c-ink)}
+html:not([data-theme=light]) .pp-page{--c-tile:#1D1D1F;--c-card:#161617}
+@media (max-width:760px){.pp-grid{grid-template-columns:1fr}.pp-gal{position:static}.pp-main{border-radius:22px}.pp-acts{position:sticky;bottom:12px;z-index:5}}
 /* accessory categories are listed but not links yet: no pointer, no hover colour */
 #megaMenu .nolink,.gm-pane .nolink{cursor:default;pointer-events:none}
 /* the announcement ribbon under the header is retired */
@@ -9712,7 +9806,12 @@ function ecoOf(x){if(x._eco)return x._eco;const e=new Set();
   (x.fits||[]).forEach(id=>{const m=modelById(id);if(m){const b=brandOf(m);if(b=="apple"||b=="samsung")e.add(b)}});
   const t=x.name||"";Object.keys(ECO_RX).forEach(k=>{if(ECO_RX[k].test(t))e.add(k)});
   return x._eco=e}
-const ecoHas=(x,eco)=>isAccessory(x)&&ecoOf(x).has(eco);
+const ecoHas=(x,eco)=>isAccessory(x)&&(eco=="others"?!ecoOf(x).size:ecoOf(x).has(eco));   // "others": made for no phone family in particular
+/* the three accessory pages and their filters in the address: /apple-accessories?c=cases&s=phone-cases&ss=iphone-17-series */
+const ACC_PATH={apple:"/apple-accessories",samsung:"/samsung-accessories",others:"/accessories"};
+const accSlug=s=>String(s||"").toLowerCase().replace(/\+/g," plus").replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function accUrl(eco,cat,sub,ss){const q=new URLSearchParams();if(cat&&cat!="all")q.set("c",cat);if(sub)q.set("s",accSlug(sub));if(ss)q.set("ss",accSlug(ss));
+  const qs=q.toString();return (ACC_PATH[eco]||ACC_PATH.others)+(qs?"?"+qs:"")}
 function matchQ(x,q){if(window.siteMatch)return siteMatch(x,q);const hay=lc2(x.name+" "+x.brand+" "+x.sub+" "+(DEPT_LABEL[x.dept]||""));return q.split(/\s+/).every(t=>hay.includes(t))}   // same matching as the search boxes
 function shopList(){const q=lc2(shop.q).trim();
   let list=storeItems();
@@ -10035,7 +10134,7 @@ function accSecs(eco){const acc=groups().find(g=>g.label=="Accessories");if(!acc
   return acc.secs.map(sec=>({title:sec.title,cat:sec.cat,eco,items:sec.items.filter(it=>its.some(x=>x.dept==sec.cat&&x.sub==it.sub)).map(it=>Object.assign({},it,{eco}))}))
     .filter(sec=>its.some(x=>x.dept==sec.cat))}
 function accDepts(eco){return accSecs(eco).map(sec=>({label:sec.title,cat:sec.cat,eco,dept:1}))
-  .concat(window.CX_SHOP_PAGE?[{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}]:[])}
+  .concat([{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}])}
 function navGroups(){const G=[];
   const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
   const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
@@ -10073,9 +10172,9 @@ function renderBar(){G=navGroups();
 const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':"";
 const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" href="${esc(it.href)}"${ext(it.href)}>${esc(it.label)}</a>`
   :it.pid?`<button type="button" class="${cls}" data-pid="${esc(it.pid)}">${esc(it.label)}</button>`
-  :!window.CX_SHOP_PAGE?`<span class="${cls} nolink">${esc(it.label)}</span>`
+  :!window.CX_SHOP_PAGE?`<a class="${cls}${it.small?" small":""}" href="${accUrl(it.eco||sec.eco||"others",it.cat||sec.cat,it.dept?null:it.sub)}">${esc(it.label)}</a>`
   :`<button type="button" class="${cls}${it.small?" small":""}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}>${esc(it.label)}</button>`;
-const headHTML=(sec,cls)=>sec.cat&&!window.CX_SHOP_PAGE?`<p class="${cls}">${esc(sec.title)}</p>`:sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
+const headHTML=(sec,cls)=>sec.cat&&!window.CX_SHOP_PAGE?`<a class="${cls}" href="${accUrl(sec.eco||"others",sec.cat)}">${esc(sec.title)}</a>`:sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
 const secHTML=(sec,i)=>`<div class="msec${i===0?" big":""}">${headHTML(sec,"mh")}${sec.items.map(it=>itemHTML(sec,it,"mm")).join("")}</div>`;
 function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();return}
   openIdx=i;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded",b===btn?"true":"false"));
@@ -10086,9 +10185,9 @@ function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();ret
 /* Accessories: first Apple, Samsung or Others (everything); the categories beside follow the choice */
 let accPick="";
 function megaBody(g){if(!g.accMenu)return g.secs.map((sec,k)=>secHTML(sec,g.gn?k:-1)).join("");
-  const secs=accPick?accSecs(accPick):g.secs;
+  const secs=accPick?accSecs(accPick):(window.CX_SHOP_PAGE?g.secs:accSecs("others"));
   return `<div class="msec big mpick">${["apple","samsung",""].map(e=>`<button type="button" class="mm" data-pick="${e}" aria-pressed="${e==accPick}">${e?ECO_NAME[e]:"Others"}</button>`).join("")}
-    ${accPick&&window.CX_SHOP_PAGE?`<button type="button" class="mm small" data-cat="all" data-eco="${accPick}">Shop all ${ECO_NAME[accPick]} accessories</button>`:""}</div>
+    ${!window.CX_SHOP_PAGE?`<a class="mm small" href="${ACC_PATH[accPick||"others"]}">Shop all ${accPick?ECO_NAME[accPick]+" ":""}accessories</a>`:accPick?`<button type="button" class="mm small" data-cat="all" data-eco="${accPick}">Shop all ${ECO_NAME[accPick]} accessories</button>`:""}</div>
     <div class="mgrid">${secs.map(sec=>secHTML(sec,-1)).join("")}</div>`}
 function pickAcc(e){if(accPick===e||openIdx<0)return;accPick=e;mega.innerHTML=megaBody(G[openIdx])}
 mega.addEventListener("mouseover",e=>{const b=e.target.closest("[data-pick]");if(b&&matchMedia("(hover:hover)").matches)pickAcc(b.dataset.pick)});
@@ -10118,10 +10217,10 @@ const GM_GROUP={apple:"Apple",samsung:"Samsung",used:"Used"},GM_ACC=[["apple","A
 function gmItem(sec,it,cls,i){const st=` style="--i:${i}"`,lab=esc(it.label);
   if(it.href)return /^https?:/.test(it.href)?`<a class="${cls}" href="${esc(it.href)}" target="_blank" rel="noopener"${st}>${lab}</a>`:`<button type="button" class="${cls}" data-href="${esc(it.href)}"${st}>${lab}</button>`;
   if(it.pid)return `<button type="button" class="${cls}" data-pid="${esc(it.pid)}"${st}>${lab}</button>`;
-  if(!window.CX_SHOP_PAGE)return `<span class="${cls} nolink"${st}>${lab}</span>`;   // categories are listed; their pages come later
+  if(!window.CX_SHOP_PAGE)return `<button type="button" class="${cls}" data-href="${accUrl(it.eco||sec.eco||"others",it.cat||sec.cat,it.dept?null:it.sub)}"${st}>${lab}</button>`;
   return `<button type="button" class="${cls}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}${st}>${lab}</button>`}
 function gmHead(sec,i){const st=` style="--i:${i}"`;
-  return sec.cat&&!window.CX_SHOP_PAGE?`<p class="mdi mdsec gm-h"${st}>${esc(sec.title)}</p>`:sec.cat?`<button type="button" class="mdi mdsec gm-h" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}${st}>${esc(sec.title)}</button>`
+  return sec.cat&&!window.CX_SHOP_PAGE?`<button type="button" class="mdi mdsec gm-h" data-href="${accUrl(sec.eco||"others",sec.cat)}"${st}>${esc(sec.title)}</button>`:sec.cat?`<button type="button" class="mdi mdsec gm-h" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}${st}>${esc(sec.title)}</button>`
     :sec.href?`<button type="button" class="mdi mdsec gm-h" data-href="${esc(sec.href)}"${st}>${esc(sec.title)}</button>`:`<p class="mdi mdsec gm-h"${st}>${esc(sec.title)}</p>`}
 function gmSecs(secs,firstBig){let i=0;
   return secs.map((sec,k)=>{const big=firstBig&&k==0;return `<section class="gm-sec${big?" gm-first":""}">${gmHead(sec,i++)}${sec.items.map(it=>gmItem(sec,it,big&&!it.small?"gm-big":"mdi gm-i"+(it.small?" gm-small":""),i++)).join("")}</section>`}).join("")}
@@ -10132,8 +10231,10 @@ function gmPane(key){const g=navGroups(),grp=l=>g.find(x=>x.label==l);
   if(GM_GROUP[key]){const x=grp(GM_GROUP[key]);return x?gmSecs(x.secs,true):""}
   if(key=="acc")return `<p class="mdi mdsec gm-h" style="--i:0">Accessories</p>`+GM_ACC.map(([k,l],i)=>`<button type="button" class="gm-big" data-go="acc-${k}" style="--i:${i+1}">${l}${CHEV}</button>`).join("");
   if(key.indexOf("acc-")==0){const e=key.slice(4),x=grp("Accessories");if(!x)return"";
-    if(e=="others")return `<p class="gm-title" style="--i:0">All accessories</p>`+gmSecs(x.secs,false);
-    return `<p class="gm-title" style="--i:0">${ECO_NAME[e]} accessories</p>`+gmSecs(accSecs(e),false)+(window.CX_SHOP_PAGE?`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-cat="all" data-eco="${e}">Shop all ${ECO_NAME[e]} accessories</button></section>`:"")}
+    if(window.CX_SHOP_PAGE&&e=="others")return `<p class="gm-title" style="--i:0">All accessories</p>`+gmSecs(x.secs,false);
+    const all=`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-href="${ACC_PATH[e]}">Shop all ${e=="others"?"":ECO_NAME[e]+" "}accessories</button></section>`;
+    if(e=="others")return `<p class="gm-title" style="--i:0">Other accessories</p>`+gmSecs(accSecs("others"),false)+all;
+    return `<p class="gm-title" style="--i:0">${ECO_NAME[e]} accessories</p>`+gmSecs(accSecs(e),false)+(window.CX_SHOP_PAGE?`<section class="gm-sec"><button type="button" class="mdi gm-i gm-small" data-cat="all" data-eco="${e}">Shop all ${ECO_NAME[e]} accessories</button></section>`:all)}
   return ""}
 function gmShow(key,dir){const v=$("mdBody"),old=v.querySelector(".gm-pane.on"),p=document.createElement("div");
   p.className="gm-pane on"+(dir>0?" in-r":dir<0?" in-l":"");p.setAttribute("data-key",key);
@@ -11457,6 +11558,8 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
   if(seg.startsWith("buy-")){const m=models().find(x=>buySlug(x)==seg);if(m)return{k:"buy",m}}
+  if(ACC_ECO[seg])return{k:"acc",eco:ACC_ECO[seg]};
+  if(seg.startsWith("p-")){const p=prodBySlug(seg);if(p&&!phHidden(p))return{k:"prod",p}}
   return null}
 let cur={k:"home"};
 function setVisible(r){
@@ -11464,7 +11567,7 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="prod");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
@@ -11476,6 +11579,8 @@ function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history
   else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
     renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
+  else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
+  else if(r.k=="prod"){startProd(r.p,opts.q);renderProd();setMeta(r.p.name,(r.p.desc||`${r.p.name}, delivered anywhere in Lebanon.`).slice(0,155))}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
     jump(y);requestAnimationFrame(()=>{jump(y);setTimeout(()=>{jump(y);document.documentElement.style.scrollBehavior=se},60)})}
@@ -11886,10 +11991,158 @@ page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
 if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
-if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy")setTimeout(refresh,0)}catch(e){}return r}}
+if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod")setTimeout(refresh,0)}catch(e){}return r}}
+
+/* ===================== Accessories pages (Apple, Samsung, Others) and one page per product =====================
+   Everything here reads the store's catalogue as it is (names, phones each item fits, prices, stock): nothing is stored. */
+const ACC_ECO={"apple-accessories":"apple","samsung-accessories":"samsung","accessories":"others"};
+const ACC_TXT={
+  apple:{h:"Apple accessories.",t:"Made for your iPhone, iPad, AirPods and Apple Watch.",meta:"Apple accessories",d:"Cases, chargers, AirPods cases, watch bands and more for iPhone, iPad, AirPods and Apple Watch. Delivered anywhere in Lebanon."},
+  samsung:{h:"Samsung accessories.",t:"Made for your Galaxy phone, tablet, watch and buds.",meta:"Samsung accessories",d:"Cases, chargers and more for Galaxy phones, tablets and watches. Delivered anywhere in Lebanon."},
+  others:{h:"Accessories.",t:"Chargers, audio, car, creator gear and more, for every phone.",meta:"Accessories",d:"Chargers, cables, power banks, audio, car, creator gear and more. Delivered anywhere in Lebanon."}};
+const ACC_DEPT=Object.fromEntries(PH.depts),ACC_NAME={apple:"Apple",samsung:"Samsung",others:"Others"};
+/* a phone family as a shopper says it: "iPhone 17 series", "Galaxy Z Flip8" */
+function accFam(m){const n=m.name;let r;
+  if(brandOf(m)=="apple"){if(r=n.match(/^iPhone (\d+)/))return"iPhone "+r[1]+" series";if(/Air/.test(n))return"iPhone Air";if(/Duo/.test(n))return"iPhone Duo";if(/\bSE\b/.test(n))return"iPhone SE";return n}
+  if(brandOf(m)=="samsung"){if(r=n.match(/Galaxy S(\d+)/))return"Galaxy S"+r[1]+" series";if(r=n.match(/Z ?Fold ?(\d+)/i))return"Galaxy Z Fold"+r[1];if(r=n.match(/Z ?Flip ?(\d+)/i))return"Galaxy Z Flip"+r[1];if(/Galaxy A/.test(n))return"Galaxy A series";return n}
+  return n}
+/* the third level, only where shoppers really choose by it: the phone a case fits, the AirPods a case fits,
+   the kind of watch band, the plug of a cable, the size of a power bank */
+const ACC_FIT_SUBS=/^(Phone cases|Screen protectors|Camera lens protectors)$/;
+function accSS(x,eco){const n=x.name.toLowerCase();
+  if(ACC_FIT_SUBS.test(x.sub)&&(eco=="apple"||eco=="samsung")){const out=new Set();
+    (x.fits||[]).forEach(id=>{const m=modelById(id);if(m&&brandOf(m)==eco)out.add(accFam(m))});return out.size?[...out]:["Other models"]}
+  if(x.sub=="AirPods cases")return[/max/.test(n)?"AirPods Max":/pro ?3|pro 3/.test(n)?"AirPods Pro 3":/pro/.test(n)?"AirPods Pro":/airpods ?4|\b4\b/.test(n)?"AirPods 4":/airpods ?3|\b3\b/.test(n)?"AirPods 3":"AirPods"];
+  if(x.sub=="Watch bands")return[/magnet/.test(n)?"Magnetic":/stainless|metal|milanese|link|steel|titanium/.test(n)?"Metal":/leather/.test(n)?"Leather":/nylon|loop|braid|woven|alpine|trail/.test(n)?"Nylon & loop":/silicon|sport|rubber|fluoro/.test(n)?"Sport & silicone":"Other bands"];
+  if(x.sub=="Cables")return[/lightning/.test(n)?"Lightning":/\d ?in ?1|multi/.test(n)?"Multi-connector":/micro/.test(n)?"Micro USB":/(type-?c|usb-?c|\bc\b).*(to|-).*(type-?c|usb-?c|\bc\b)|c to c|c-c/.test(n)?"USB-C to USB-C":/type-?c|usb-?c/.test(n)?"USB-C":"Other cables"];
+  if(x.sub=="Power banks"){if(/magsafe|magnetic|wireless/.test(n))return["Magnetic & wireless"];const r=n.replace(/,/g,"").match(/(\d{4,6})\s*mah/);
+    if(!r)return["Other power banks"];const c=+r[1];return[c<=10000?"Up to 10,000mAh":c<=20000?"10,000 to 20,000mAh":"20,000mAh and up"]}
+  return[]}
+/* order of the third level: newest phones first, otherwise as listed above */
+function accSSRank(label){const m=models().filter(x=>accFam(x)==label),n=+((label.match(/(\d+)/)||[])[1]||0);return m.length?-(Math.max(...m.map(x=>x.year||0))*1000+n):0}
+const accPic=p=>{const l=p.imgs.filter(phAvail);return l.length?l[0]:p.imgs[0]};
+const prodSlug=p=>"p-"+accSlug(p.h||p.name)+(p.h?"":"-"+String(p.id).toLowerCase());
+let PSLUG=null;
+function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)}
+const prodUrl=p=>"/"+prodSlug(p);
+const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};
+
+/* ---------- the accessories page ---------- */
+const AP={eco:"apple",cat:"",sub:"",ss:"",q:"",sort:"featured",all:false,limit:24};
+function startAcc(eco,q){Object.assign(AP,{eco,cat:"",sub:"",ss:"",q:"",sort:"featured",all:false,limit:24});
+  if(!q)return;const c=q.get("c");if(c&&ACC_DEPT[c])AP.cat=c;
+  const s=q.get("s"),ss=q.get("ss"),items=accItems();
+  if(s){const x=items.find(i=>(!AP.cat||i.dept==AP.cat)&&accSlug(i.sub)==s);if(x){AP.sub=x.sub;AP.cat=x.dept}}
+  if(ss&&AP.sub){const l=[...new Set(items.filter(i=>i.sub==AP.sub).flatMap(i=>accSS(i,eco)))].find(l=>accSlug(l)==ss);if(l)AP.ss=l}
+  if(!accFiltered().length)AP.all=true}   // a category with nothing in stock opens on everything we list in it
+function accItems(){return storeItems().filter(x=>ecoHas(x,AP.eco))}
+function accSync(){const u=accUrl(AP.eco,AP.cat,AP.sub,AP.ss);try{history.replaceState(history.state,"",u)}catch(e){}shownAt=location.pathname+location.search}
+function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
+  let list=all.filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat)&&(!AP.sub||x.sub==AP.sub)&&(!AP.ss||accSS(x,AP.eco).includes(AP.ss))
+    &&(!q||(x.name+" "+x.brand).toLowerCase().includes(q)));
+  const pr=x=>x.price==null?1e9:x.price;
+  list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
+    :(a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+  return list}
+function accCard(x){const p=x.p,ok=x.ok,i=accPic(p),nv=p.vars.length,pr=phPrice(p),key="ph:"+p.id+":0",inBag=nv==1&&cartHas(key);
+  const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
+  const act=!ok?`<span class="ap-na">Not in stock</span>`:inBag?`<span class="ap-in">In your bag ✓</span>`
+    :nv==1?`<button type="button" class="ap-add" data-apadd="${esc(p.id)}" aria-label="Add ${esc(p.name)} to your bag">Add</button>`
+    :`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`;
+  return `<article class="ap-card${ok?"":" na"}"><a class="ap-hit" href="${prodUrl(p)}" aria-label="${esc(p.name)}"></a>
+    <div class="ap-img">${hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="" loading="lazy">`:""}</div>
+    <p class="ap-brand">${esc(p.brand||ACC_DEPT[p.dept]||"")}</p><h3>${esc(p.name)}</h3>
+    <div class="ap-foot">${ok?`<span class="ap-price">${price}</span>`:""}${act}</div></article>`}   // like the rest of the store: no price on what isn't in stock
+function accTilesHTML(){const items=accItems().filter(x=>AP.all||x.ok);
+  const depts=PH.depts.map(([k,l])=>[k,l,items.filter(x=>x.dept==k)]).filter(d=>d[2].length);
+  const tile=(k,l,xs)=>{const pick=xs.find(x=>x.ok&&hasImg(accPic(x.p)))||xs.find(x=>hasImg(accPic(x.p)));const i=pick&&accPic(pick.p);
+    return `<button type="button" class="ap-tile" data-apc="${k}" aria-pressed="${AP.cat==k}"><span class="ap-tpic">${i!=null&&hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,400)}" alt="" loading="lazy">`:""}</span><b>${esc(l)}</b><small>${xs.length} item${xs.length==1?"":"s"}</small></button>`};
+  return `<button type="button" class="ap-tile ap-tall" data-apc="" aria-pressed="${!AP.cat}"><span class="ap-tpic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><b>All</b><small>${items.length} item${items.length==1?"":"s"}</small></button>`
+    +depts.map(d=>tile(...d)).join("")}
+function accListHTML(){const base=accItems().filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat));
+  const subs=[...new Set(base.map(x=>x.sub))].sort((a,b)=>base.filter(x=>x.sub==b).length-base.filter(x=>x.sub==a).length);
+  const inSub=AP.sub?base.filter(x=>x.sub==AP.sub):[];
+  const ssList=AP.sub?[...new Set(inSub.flatMap(x=>accSS(x,AP.eco)))].sort((a,b)=>accSSRank(a)-accSSRank(b)||a.localeCompare(b)):[];
+  const list=accFiltered(),shown=list.slice(0,AP.limit),total=accItems().length,inStock=accItems().filter(x=>x.ok).length;
+  const chips=AP.cat&&subs.length>1?`<div class="ap-chips" role="group" aria-label="${esc(ACC_DEPT[AP.cat])}"><button type="button" data-aps="" aria-pressed="${!AP.sub}">All ${esc(ACC_DEPT[AP.cat].toLowerCase())}</button>${subs.map(s=>`<button type="button" data-aps="${esc(s)}" aria-pressed="${AP.sub==s}">${esc(s)}</button>`).join("")}</div>`:"";
+  const pills=ssList.length>1?`<div class="ap-pills" role="group" aria-label="${esc(AP.sub)}"><button type="button" data-apss="" aria-pressed="${!AP.ss}">All</button>${ssList.map(s=>`<button type="button" data-apss="${esc(s)}" aria-pressed="${AP.ss==s}">${esc(s)}</button>`).join("")}</div>`:"";
+  return `${chips}${pills}
+    <div class="ap-meta"><p class="ap-count">${list.length} item${list.length==1?"":"s"}${AP.all?"":" in stock"}</p>
+      ${total>inStock?`<button type="button" class="ap-stock" data-apall aria-pressed="${AP.all}">${AP.all?"Show in stock only":`Show all ${total} items`}</button>`:""}</div>
+    ${shown.length?`<div class="ap-grid">${shown.map(accCard).join("")}</div>`
+      :`<div class="ap-empty"><b>Nothing here right now.</b><span>${AP.all?"Try another category or search.":"Try showing all items, or tell us what you need on WhatsApp."}</span>${AP.all?"":`<button type="button" class="cxb cxb-ghost" data-apall>Show all items</button>`}</div>`}
+    ${list.length>shown.length?`<p class="ap-more"><button type="button" class="cxb cxb-ghost" data-apmore>Show more</button></p>`:""}`}
+function renderAcc(){const T=ACC_TXT[AP.eco];page.className="cxpage cxp ap-page";
+  page.innerHTML=`<div class="bp-wrap">
+    <header class="ap-head"><h1><b>${T.h}</b> ${T.t}</h1>
+      <nav class="ap-eco" aria-label="Accessories for">${["apple","samsung","others"].map(e=>`<a href="${ACC_PATH[e]}"${e==AP.eco?' aria-current="page"':""}>${ACC_NAME[e]}</a>`).join("")}</nav></header>
+    <div class="ap-tiles" id="apTiles">${accTilesHTML()}</div>
+    <div class="ap-tools"><label class="ap-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="vh">Search ${esc(T.meta.toLowerCase())}</span><input type="search" id="apQ" placeholder="Search ${esc(T.meta.toLowerCase())}" value="${esc(AP.q)}" autocomplete="off"></label>
+      <label class="ap-sort"><span class="vh">Sort</span><select id="apSort">${[["featured","Featured"],["new","Newest"],["low","Price: low to high"],["high","Price: high to low"]].map(([v,l])=>`<option value="${v}"${AP.sort==v?" selected":""}>${l}</option>`).join("")}</select></label></div>
+    <div id="apList">${accListHTML()}</div></div>`}
+function accRedraw(tiles){const l=$i("apList");if(!l){renderAcc();return}l.innerHTML=accListHTML();if(tiles){const t=$i("apTiles");if(t)t.innerHTML=accTilesHTML()}}
+page.addEventListener("click",e=>{if(cur.k!="acc")return;
+  const t=e.target.closest("[data-apc]");if(t){const c=t.dataset.apc;AP.cat=AP.cat==c?"":c;AP.sub="";AP.ss="";AP.limit=24;accSync();accRedraw(true);
+    const l=$i("apTiles");if(l&&l.getBoundingClientRect().bottom<0)l.scrollIntoView({block:"start"});return}
+  const s=e.target.closest("[data-aps]");if(s){AP.sub=s.dataset.aps;AP.ss="";AP.limit=24;accSync();accRedraw();return}
+  const ss=e.target.closest("[data-apss]");if(ss){AP.ss=ss.dataset.apss;AP.limit=24;accSync();accRedraw();return}
+  if(e.target.closest("[data-apall]")){AP.all=!AP.all;AP.limit=24;accRedraw(true);return}
+  if(e.target.closest("[data-apmore]")){AP.limit+=24;const y=scrollY;accRedraw();jump(y);return}
+  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const p=PHmap.get(a.dataset.apadd);if(p){const vi=phVars(p).findIndex(v=>v.ok);if(vi>=0)addPH(p,vi)}return}});
+page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accRedraw()});
+page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accRedraw()});
+
+/* ---------- one page per product (instead of the pop-up) ---------- */
+const PR={p:null,sel:[],photo:0};
+function startProd(p,q){PR.p=p;const vi0=q&&q.get("v")!=null&&p.vars[+q.get("v")]?+q.get("v"):phVars(p).findIndex(v=>v.ok);
+  PR.sel=(p.vars[vi0<0?0:vi0].t||"").split(" / ").filter(Boolean);PR.photo=0}
+function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),ok=v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi,inBag=cartHas(key);
+  const eco=accEcoOf(p),T=ACC_TXT[eco];
+  let pics=p.imgs.filter(phAvail);if(!pics.length)pics=p.imgs.slice(0,1).filter(hasImg);
+  if(hasImg(v.img)&&phAvail(v.img)){pics=[v.img].concat(pics.filter(i=>i!==v.img))}
+  const ph=Math.min(PR.photo,Math.max(0,pics.length-1));
+  const nopt=Math.max(p.opts.length,(p.vars[0].t||"").split(" / ").filter(Boolean).length);
+  const opts=Array.from({length:nopt},(_,k)=>{const vals=optVals(p,k);if(!vals.length||(vals.length==1&&p.vars.length==1))return"";
+    const nm=p.opts[k]||(k?"Option":"Choose");
+    return `<div class="pp-opt"><h2>${esc(nm[0].toUpperCase()+nm.slice(1))} <span>${esc(PR.sel[k]||"")}</span></h2><div class="pp-chips">${vals.map(val=>{const s=PR.sel.slice();s[k]=val;const j=phVarIdx(p,s),good=j>=0&&phV(p,j).ok;
+      return `<button type="button" data-ppo="${k}" data-v="${esc(val)}" aria-pressed="${PR.sel[k]==val}" class="${good?"":"na"}">${esc(val)}</button>`}).join("")}</div></div>`}).join("");
+  const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
+  const fits=(p.fits||[]).map(id=>(modelById(id)||{}).name).filter(Boolean);
+  const desc=(phO(p.id)||{}).desc??p.desc;
+  const more=storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&x.ok&&ecoHas(x,eco)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
+  return `<div class="bp-wrap pp">
+    <nav class="pp-crumbs" aria-label="Breadcrumb"><a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a></nav>
+    <div class="pp-grid">
+      <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:""}</div>
+        ${pics.length>1?`<div class="pp-thumbs">${pics.map((i,k)=>`<button type="button" data-ppimg="${k}" aria-pressed="${k==ph}" aria-label="Photo ${k+1}"><img onload="this.style.visibility=''" src="${phImg(i,160)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
+      <div class="pp-info">
+        <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(p.sub)}</p>
+        <h1>${esc(p.name)}</h1>
+        ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
+        ${opts}
+        <p class="pp-stock ${ok?"ok":""}">${ok?"In stock":"Not in stock right now"}</p>
+        <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
+          :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
+        ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
+        ${desc?`<div class="pp-sec"><h2>About this product</h2><p>${esc(desc)}${desc===p.desc&&desc.length>=318?"…":""}</p></div>`:""}
+      </div></div>
+    ${more.length?`<section class="pp-more"><h2><b>More ${esc(p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(accCard).join("")}</div></section>`:""}</div>`}
+function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
+page.addEventListener("click",e=>{if(cur.k!="prod"||!PR.p)return;const p=PR.p;
+  const im=e.target.closest("[data-ppimg]");if(im){PR.photo=+im.dataset.ppimg;const y=scrollY;renderProd();jump(y);return}
+  const o=e.target.closest("[data-ppo]");if(o){const k=+o.dataset.ppo;PR.sel[k]=o.dataset.v;
+    if(phVarIdx(p,PR.sel)<0){const j=p.vars.findIndex(v=>(v.t||"").split(" / ")[k]==o.dataset.v);if(j>=0)PR.sel=(p.vars[j].t||"").split(" / ")}
+    PR.photo=0;const y=scrollY;renderProd();jump(y);return}
+  if(e.target.closest("[data-ppadd]")){const vi=Math.max(0,phVarIdx(p,PR.sel));if(phV(p,vi).ok&&!phHidden(p))addPH(p,vi);return}
+  if(e.target.closest("[data-ppwa]")){const vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi);
+    showWA(`Hello Connectify! I'm interested in: ${p.name}${v.t?` (${v.t})`:""}. Can you get it for me?`,"Confirm on WhatsApp",`This one isn't in stock right now, so we confirm it with you first. This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}).`);return}
+  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const q=PHmap.get(a.dataset.apadd);if(q){const vi=phVars(q).findIndex(v=>v.ok);if(vi>=0)addPH(q,vi)}}});
+/* a product tapped anywhere (search, buy pages) opens its page, not the old pop-up */
+if(typeof openPH=="function"){const op0=openPH;openPH=function(id,vi){const p=!window.CX_SHOP_PAGE&&PHmap.get(id);
+  if(p){nav(prodUrl(p)+(vi!=null&&vi>0?"?v="+vi:""));return true}return op0.apply(this,arguments)}}
 
 /* ===================== Shop iPhone (Apple's store landing): every iPhone family, then ways to save ===================== */
 const NEWEST_YEAR=()=>Math.max(...models().filter(x=>brandOf(x)=="apple").map(x=>x.year));

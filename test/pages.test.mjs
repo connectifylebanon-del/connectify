@@ -11,7 +11,7 @@ import path from "node:path";
 const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-const PAGE = /^\/(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|buy-[a-z0-9-]+)$/;
+const PAGE = /^\/(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|apple-accessories|samsung-accessories|accessories|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -158,6 +158,41 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     const usedS = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "samsung").length);
     assert.equal(await page.locator(".us-card").count(), usedS);
+
+    // accessories: one page each for Apple, Samsung and Others, with categories, sub-categories and a third level where it helps
+    await page.goto(base + "/apple-accessories?c=cases&s=phone-cases", {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.equal(await page.locator('.ap-tile[aria-pressed="true"]').getAttribute("data-apc"), "cases");
+    assert.equal(await page.locator('.ap-chips [aria-pressed="true"]').innerText(), "Phone cases");
+    const fams = await page.locator(".ap-pills button").allInnerTexts();
+    assert.ok(fams.length > 2 && fams.every(s => s === "All" || /^iPhone/.test(s)), fams.join(", "));
+    const pick = fams.find(s => s !== "All");
+    await page.click(`.ap-pills [data-apss="${pick}"]`);
+    assert.match(page.url(), /ss=iphone-/);
+    const apple = await page.evaluate(() => [...document.querySelectorAll(".ap-card h3")].map(h => PHI.find(p => p.name === h.textContent)).every(p => p && ecoOf(p).has("apple")));
+    assert.ok(apple, "the Apple page lists Apple accessories only");
+    for (const [path, eco] of [["/samsung-accessories", "samsung"], ["/accessories", "others"]]) {
+      await page.goto(base + path, {waitUntil: "domcontentloaded"});
+      await ready();
+      const ok = await page.evaluate(e => [...document.querySelectorAll(".ap-card h3")].map(h => storeItems().find(x => x.name === h.textContent)).every(x => x && ecoHas(x, e)), eco);
+      assert.ok(ok && await page.locator(".ap-card").count() > 0, path);
+    }
+    // a product opens its own page (no pop-up); out of stock shows no price
+    await page.goto(base + "/apple-accessories", {waitUntil: "domcontentloaded"});
+    await ready();
+    await page.locator(".ap-card .ap-hit").first().click();
+    await page.waitForFunction(() => location.pathname.startsWith("/p-"));
+    assert.equal(await page.locator("#pvModal.on").count(), 0, "no pop-up");
+    assert.equal(await page.locator(".pp-crumbs a").first().innerText(), "Apple accessories");
+    await page.click("[data-ppadd]");
+    assert.equal(await page.evaluate(() => cart.filter(r => r.kind === "ph").length), 1);
+    await page.evaluate(() => { cart.length = 0; renderCart(); openCart(false); });
+    const soldOut = await page.evaluate(() => { const x = storeItems().find(i => isAccessory(i) && !i.ok); return x && "/" + "p-" + accSlug(x.p.h || x.p.name) + (x.p.h ? "" : "-" + String(x.p.id).toLowerCase()); });
+    await page.goto(base + soldOut, {waitUntil: "domcontentloaded"});
+    await ready();
+    assert.equal(await page.locator("[data-ppwa]").innerText(), "Confirm on WhatsApp");
+    assert.doesNotMatch(await page.locator(".pp-price").innerText(), /\$\d/);
+    await page.setViewportSize({width: 1280, height: 800});
 
     // phone menu: full screen, big words, each section slides in with a back arrow; picking leaves no extra history step
     await page.setViewportSize({width: 390, height: 844});
