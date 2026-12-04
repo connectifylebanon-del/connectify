@@ -9848,7 +9848,7 @@ $("sortSel").onchange=e=>{shop.sort=e.target.value;shop.limit=24;renderGrid()};
 const lc2=s=>String(s||"").toLowerCase();
 /* which phone family an accessory is for, read from the phones it fits and its name (nothing stored):
    Apple (iPhone, iPad, AirPods, Apple Watch, MacBook, MagSafe) and/or Samsung (Galaxy). Phones and tablets themselves are not accessories. */
-const ECO_RX={apple:/\b(iphone|ipad|airpods?|apple|magsafe|mac ?book|imac|lightning)\b/i,samsung:/\b(samsung|galaxy)\b/i};
+const ECO_RX={apple:/\b(iphone|ipad|airpods?|earpods|apple|magsafe|mac ?book|imac|lightning)\b/i,samsung:/\b(samsung|galaxy)\b/i};
 function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones")}
 function ecoOf(x){if(x._eco)return x._eco;const e=new Set();
   (x.fits||[]).forEach(id=>{const m=modelById(id);if(m){const b=brandOf(m);if(b=="apple"||b=="samsung")e.add(b)}});
@@ -12096,7 +12096,7 @@ function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
     &&(!q||(x.name+" "+x.brand).toLowerCase().includes(q)));
   const pr=x=>x.price==null?1e9:x.price;
   list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
-    :(a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+    :(a,b)=>(b.ok-a.ok)||(AP.eco=="samsung"?ecoOf(a).has("apple")-ecoOf(b).has("apple"):0)||String(b.c).localeCompare(String(a.c)));   // on Samsung, Galaxy-only items before the shared ones (iPhone photos)
   return list}
 function accCard(x){const p=x.p,ok=x.ok,i=accPic(p),nv=p.vars.length,pr=phPrice(p),key="ph:"+p.id+":0",inBag=nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
@@ -12234,7 +12234,8 @@ const asIsNew=x=>{if(!AS_NEWEST)AS_NEWEST=storeItems().reduce((m,i)=>String(i.c)
   const d=(Date.parse(AS_NEWEST)-Date.parse(x.c))/864e5;return d>=0&&d<=14};   // only the latest arrivals
 /* the pool: this page's own items first, then universal ones where the need is universal (power, car, audio, creators) */
 function asPool(){const all=storeItems().filter(x=>isAccessory(x)&&x.ok);
-  const own=all.filter(x=>ecoHas(x,AS.eco)).map(x=>Object.assign({},x,{eco:true}));
+  /* Samsung's page shows only items made for Galaxy alone: the ones shared with iPhone carry iPhone photos */
+  const own=all.filter(x=>ecoHas(x,AS.eco)&&(AS.eco!="samsung"||!ecoOf(x).has("apple"))).map(x=>Object.assign({},x,{eco:true}));
   if(AS.eco=="others")return own;
   const ids=new Set(own.map(x=>x.id));return own.concat(all.filter(x=>!ids.has(x.id)&&ecoHas(x,"others")))}
 const asSort=xs=>xs.slice().sort((a,b)=>(b.eco?1:0)-(a.eco?1:0)||asColors(b.p).length-asColors(a.p).length||String(b.c).localeCompare(String(a.c)));
