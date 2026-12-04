@@ -90,24 +90,28 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(await page.evaluate(() => giftLaptopName("Yesido LP07 Aluminium Folding Laptop Stand")), false, "a laptop stand is an accessory");
     assert.equal(await page.evaluate(() => giftLaptopName("Macbook Pro")), true);
 
-    // the button opens it too; the $79 minimum holds "Continue" until the box is full
+    // Customize opens the dedicated /gift-box page (not the pop-up); the $79 minimum holds "Continue" until the box is full
     await page.click(".gx-offer [data-giftbox]");
-    await page.waitForSelector("#gbModal.on");
-    await page.click('#gbChips .gbchip[data-gbd=""]');
-    assert.equal(await page.locator("#gbGo").isDisabled(), true);
-    assert.match(await page.locator("#gbGo").innerText(), /Add \$79 more/);
+    await page.waitForURL(/\/gift-box$/);
+    await page.waitForSelector("#gpGo");
+    assert.equal(await page.evaluate(() => document.getElementById("gbModal").classList.contains("on")), false, "the pop-up stays closed");
+    assert.equal(await page.title(), "Gift Box | Connectify");
+    await page.click('#gpChips .gp-chip[data-v=""]');
+    assert.equal(await page.locator("#gpGo").isDisabled(), true);
+    assert.match(await page.locator("#gpGo").innerText(), /Add \$79 more/);
     for (let i = 0; i < 40 && !(await page.evaluate(() => gbTotal() >= GIFT_MIN)); i++) {
-      const add = page.locator('#gbGrid .gbadd[aria-pressed="false"]').last();
+      const add = page.locator('#gpGrid .gp-add[aria-pressed="false"]').last();
       await add.scrollIntoViewIfNeeded();
       await add.click();
     }
     const total = await page.evaluate(() => gbTotal());
     assert.ok(total >= 79, String(total));
-    assert.equal(await page.locator("#gbGo").isDisabled(), false);
-    assert.match(await page.locator("#gbMeterTxt").innerText(), /ready/);
-    await page.fill("#gbFor", "Lina <b>");
-    await page.fill("#gbMsg", "Merry Christmas ❤️");
-    await page.click("#gbGo");
+    assert.equal(await page.locator("#gpGo").isDisabled(), false);
+    assert.match(await page.locator("#gpMeterTxt").innerText(), /ready/);
+    await page.fill("#gpFor", "Lina <b>");
+    await page.fill("#gpMsg", "Merry Christmas ❤️");
+    assert.equal(await page.locator("#gpCardFor").innerText(), "FOR LINA <B>", "the card preview shows the name as text");
+    await page.click("#gpGo");
     await page.waitForSelector("#drawer.on");
     const cart = await page.evaluate(() => cart.map(i => ({kind: i.kind, title: i.title, detail: i.detail, price: i.price, gift: !!i.gift})));
     assert.equal(cart[0].kind, "gift");
@@ -118,12 +122,18 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(await page.locator("#items b").evaluateAll(bs => bs.some(b => b.querySelector("b > b"))), false, "names are escaped");
     assert.match(await page.locator("#items").innerText(), /Free gift wrapping/);
 
-    // opening the builder again brings the same box back, and a second box replaces the first
-    await page.evaluate(() => openCart(false));
+    // opening the page again brings the same box back, and a second box replaces the first
+    await page.evaluate(() => { openCart(false); cxNav("/"); });
+    await page.locator(".gx-offer [data-giftbox]").scrollIntoViewIfNeeded();
     await page.click(".gx-offer [data-giftbox]");
+    await page.waitForSelector("#gpGo");
     assert.equal(await page.evaluate(() => GB.sel.length), cart.length - 1);
-    await page.click("#gbGo");
+    await page.click("#gpGo");
     assert.equal(await page.evaluate(() => cart.filter(i => i.kind === "gift").length), 1);
+
+    // starter boxes show only items that are in stock, and each one reaches the minimum
+    const starters = await page.locator(".gp-starter .gp-sfoot b").allInnerTexts();
+    for (const t of starters) assert.ok(Number(t.replace(/[^0-9.]/g, "")) >= 79, t);
 
     // removing the gift line turns its products back into ordinary items
     await page.locator("#items [data-rm]").first().click();

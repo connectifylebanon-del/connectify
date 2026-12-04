@@ -2554,6 +2554,113 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
   .nav.nav .wrap>.logo{--wm-h:15px!important;margin-right:auto}
   .nav.nav.hsopen .hsbox{left:12px;right:12px}
 }
+/* ===================== gift box page (/gift-box) ===================== */
+.gp{padding-bottom:0}
+.gp-hero{background:radial-gradient(80% 90% at 0% 100%,#4a1626 0%,#2a0d14 38%,#050505 72%);color:#F5F5F7;margin-top:-14px}
+.gp-herow{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(28px,4vw,56px);padding-top:clamp(40px,6vw,80px);padding-bottom:clamp(28px,4vw,48px)}
+.gp-copy{flex:1 1 420px;min-width:0}
+.gp-kick{font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#E3A3AC;margin:0 0 14px!important}
+.gp-hero h1{font:300 clamp(44px,6vw,80px)/1 var(--lp-font);letter-spacing:-.03em;margin:0 0 20px}
+.gp-lead{font-size:clamp(15px,1.2vw,17px);line-height:1.65;color:rgba(245,245,247,.74);max-width:44ch;margin:0 0 24px!important}
+.gp-from{font-size:clamp(20px,1.8vw,24px);margin:0 0 22px!important}
+.gp-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.gp .gp-white{background:#fff;color:#111;min-height:46px;padding:0 26px}
+.gp .gp-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);min-height:46px;padding:0 26px}
+.gp-art{flex:1 1 420px;min-width:0;display:flex;justify-content:center}
+.gp-art img{width:100%;max-width:560px;height:auto}
+.gp-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:clamp(36px,4vw,56px)!important}
+.gp-steps li{border-top:1px solid rgba(255,255,255,.18);padding-top:16px;display:flex;flex-direction:column;gap:4px}
+.gp-steps b{font-weight:500;font-size:15px}.gp-steps span{font-size:14px;color:rgba(245,245,247,.66)}
+.gp-sub{border-bottom:1px solid var(--c-line)}
+.gp-sub .bp-wrap{display:flex;gap:clamp(18px,2.6vw,32px);overflow-x:auto;scrollbar-width:none;padding-block:16px;font-size:15px}
+.gp-sub a{color:var(--c-ink);text-decoration:none;white-space:nowrap;opacity:.8}.gp-sub a:first-child{font-weight:500;opacity:1}.gp-sub a:hover{opacity:1}
+.gp .gp-band{padding:clamp(48px,6vw,80px) 0}
+.gp-alt{background:var(--c-alt)}
+.gp h2{font:500 clamp(24px,2.4vw,32px)/1.2 var(--lp-font);letter-spacing:-.015em;color:var(--c-mute);margin:0 0 24px}
+.gp h2 b{color:var(--c-ink);font-weight:500}.gp h2 b.acc{color:var(--c-acc)}
+.gp-note{font-size:14px;color:var(--c-mute);margin:-14px 0 24px!important}
+.gp-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gp-starter{background:var(--c-bg);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:2px 4px 12px rgba(0,0,0,.08)}
+.gp-count{font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--c-mute)}
+.gp-starter h3{font:500 26px/1.15 var(--lp-font);letter-spacing:-.015em;margin:0}
+.gp-thumbs{display:flex;gap:8px}
+.gp-thumbs span{width:64px;height:64px;border-radius:12px;background:#F5F5F7;display:grid;place-items:center;overflow:hidden}
+.gp-thumbs img,.gp-pic img{object-fit:contain;mix-blend-mode:multiply}.gp-thumbs img{width:86%;height:86%}
+.gp-list{font-size:14px;line-height:1.6;color:var(--c-mute);flex:1}
+.gp-sfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--c-line);padding-top:16px}
+.gp-sfoot b{font-size:20px;font-weight:500}
+.gp-link{background:none;border:0;padding:0;color:var(--c-acc);font:inherit;font-size:15px;cursor:pointer}.gp-link::after{content:" \203A"}.gp-link:hover{text-decoration:underline}
+.gp-build{display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,48px);align-items:flex-start}
+.gp-pick{flex:999 1 560px;min-width:0}
+.gp-search input{width:100%;height:48px;border:1px solid var(--c-line);border-radius:12px;padding:0 18px;font:300 16px var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
+.gp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
+.gp-chip{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 13px var(--lp-font);cursor:pointer}
+.gp-chip[aria-pressed=true]{background:var(--c-ink);color:var(--c-bg);border-color:var(--c-ink);font-weight:500}
+.gp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gp-item{border:1px solid var(--c-line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--c-bg)}
+.gp-item.in{border-color:var(--c-acc);box-shadow:inset 0 0 0 1px var(--c-acc)}
+.gp-pic{background:#F5F5F7;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.gp-pic img{width:84%;height:84%}.gp-pic .noimg{font-size:34px}
+.gp-brand{font-size:12px;color:var(--c-mute)}
+.gp-item h3{font:500 14px/1.4 var(--lp-font);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.gp-var{width:100%;height:34px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-bg);color:var(--c-ink);font:13px var(--lp-font);padding:0 8px}
+.gp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.gp-row span{font-size:16px;font-weight:500}
+.gp-add{min-height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--c-ink);color:var(--c-bg);font:500 13px var(--lp-font);cursor:pointer;white-space:nowrap}
+.gp-add[aria-pressed=true]{background:#F3E8EA;color:#6E1D24}
+html:not([data-theme=light]) .gp-add[aria-pressed=true]{background:#3a1a20;color:#F1C4CB}
+.gp-none{grid-column:1/-1;color:var(--c-mute);padding:24px 0}
+.gp-morew{text-align:center;margin-top:20px!important}
+.gp .gp-more{background:var(--c-bg);color:var(--c-ink);box-shadow:inset 0 0 0 1px var(--c-line)}
+.gp-box{flex:1 1 340px;min-width:0;background:var(--c-alt);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(var(--navb,80px) + 20px)}
+.gp-box>img{width:100%;height:auto;border-radius:14px}
+.gp-boxh{display:flex;justify-content:space-between;align-items:baseline}.gp-boxh h3{font:500 20px var(--lp-font);margin:0}.gp-boxh span{font-size:14px;color:var(--c-mute)}
+.gp-meter>div,.gp-barm>div{height:6px;border-radius:3px;background:var(--c-line);overflow:hidden}
+.gp-meter i,.gp-barm i{display:block;height:100%;width:0;background:var(--c-acc);transition:width .3s}
+.gp-meter p{font-size:13px;margin-top:8px!important}
+.gp-sel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow:auto}
+.gp-sel li{display:flex;align-items:center;gap:10px;font-size:13px}
+.gp-sp{width:40px;height:40px;flex:none;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden}.gp-sp img{width:88%;height:88%;object-fit:contain}.gp-sp .noimg{font-size:18px}
+.gp-sn{flex:1;min-width:0;line-height:1.35}.gp-sn b{font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gp-sn small{display:block;color:var(--c-mute);font-size:12px}
+.gp-sel em{font-style:normal;font-weight:500}
+.gp-rm{border:0;background:none;color:var(--c-mute);font-size:20px;width:36px;height:36px;cursor:pointer;flex:none}
+.gp-empty{color:var(--c-mute)}
+.gp-tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--c-line);padding-top:14px}.gp-tot b{font-size:26px;font-weight:500}
+.gp .gp-dark{background:var(--c-ink);color:var(--c-bg);min-height:46px}
+.gp .gp-dark:disabled{opacity:.45;cursor:default}
+.gp-pers{display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,56px);align-items:center}
+.gp-form{flex:1 1 420px;min-width:0}
+.gp-form label{display:block;font-size:14px;font-weight:500;margin-bottom:18px}.gp-form label small{font-weight:300;color:var(--c-mute);font-size:13px}
+.gp-form input,.gp-form textarea{display:block;width:100%;margin-top:8px;border:1px solid var(--c-line);border-radius:12px;padding:12px 16px;font:300 16px/1.5 var(--lp-font);background:var(--c-bg);color:var(--c-ink);resize:none}
+.gp-form input{height:48px}
+.gp-form .gp-note{margin:0!important}
+.gp-cardw{flex:1 1 420px;min-width:0;position:relative;max-width:460px;margin:0 auto;aspect-ratio:4/3.4;border-radius:22px;overflow:hidden;background:#3a0f17}
+.gp-cardw>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.gp-card{position:absolute;left:50%;bottom:8%;transform:translateX(-50%) rotate(-3deg);width:74%;background:#FBF8F4;border-radius:6px;padding:24px;box-shadow:0 18px 30px -12px rgba(0,0,0,.55);color:#2a0d14}
+.gp-cfor{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6E1D24;font-weight:500;margin-bottom:10px!important;overflow-wrap:anywhere}
+.gp-cmsg{font-size:18px;line-height:1.45;font-weight:300;margin-bottom:14px!important;overflow-wrap:anywhere;white-space:pre-line}
+.gp-cmsg.ph{color:#8a7a7d}
+.gp-csig{font-size:12px;color:#6E6E73}
+.gp-sum{background:var(--c-alt);border-radius:22px;padding:clamp(28px,3.6vw,40px);display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.gp-sum>div:first-child{flex:1 1 420px;min-width:0}
+.gp .gp-sum h2{color:var(--c-ink);margin:0 0 10px}
+.gp-sum p{font-size:15px;line-height:1.6;color:var(--c-mute)}
+.gp-sumr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.gp-sumr>b{font-size:30px;font-weight:500}.gp-sumr p{font-size:13px;text-align:right;max-width:36ch}
+.gp .gp-last{padding-top:0}
+.gp-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gp-info>div{border:1px solid var(--c-line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.gp-info b{font-weight:500;font-size:16px}.gp-info span{font-size:14px;color:var(--c-mute)}
+.gp-bar{display:none}
+@media(max-width:900px){.gp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gp-starters{grid-template-columns:1fr}.gp-box{position:relative;top:0}}
+@media(max-width:760px){.gp-steps,.gp-info{grid-template-columns:1fr}.gp-sumr{align-items:stretch;width:100%}.gp-sumr p{text-align:left}
+  .gp-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:35;background:color-mix(in srgb,var(--c-bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--c-line);padding:10px 18px calc(14px + env(safe-area-inset-bottom))}
+  .gp-barm>div{height:4px;margin-bottom:10px}
+  .gp-barr{display:flex;justify-content:space-between;align-items:center;gap:12px}.gp-barr b{font-size:18px;font-weight:500}.gp-barr small{display:block;font-size:12px;color:var(--c-mute)}
+  .gp .gp-barr .cxb{padding:0 22px}
+  .gp{padding-bottom:96px!important}
+  .gp-item{padding:10px}.gp-item h3{font-size:12.5px;min-height:34px}.gp-add{padding:0 12px}
+  html[data-page=gift] .cxback-fl{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
@@ -8732,7 +8839,7 @@ function giftPick(V,clientX,clientY){
     let down=null;
     canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
     canvas.addEventListener("pointerup",e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),held=performance.now()-down.t;down=null;
-      if(moved>8||held>700||!V||V.swapping)return;const part=giftPick(V,e.clientX,e.clientY);if(part&&typeof openGiftBuilder=="function"){userPicked=true;openGiftBuilder(part.dept||"")}});
+      if(moved>8||held>700||!V||V.swapping)return;const part=giftPick(V,e.clientX,e.clientY);if(part&&typeof openGiftEntry=="function"){userPicked=true;openGiftEntry(part.dept||"")}});
     let hoverT=0;
     canvas.addEventListener("pointermove",e=>{if(e.pointerType!="mouse"||!V||!V.model)return;const now=performance.now();if(now-hoverT<70)return;hoverT=now;
       const part=giftPick(V,e.clientX,e.clientY);V.model.hover=part&&part.o||null;canvas.style.cursor=part?"pointer":(V.locked?"":"grab")});
@@ -9814,13 +9921,15 @@ function openGiftBuilder(dept){
   GB.shown=24;gbRender();
   if(!$("gbModal").classList.contains("on")){lastFocus=document.activeElement;lockPage();$("gbModal").classList.add("on");GB.open=true}
   $("gbModal").querySelector(".gbsheet").scrollTop=0;$("gbX").focus({preventScroll:true})}
+/* Customize / Build your box: the dedicated /gift-box page when the pages are loaded, the pop-up otherwise */
+function openGiftEntry(dept){if(typeof window.cxGiftPage=="function"){if(typeof closeGiftBuilder=="function")closeGiftBuilder();window.cxGiftPage(dept||"");return}openGiftBuilder(dept)}
 function closeGiftBuilder(){if(!$("gbModal").classList.contains("on"))return;$("gbModal").classList.remove("on");GB.open=false;unlockPage();if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
 
-function gbCheckout(){
+function gbCheckout(fw,cd){
   if(gbTotal()<GIFT_MIN||!GB.sel.length)return;
   // one gift box per order: an earlier box in the cart is replaced, not added to
   for(let i=cart.length-1;i>=0;i--)if(cart[i].kind=="gift"||cart[i].gift)cart.splice(i,1);
-  const forWho=$("gbFor").value.trim().slice(0,40),card=$("gbMsg").value.trim().slice(0,160);
+  const forWho=String(fw??$("gbFor").value).trim().slice(0,40),card=String(cd??$("gbMsg").value).trim().slice(0,160);
   cart.push({key:"gift:box",kind:"gift",title:"🎁 Connectify gift box",forWho,card,
     detail:["Wrapped in the Connectify gift box"].concat(forWho?["For: "+forWho]:[]).concat(card?["Card: “"+card+"”"]:[]).join(" · "),price:0});
   GB.sel.forEach(s=>{const v=phV(s.p,s.vi);if(!v.ok||!(v.p>0))return;const key=gbKey(s.p,s.vi),at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
@@ -9843,9 +9952,9 @@ function gbCheckout(){
   $("gbGo").onclick=gbCheckout;$("gbX").onclick=closeGiftBuilder;
   $("gbModal").addEventListener("click",e=>{if(e.target===$("gbModal"))closeGiftBuilder()});
   addEventListener("keydown",e=>{if(e.key=="Escape"&&GB.open)closeGiftBuilder()});
-  document.querySelectorAll("[data-giftbox]").forEach(b=>b.addEventListener("click",()=>openGiftBuilder(b.dataset.giftbox||"")));
+  document.querySelectorAll("[data-giftbox]").forEach(b=>b.addEventListener("click",()=>openGiftEntry(b.dataset.giftbox||"")));
   // the top banner about the gift box opens the builder too
-  $("announce").addEventListener("click",()=>{if($("announce").classList.contains("giftann"))openGiftBuilder("")});
+  $("announce").addEventListener("click",()=>{if($("announce").classList.contains("giftann"))openGiftEntry("")});
   // removing the gift-box line from the cart turns its products back into ordinary items
   $("items").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const row=cart[+b.dataset.rm];
     if(row&&row.kind=="gift")cart.forEach(i=>{if(i.gift){delete i.gift;i.detail=String(i.detail||"").replace(GB_PREFIX,"")}})},true);
@@ -11344,6 +11453,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(seg=="shop"&&!window.CX_SHOP_PAGE)return{k:"home",redir:"/"};   // the old shop page is retired: its address opens the home page
   if(SECTIONS[seg])return{k:"sec",r:seg};
   if(seg=="shop-iphone")return{k:"shopa"};
+  if(seg=="gift-box")return{k:"gift"};
   if(seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
   if(seg.startsWith("buy-")){const m=models().find(x=>buySlug(x)==seg);if(m)return{k:"buy",m}}
@@ -11354,7 +11464,7 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
@@ -11362,6 +11472,7 @@ function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
+  else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon. Pay on delivery.")}
   else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
     renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
@@ -11410,12 +11521,97 @@ addEventListener("popstate",()=>{const at=location.pathname+location.search;if(a
 /* Back: to the spot on the home page the visitor left from; someone who arrived straight on a page goes to its home section */
 function goBack(){
   if(history.state&&history.state.from){history.back();return}   // came from another of our pages: return there, at the same spot
-  const anchor=cur.k=="shopa"?"lp-iphone":cur.k=="buy"?(B&&B.apple?"lp-iphone":"lp-samsung"):cur.k=="used"?(cur.b=="apple"?"lp-iphone":"lp-samsung"):cur.k=="sec"&&cur.r=="trade-in"?"lp-trade":"";
+  const anchor=cur.k=="shopa"?"lp-iphone":cur.k=="buy"?(B&&B.apple?"lp-iphone":"lp-samsung"):cur.k=="used"?(cur.b=="apple"?"lp-iphone":"lp-samsung"):cur.k=="sec"&&cur.r=="trade-in"?"lp-trade":cur.k=="gift"?"gxOfferTitle":"";
   if(homeY!=null)nav("/",{restoreY:homeY});else nav("/"+(anchor?"#"+anchor:""))}
 window.cxBack=goBack;
 /* the Back pill follows the visitor down the page once the one at the top has scrolled away */
 (function(){const top=$i("cxBackTop"),fl=$i("cxBackFl");if(!top||!fl)return;
   new IntersectionObserver(en=>fl.classList.toggle("on",!en[0].isIntersecting&&cur.k!="home"),{rootMargin:"-60px 0px 0px 0px"}).observe(top)})();
+
+/* ---------- gift box page (/gift-box): the builder as its own page; same rules ($79 minimum, accessories only), same cart ---------- */
+const GP_STARTERS=[
+  {n:"iPhone essentials",ids:["cx13","cx21","ph7373987348547","cx159"]},
+  {n:"Galaxy set",ids:["cx241","cx260","cx14"]},
+  {n:"Power up",ids:["cx138","ph7660681429059","cx228"]}];
+const GPF={forWho:"",card:""};
+const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return null;const vs=giftVariants(p);return vs.length?{p,vi:vs[0].i,v:vs[0].v}:null};
+// a starter box shows only while every item in it is in stock with a price, so its total is always real
+const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
+const gpPic=p=>hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
+const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
+function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi);
+  const pick=x.vs.length>1?`<select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select>`:"";
+  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
+function giftHTML(){const st=gpStarters();
+  return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
+<p class="gp-lead">Pick what goes inside: chargers, cables, audio, cases, watches and more. We bring it all together in the Connectify gift box, with your card inside.</p><p class="gp-from">From $${GIFT_MIN}</p>
+<div class="gp-ctas"><a class="cxb gp-white" href="#gpBuild">Start building</a>${st.length?`<a class="cxb gp-ghost" href="#gpStarters">See starter boxes</a>`:""}</div></div>
+<div class="gp-art"><img src="img/landing/box-front-cut.webp" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1488" height="1096"></div></div>
+<ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. Make it personal</b><span>Their name and a card message</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon. Pay on delivery.</span></li></ol></section>
+<nav class="gp-sub" aria-label="On this page"><div class="bp-wrap">${st.length?`<a href="#gpStarters">Starter boxes</a>`:""}<a href="#gpBuild">Build your own</a><a href="#gpPersonal">Make it personal</a><a href="#gpDelivery">Delivery</a></div></nav>
+${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap"><h2><b class="acc">Starter boxes.</b> Not sure where to begin?</h2><p class="gp-note">Start from a box we put together, then swap anything you like.</p>
+<div class="gp-starters">${st.map((s,k)=>`<article class="gp-starter"><p class="gp-count">${s.xs.length} items</p><h3>${esc(s.n)}</h3><div class="gp-thumbs">${s.xs.slice(0,4).map(x=>`<span>${gpPic(x.p)}</span>`).join("")}</div><p class="gp-list">${s.xs.map(x=>esc(x.p.name)).join(" · ")}</p><div class="gp-sfoot"><b>${money(s.total)}</b><button type="button" class="gp-link" data-act="gp-starter" data-v="${k}">Start with this box</button></div></article>`).join("")}</div></div></section>`:""}
+<section class="gp-band" id="gpBuild"><div class="bp-wrap"><h2><b>Build your own.</b> Fill it with what they love.</h2><div class="gp-build"><div class="gp-pick">
+<label class="gp-search"><span class="sr">Search accessories</span><input id="gpQ" type="search" placeholder="Search: AirPods case, power bank…" autocomplete="off" value="${esc(GB.q)}"></label>
+<div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
+<aside class="gp-box" aria-label="Your gift box"><img src="img/landing/box-three-quarter.webp" alt="" width="1400" height="1050" loading="lazy"><div class="gp-boxh"><h3>Your box</h3><span id="gpCount"></span></div>
+<div class="gp-meter" id="gpMeter"><div><i id="gpBar"></i></div><p id="gpMeterTxt" aria-live="polite"></p></div><ul class="gp-sel" id="gpSel"></ul>
+<div class="gp-tot"><span>Box total</span><b id="gpTotal"></b></div><a class="cxb gp-dark" href="#gpPersonal">Next: make it personal</a></aside></div></div></section>
+<section class="gp-band gp-alt" id="gpPersonal"><div class="bp-wrap gp-pers"><div class="gp-form"><h2><b>Make it personal.</b> Who is it for?</h2>
+<label>Who is it for?<input id="gpFor" maxlength="40" placeholder="e.g. My brother Karim" autocomplete="off" value="${esc(GPF.forWho)}"></label>
+<label>Card message <small>(optional, up to 160 characters)</small><textarea id="gpMsg" maxlength="160" rows="3" placeholder="Merry Christmas!">${esc(GPF.card)}</textarea></label>
+<p class="gp-note">You see the card as it goes in the box.</p></div>
+<div class="gp-cardw"><img src="img/cx/giftbox-sleeve.webp" alt="" loading="lazy"><div class="gp-card"><p class="gp-cfor" id="gpCardFor"></p><p class="gp-cmsg" id="gpCardMsg"></p><p class="gp-csig">Connectify · Merry &amp; Connected</p></div></div></div></section>
+<section class="gp-band" aria-labelledby="gpSumT"><div class="bp-wrap"><div class="gp-sum"><div><h2 id="gpSumT"></h2><p id="gpSumLine"></p></div>
+<div class="gp-sumr"><b id="gpSumTotal"></b><button type="button" class="cxb gp-dark" id="gpGo" data-act="gp-go"></button><p>Next: your name, phone and address. We confirm on WhatsApp, and you pay on delivery.</p></div></div></div></section>
+<section class="gp-band gp-last" id="gpDelivery" aria-label="Delivery and payment"><div class="bp-wrap gp-info"><div><b>Delivery all over Lebanon</b><span>Wrapped in the Connectify gift box.</span></div><div><b>Cash on delivery</b><span>Check it first, then pay.</span></div><div><b>Confirmed on WhatsApp</b><span>Prices and real photos are confirmed before anything is delivered.</span></div></div></section>
+<div class="gp-bar" aria-label="Your gift box total"><div class="gp-barm"><div><i id="gpBar2"></i></div></div><div class="gp-barr"><div><b id="gpBarTot"></b><small id="gpBarTxt"></small></div><button type="button" class="cxb gp-dark" id="gpGo2" data-act="gp-go"></button></div></div>`}
+function gpRenderChips(){const all=giftCatalog(),n=d=>all.filter(x=>!d||x.p.dept==d).length;const box=$i("gpChips");if(!box)return;
+  box.innerHTML=[["","All"]].concat(PH.depts.filter(([d])=>n(d)>0)).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
+function gpRenderGrid(){const g=$i("gpGrid");if(!g)return;const xs=gbItems(),show=xs.slice(0,GB.shown);
+  g.innerHTML=show.length?show.map(gpCard).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
+  const m=$i("gpMore");m.hidden=xs.length<=GB.shown;m.textContent=`Show more (${xs.length-GB.shown} left)`}
+function gpRenderCard(){const who=GPF.forWho.trim(),card=GPF.card.trim(),f=$i("gpCardFor"),m=$i("gpCardMsg");if(!f)return;
+  f.textContent=who?"For "+who:"For someone special";m.textContent=card||"Your message appears here.";m.classList.toggle("ph",!card)}
+function gpRenderBox(){if(!$i("gpSel"))return;const total=gbTotal(),left=Math.max(0,GIFT_MIN-total),pct=Math.min(100,total/GIFT_MIN*100),n=GB.sel.length,ready=gpReady(),items=n==1?"1 item":n+" items";
+  ["gpBar","gpBar2"].forEach(id=>{$i(id).style.width=pct+"%"});$i("gpMeter").classList.toggle("ok",ready);
+  $i("gpMeterTxt").textContent=left?(total?`Add ${money(left)} more to reach the $${GIFT_MIN} minimum`:`Fill your box: from $${GIFT_MIN}`):"Your box is ready ✓";
+  $i("gpCount").textContent=items;
+  $i("gpSel").innerHTML=n?GB.sel.map((s,k)=>{const v=phV(s.p,s.vi);return `<li><span class="gp-sp">${gpPic(s.p)}</span><span class="gp-sn"><b>${esc(s.p.name)}</b>${v.t?`<small>${esc(v.t)}</small>`:""}</span><em>${money(v.p)}</em><button type="button" class="gp-rm" data-act="gp-rm" data-v="${k}" aria-label="Remove ${esc(s.p.name)}">×</button></li>`}).join(""):`<li class="gp-empty">Nothing inside yet. Add a few things they'll love.</li>`;
+  ["gpTotal","gpSumTotal","gpBarTot"].forEach(id=>{$i(id).textContent=money(total)});
+  $i("gpBarTxt").textContent=n?(ready?items+" · box ready ✓":`${items} · ${money(left)} to go`):`From $${GIFT_MIN}`;
+  const who=GPF.forWho.trim();
+  $i("gpSumT").textContent=ready?(who?`${who}'s gift box. Ready to go.`:"Your gift box. Ready to go."):"Your gift box";
+  $i("gpSumLine").textContent=n?`${items}: ${GB.sel.map(s=>s.p.name).join(", ")}.${GPF.card.trim()?" Your card inside.":""}`:"Add accessories above to fill your box.";
+  const go=$i("gpGo");go.disabled=!ready;go.textContent=ready?"Continue to checkout":`Add ${money(left)} more`;
+  $i("gpGo2").textContent=ready?"Continue":"Fill the box";
+  gpRenderCard()}
+function renderGift(q){
+  // whatever is already in the cart's gift box comes back in, so the visitor can change it
+  if(!GB.sel.length)cart.filter(i=>i.gift&&i.kind=="ph").forEach(i=>{const p=PHI.find(x=>x.id==i.id);if(p)GB.sel.push({p,vi:i.vi})});
+  const gift=cart.find(i=>i.kind=="gift");if(gift&&!GPF.forWho&&!GPF.card){GPF.forWho=gift.forWho||"";GPF.card=gift.card||""}
+  const d=q&&q.get("dept");if(d!=null)GB.dept=PH.depts.some(([x])=>x==d)?d:"";
+  GB.shown=24;page.className="cxpage cxp gp";page.innerHTML=giftHTML();gpRenderChips();gpRenderGrid();gpRenderBox()}
+function gpScrollTo(id){const el=$i(id);if(!el)return;const n=document.querySelector(".nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(n?n.offsetHeight+20:80),behavior:"smooth"})}
+function giftAct(a,b){const v=b.dataset.v;
+  if(a=="gp-add"){const p=PHI.find(x=>x.id==v);if(!p)return;const k=GB.sel.findIndex(x=>x.p===p);
+    if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gp-item").querySelector("[data-gpv]"),vs=giftVariants(p);if(!vs.length)return;GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
+    gpRenderGrid();gpRenderBox();return}
+  if(a=="gp-rm"){GB.sel.splice(+v,1);gpRenderGrid();gpRenderBox();return}
+  if(a=="gp-dept"){GB.dept=v;GB.shown=24;gpRenderChips();gpRenderGrid();return}
+  if(a=="gp-more"){GB.shown+=24;gpRenderGrid();return}
+  if(a=="gp-starter"){const s=gpStarters()[+v];if(!s)return;GB.sel.length=0;s.xs.forEach(x=>GB.sel.push({p:x.p,vi:x.vi}));
+    GB.dept="";GB.q="";const qi=$i("gpQ");if(qi)qi.value="";gpRenderChips();gpRenderGrid();gpRenderBox();gpScrollTo("gpBuild");return}
+  if(a=="gp-go"){if(!gpReady()){gpScrollTo("gpBuild");return}gbCheckout(GPF.forWho,GPF.card)}}
+let gpQt=0;
+page.addEventListener("input",e=>{if(cur.k!="gift")return;const t=e.target;
+  if(t.id=="gpQ"){clearTimeout(gpQt);gpQt=setTimeout(()=>{GB.q=t.value;GB.shown=24;gpRenderGrid()},160);return}
+  if(t.id=="gpFor"){GPF.forWho=t.value.slice(0,40);gpRenderBox();return}
+  if(t.id=="gpMsg"){GPF.card=t.value.slice(0,160);gpRenderBox()}});
+page.addEventListener("change",e=>{if(cur.k!="gift")return;const s=e.target.closest("[data-gpv]");if(!s)return;const p=PHI.find(x=>x.id==s.dataset.gpv);if(!p)return;
+  const k=GB.sel.findIndex(x=>x.p===p);if(k>=0)GB.sel[k].vi=+s.value;else GB.sel.push({p,vi:+s.value});gpRenderGrid();gpRenderBox()});
+/* every "Customize" / "Build your box" button now opens this page (the pop-up stays in the code, unused) */
+window.cxGiftPage=dept=>nav("/gift-box"+(dept?"?dept="+encodeURIComponent(dept):""));
 
 /* header height feeds the sticky bars on the buy pages */
 function sizeVars(){const n=document.querySelector(".nav");if(!n)return;const top=parseFloat(getComputedStyle(n).top)||0;document.documentElement.style.setProperty("--navb",(n.offsetHeight+top)+"px")}
@@ -11580,12 +11776,13 @@ function wireSticky(){if(barObs){barObs.disconnect();barObs=null}const head=page
   barObs=new IntersectionObserver(en=>bar.classList.toggle("on",!en[0].isIntersecting&&en[0].boundingClientRect.top<0),{rootMargin:"-120px 0px 0px 0px"});barObs.observe(head)}
 
 page.addEventListener("click",e=>{
-  const gb=e.target.closest("[data-giftbox]");if(gb&&typeof openGiftBuilder=="function"){openGiftBuilder(gb.dataset.giftbox||"");return}   // buttons drawn after load
+  const gb=e.target.closest("[data-giftbox]");if(gb&&typeof openGiftEntry=="function"){openGiftEntry(gb.dataset.giftbox||"");return}   // buttons drawn after load
   const ph=e.target.closest("[data-ph]");if(ph&&typeof openPH=="function"){openPH(ph.dataset.ph);return}
   const b=e.target.closest("[data-act]");if(!b||!B&&cur.k=="buy")return;
   if(b.closest(".dim"))return;
   const a=b.dataset.act,v=b.dataset.v;
   if(a=="rail"){const r=$i(b.dataset.rail);if(r)r.scrollBy({left:(+b.dataset.dir)*Math.min(r.clientWidth*.8,840),behavior:"smooth"});return}
+  if(cur.k=="gift"){giftAct(a,b);return}
   if(cur.k=="used"){usedAct(a,b);return}
   if(cur.k=="shopa")return;
   if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(history.state,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
@@ -11689,7 +11886,7 @@ page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
 if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="shopa"){renderShopA();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
 if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy")setTimeout(refresh,0)}catch(e){}return r}}

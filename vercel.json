@@ -39,7 +39,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:page(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung)",
+      "source": "/:page(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|gift-box)",
       "destination": "/index.html"
     },
     {
