@@ -9846,15 +9846,40 @@ $("brandSel").onchange=e=>{shop.brand=e.target.value;shop.limit=24;renderGrid()}
 $("sortSel").onchange=e=>{shop.sort=e.target.value;shop.limit=24;renderGrid()};
 
 const lc2=s=>String(s||"").toLowerCase();
-/* which phone family an accessory is for, read from the phones it fits and its name (nothing stored):
-   Apple (iPhone, iPad, AirPods, Apple Watch, MacBook, MagSafe) and/or Samsung (Galaxy). Phones and tablets themselves are not accessories. */
-const ECO_RX={apple:/\b(iphone|ipad|airpods?|earpods|apple|magsafe|mac ?book|imac|lightning)\b/i,samsung:/\b(samsung|galaxy)\b/i};
+/* which phone family an accessory is for (one at most), read from the phones it fits, its name, its options and its photo set
+   (nothing stored): Apple (iPhone, iPad, AirPods, Apple Watch, MacBook) or Samsung (Galaxy). Phones and tablets themselves are not accessories.
+   "MagSafe" alone doesn't make a case Apple's: there are MagSafe cases for Galaxy. Items made for both iPhone and Android are "others". */
+const ECO_RX={apple:/\b(iphone|ipad|airpods?|earpods|apple|mac ?book|imac|lightning|airtag|find my)\b|\bto ip\b|\bip (male|female)\b/i,
+  samsung:/\b(samsung|galaxy|z ?fold ?\d*|z ?flip ?\d*|tab a\d+\+?|s2\d ?(ultra|plus|\+|fe))\b/i};
+const ECO_MAG=/\bmag ?safe\b/i;
+const ECO_BOTH=/\b(iphone|ios) ?(&|and|\/) ?android\b|\bapple watch series & samsung|\biphone, macbook & samsung/i;
+const ECO_PLUGS=/lightning|\bto ip\b|\bip (male|female)\b/i,ECO_PLUGS2=/\b(type-?c|usb-?c|micro)\b/i,ECO_TOLIGHT=/\b(type-?c|usb-?c|usb-?a|usb|c|3\.5 ?mm)\s*(male\s*)?to\s*(lightning|ip)\b|\b(lightning|ip)\s*(male\s*)?to\s*(type-?c|usb-?c)\b/i;
+const ECO_AWATCH=/\b(38\/40|42\/44|series ?1[01] ?42 ?mm|watch 4[0-9] ?mm)/i;
+/* a handful the rules can't read (checked by hand, item by item) */
+const ECO_FIX={"apple":["Watch SE 2","Pencil Pen","SINGLEPORT PD20W CHARGER SET (C TO IP)(EU) HOCO C143A","Tranyoo 4 In 1 Powerbank","Power bank 1000mAh watch charger HOCO J120",
+    "HOCO E95 3-in-1 Camera Detector & Anti-Lost Device","Lito Watch Case Black | Protective Storage for Watches","Qi2 3-in-1 Magnetic Wireless Charger HOCO CQ23 - 25W Foldable",
+    "3-in-1 Folding Magnetic Wireless Charger HOCO CQ3 Noble – 15W","HOCO CW24 Handsome 3-in-1 Wireless Charging Dock","Desktop Fast Wireless Charging 4-in-1 Station ACEFAST E39",
+    "Wireless charger folding 3-in-1 HOCO CQ4","Wireless charger folding 3-in-1 HOCO CQ10","HOCO CW65 3-in-1 Ultra-Thin Wireless Fast Charger","Green Lion Magstand Duo Wireless Charger with Kickstand",
+    "Watch S7","Watch S8","Watch S11","S11 42mm","S11 46mm","Caseless 42mm s10 Screen Protector","Caseless 49mm s10 Screen Protector","Caseless 46mm s11 Screen Protector"],
+  "samsung":["MagSafe With Lens Case","Package Screen Protector","IMOPAI Screen Protector|A9 Plus","Watch 8","SmartTag 2","Buds 4","Shockproof S26 Ultra MagSafe Clear Case"],
+  "others":["HOLLYLAND LARK M2S Wireless Lavalier Mic (USB-C to Lightning)","Hoco GM111 Smart Stylus Pen – Precision Touch for iPad & Tablets",
+    "Universal Stylus Pen for iPad, Tablets & Smartphones – Fast Charging & Magnetic","Hollyland Lark M2 Wireless Lavalier Microphone (USB-C & iPhone)","Green Lion Tracker Dual Port Car Charger","Adapter With Phone Holder HOCO UA47"]};
+const ECO_FIXMAP=new Map();Object.entries(ECO_FIX).forEach(([k,l])=>l.forEach(n=>ECO_FIXMAP.set(n,k)));
 function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones")}
-function ecoOf(x){if(x._eco)return x._eco;const e=new Set();
-  (x.fits||[]).forEach(id=>{const m=modelById(id);if(m){const b=brandOf(m);if(b=="apple"||b=="samsung")e.add(b)}});
-  const t=x.name||"";Object.keys(ECO_RX).forEach(k=>{if(ECO_RX[k].test(t))e.add(k)});
-  return x._eco=e}
-const ecoHas=(x,eco)=>isAccessory(x)&&(eco=="others"?!ecoOf(x).size:eco=="samsung"?ecoOf(x).has("samsung")&&!ecoOf(x).has("apple"):ecoOf(x).has(eco));   // "others": made for no phone family in particular; items shared with iPhone carry iPhone photos, so they live on Apple's pages only
+function ecoOf(x){if(x._eco)return x._eco;const p=x.p||x,name=p.name||x.name||"",opts=(p.vars||[]).map(v=>v.t||"").join("; "),t=name+" ; "+opts;
+  const one=f=>x._eco=new Set(f&&f!="others"?[f]:[]);
+  const fix=ECO_FIXMAP.get(name+"|"+opts)||ECO_FIXMAP.get(name);if(fix)return one(fix);
+  const img=String((p.imgs||[])[0]||""),im=/^cx:off_(apl|sam)_/.exec(img);if(im)return one(im[1]=="apl"?"apple":"samsung");
+  if(String(p.brand||x.brand).toLowerCase()=="apple"&&!ECO_RX.samsung.test(t))return one("apple");
+  if(ECO_BOTH.test(name))return one("others");
+  const lt=ECO_PLUGS.test(t);
+  if(lt&&ECO_PLUGS2.test(t)&&!ECO_TOLIGHT.test(t)&&x.dept!="cases")return one("others");   // a Lightning and a USB-C plug: any phone
+  const fits=new Set();(p.fits||x.fits||[]).forEach(id=>{const m=modelById(id);if(m){const b=brandOf(m);if(b=="apple"||b=="samsung")fits.add(b)}});
+  const a=ECO_RX.apple.test(t)||(x.dept=="wear"||/watch|strap|band/i.test(name))&&ECO_AWATCH.test(t)||fits.has("apple"),s=ECO_RX.samsung.test(t)||fits.has("samsung");
+  if(a&&s){const sn=ECO_RX.samsung.test(name),an=ECO_RX.apple.test(name);return one(sn&&!an?"samsung":"apple")}   // made for both: iPhone photos, Apple's pages
+  if(a)return one("apple");if(s)return one("samsung");
+  return one(ECO_MAG.test(t)?"apple":"others")}
+const ecoHas=(x,eco)=>isAccessory(x)&&(eco=="others"?!ecoOf(x).size:ecoOf(x).has(eco));   // "others": made for no phone family in particular
 /* the three accessory pages and their filters in the address: /apple-accessories?c=cases&s=phone-cases&ss=iphone-17-series */
 const ACC_PATH={apple:"/apple-accessories",samsung:"/samsung-accessories",others:"/accessories"};   // the story pages
 const ACC_LIST={apple:"/apple-accessories-all",samsung:"/samsung-accessories-all",others:"/accessories-all"};   // every item, with filters
