@@ -11,7 +11,7 @@ import path from "node:path";
 const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-const PAGE = /^\/(shop|shop-iphone|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
+const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -71,7 +71,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     assert.equal(new URL(page.url()).pathname, "/");
     assert.equal(await page.locator('.cxroute[data-route="shop"]').isVisible(), false);
-    const shopLinks = () => page.evaluate(() => [...document.querySelectorAll('a[href^="/shop"]')].filter(a => !a.getAttribute("href").startsWith("/shop-iphone") && a.offsetParent).map(a => a.getAttribute("href")));
+    const shopLinks = () => page.evaluate(() => [...document.querySelectorAll('a[href^="/shop"]')].filter(a => !/^\/shop-(iphone|ipad|mac)$/.test(a.getAttribute("href")) && a.offsetParent).map(a => a.getAttribute("href")));
     assert.deepEqual(await shopLinks(), []);
     assert.deepEqual((await page.locator("#catbar .cb").allInnerTexts()).map(s => s.trim()), ["Apple", "Samsung", "Used", "Accessories"]);
     // the accessory categories are listed (Apple / Samsung / Others) but are not links until their pages exist

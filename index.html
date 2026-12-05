@@ -2315,6 +2315,10 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .sa-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sa-foot p{font-size:14px;line-height:1.35}.sa-foot small{display:block;font-size:11px;color:var(--c-mute)}
 .sa-foot .cxb{min-height:36px;padding:0 18px;font-size:14px}
+.pp-spec{font-size:17px;color:var(--c-mute);margin-top:4px!important}
+.sd-spec{font-size:14px;color:var(--c-mute);margin-top:6px!important}.sd-card .sa-pic{text-decoration:none}.sd-card .sa-pic img{width:100%;max-height:320px;object-fit:contain;border-radius:18px}
+.sd-none{min-height:260px;box-shadow:2px 4px 12px rgba(0,0,0,.08)}.sd-none .sa-link{margin-top:auto;font-size:15px}
+.sd-acc .as-card{min-height:500px}
 .sa-older{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:6px!important}
 .sa-older span{color:var(--c-mute);width:100%}
 .sa-older a,.sa-link{color:var(--c-acc);text-decoration:none}.sa-older a::after,.sa-link::after{content:" \203A"}
@@ -9865,7 +9869,7 @@ const ECO_FIX={"apple":["Watch SE 2","Pencil Pen","SINGLEPORT PD20W CHARGER SET 
   "others":["HOLLYLAND LARK M2S Wireless Lavalier Mic (USB-C to Lightning)","Hoco GM111 Smart Stylus Pen – Precision Touch for iPad & Tablets",
     "Universal Stylus Pen for iPad, Tablets & Smartphones – Fast Charging & Magnetic","Hollyland Lark M2 Wireless Lavalier Microphone (USB-C & iPhone)","Green Lion Tracker Dual Port Car Charger","Adapter With Phone Holder HOCO UA47"]};
 const ECO_FIXMAP=new Map();Object.entries(ECO_FIX).forEach(([k,l])=>l.forEach(n=>ECO_FIXMAP.set(n,k)));
-function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones")}
+function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones")&&!/^\s*(apple\s+)?(mac\s?book|imac|mac\s?mini|mac\s?studio)\b/i.test(x.name||"")}   // a Mac has its own page (Shop Mac)
 function ecoOf(x){if(x._eco)return x._eco;const p=x.p||x,name=p.name||x.name||"",opts=(p.vars||[]).map(v=>v.t||"").join("; "),t=name+" ; "+opts;
   const one=f=>x._eco=new Set(f&&f!="others"?[f]:[]);
   const fix=ECO_FIXMAP.get(name+"|"+opts)||ECO_FIXMAP.get(name);if(fix)return one(fix);
@@ -10211,12 +10215,12 @@ function accDepts(eco){return accSecs(eco).map(sec=>({label:sec.title,cat:sec.ca
   .concat([{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}])}
 function navGroups(){const G=[];
   const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
-  const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
-  const macs=storeItems().filter(x=>/^\s*(apple\s+)?mac\s?book/i.test(x.name)).map(x=>({label:x.name,pid:x.id}));
+  const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id}));
+  const macs=storeItems().filter(x=>/^\s*(apple\s+)?mac\s?book/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Apple",gn:1,secs:[
     {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
-    {title:"iPad",items:ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
-    {title:"Laptops",items:macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]},
+    {title:"iPad",href:window.CX_SHOP_PAGE?undefined:"/shop-ipad",items:(ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]).concat(window.CX_SHOP_PAGE?[]:[{label:"Shop all iPad",href:"/shop-ipad",small:1}])},
+    {title:"Laptops",href:window.CX_SHOP_PAGE?undefined:"/shop-mac",items:(macs.length?macs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]).concat(window.CX_SHOP_PAGE?[]:[{label:"Shop all Mac",href:"/shop-mac",small:1}])},
     {title:"Accessories",href:window.CX_SHOP_PAGE?undefined:ACC_PATH.apple,items:accDepts("apple")}]});
   const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
@@ -11628,6 +11632,8 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(seg=="shop"&&!window.CX_SHOP_PAGE)return{k:"home",redir:"/"};   // the old shop page is retired: its address opens the home page
   if(SECTIONS[seg])return{k:"sec",r:seg};
   if(seg=="shop-iphone")return{k:"shopa"};
+  if(seg=="shop-ipad")return{k:"shopa",d:"ipad"};
+  if(seg=="shop-mac")return{k:"shopa",d:"mac"};
   if(seg=="gift-box")return{k:"gift"};
   if(seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
@@ -11651,7 +11657,7 @@ function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
   else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon. Pay on delivery.")}
-  else if(r.k=="shopa"){renderShopA();setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
+  else if(r.k=="shopa"){renderShopA();if(r.d)setMeta("Shop "+DEV[r.d].name,`Every ${DEV[r.d].name} we have in stock right now, with prices and delivery anywhere in Lebanon.`);else setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
     renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
@@ -12188,15 +12194,17 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const fits=(p.fits||[]).map(id=>(modelById(id)||{}).name).filter(Boolean);
   const desc=(phO(p.id)||{}).desc??p.desc;
-  const more=storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&x.ok&&ecoHas(x,eco)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
+  const dv=devOf(p);
+  const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&x.ok&&ecoHas(x,eco)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
-    <nav class="pp-crumbs" aria-label="Breadcrumb"><a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a></nav>
+    <nav class="pp-crumbs" aria-label="Breadcrumb">${dv?`<a href="${DEV[dv].path}">Shop ${esc(DEV[dv].name)}</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span>`
+      :`<a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a>`}</nav>
     <div class="pp-grid">
       <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:""}</div>
         ${pics.length>1?`<div class="pp-thumbs">${pics.map((i,k)=>`<button type="button" data-ppimg="${k}" aria-pressed="${k==ph}" aria-label="Photo ${k+1}"><img onload="this.style.visibility=''" src="${phImg(i,160)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
       <div class="pp-info">
-        <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(p.sub)}</p>
-        <h1>${esc(p.name)}</h1>
+        <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
+        <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
         ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
         ${opts}
         <p class="pp-stock ${ok?"ok":""}">${ok?"In stock":"Not in stock right now"}</p>
@@ -12205,7 +12213,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
         ${desc?`<div class="pp-sec"><h2>About this product</h2><p>${esc(desc)}${desc===p.desc&&desc.length>=318?"…":""}</p></div>`:""}
       </div></div>
-    ${more.length?`<section class="pp-more"><h2><b>More ${esc(p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(accCard).join("")}</div></section>`:""}</div>`}
+    ${more.length?`<section class="pp-more"><h2><b>More ${esc(dv?DEV[dv].name:p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(accCard).join("")}</div></section>`:""}</div>`}
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
 page.addEventListener("click",e=>{if(cur.k!="prod"||!PR.p)return;const p=PR.p;
   const im=e.target.closest("[data-ppimg]");if(im){PR.photo=+im.dataset.ppimg;const y=scrollY;renderProd();jump(y);return}
@@ -12302,7 +12310,31 @@ function appleFamilies(){const seen=new Set(),out=[];
 const newIphones=()=>(window.CX_NEW_IPHONES||[]).filter(id=>modelById(id));
 function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null}
 const famName=f=>f.map(x=>x.name).join(" & ");
-function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=shopAHTML()}
+function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=cur.d?shopDHTML(cur.d):shopAHTML()}
+/* ---------- Shop iPad and Shop Mac: the Shop iPhone page for what we have in stock, each card opens its product page ---------- */
+const DEV={ipad:{name:"iPad",path:"/shop-ipad",is:x=>x.dept=="ipad"&&/^\s*ipad/i.test(x.name),
+    acc:x=>/\b(ipad|apple pencil)\b/i.test(x.name)||x.sub=="iPad & tablet"&&ecoOf(x).has("apple"),accH:"<b>iPad essentials.</b> Cases, keyboards and pencils."},
+  mac:{name:"Mac",path:"/shop-mac",is:x=>/^\s*(apple\s+)?(mac\s?book|imac|mac\s?mini|mac\s?studio)/i.test(x.name),
+    acc:x=>/\b(mac\s?book|laptop)\b/i.test(x.name),accH:"<b>Mac essentials.</b> Cases, stands and power."}};
+const devOf=p=>Object.keys(DEV).find(k=>DEV[k].is(p))||null;
+const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&x.ok&&!phHidden(x.p)).sort((a,b)=>String(b.c).localeCompare(String(a.c)));
+function devCard(x){const p=x.p,i=accPic(p),vs=phVars(p).filter(v=>v.ok),pr=vs.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b)[0];
+  const spec=[...new Set(vs.map(v=>String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,"")).filter(Boolean))].join(" · ");
+  const cols=[];vs.forEach(v=>{const m=AS_HEX.find(([rx])=>new RegExp(rx,"i").test(v.t||""));if(m&&m[1]!="clear"&&!cols.includes(m[1]))cols.push(m[1])});
+  return `<article class="sa-card sd-card"><p class="sa-new${asIsNew(x)?"":" sa-blank"}">New</p><h3>${esc(p.name)}</h3>${spec?`<p class="sd-spec">${esc(spec)}</p>`:""}
+    <a class="sa-pic" href="${prodUrl(p)}" tabindex="-1" aria-hidden="true">${hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="${esc(p.name)}" loading="lazy">`:""}</a>
+    <p class="sa-dots">${cols.map(c=>`<i style="background:${c}"></i>`).join("")}</p>
+    <div class="sa-foot"><p>${pr!=null?`${new Set(vs.map(v=>v.p)).size>1?"From ":""}${money(pr)}`:"Price on WhatsApp"}</p><a class="cxb cxb-main" href="${prodUrl(p)}">Buy</a></div></article>`}
+function shopDHTML(d){const D=DEV[d],xs=devItems(d);
+  const acc=storeItems().filter(x=>isAccessory(x)&&x.ok&&x.p&&!phHidden(x.p)&&D.acc(x)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,12);
+  const rail=(id,html)=>`<div class="sa-railwrap"><div class="sa-rail" id="${id}">${html}</div>
+    <div class="sa-arrows"><button type="button" class="sa-arrow" data-act="rail" data-rail="${id}" data-dir="-1" aria-label="Previous">&#8249;</button><button type="button" class="sa-arrow" data-act="rail" data-rail="${id}" data-dir="1" aria-label="Next">&#8250;</button></div></div>`;
+  const none=`<div class="sa-tile sd-none"><small>${esc(D.name)}</small><h3>Nothing in stock right now.</h3><p>Tell us the ${esc(D.name)} you want and we'll find it for you.</p><a class="sa-link" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+  return `<div class="bp-wrap">
+    <header class="sa-head"><h1>Shop<br>${esc(D.name)}</h1>
+      <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div></header></div>
+  <section class="sa-sec" id="sdAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("sdRailAll",xs.length?xs.map(devCard).join(""):none)}</section>
+  ${acc.length?`<section class="sa-sec sd-acc" id="sdAcc"><div class="bp-wrap"><h2>${D.accH}</h2></div>${rail("sdRailAcc",acc.map(asCard).join(""))}</section>`:""}`}
 function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
     cur3=fams.map(f=>f.filter(x=>NEWS.includes(x.id))).filter(f=>f.length).sort((a,b)=>NEWS.indexOf(a[0].id)-NEWS.indexOf(b[0].id));
   const card=f=>{const m=f[0],fp=famFrom(f),isNew=f.some(x=>x.tag);return `<article class="sa-card">
