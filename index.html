@@ -9861,8 +9861,8 @@ PHI.forEach(p=>{const q=(window.CX_PRICE||{})[p.id];if(q&&p.cx)p.vars.forEach((v
 PHI.forEach(p=>{const d=(window.PH_DESC||{})[p.id.slice(2)];if(d&&!p.desc)p.desc=d});
 /* versions shown as options on a product that the store lists as one item: each one follows the stock and price of
    the store's own entry (from), so the admin keeps working as before */
-const CX_VARIANTS={cx54:{opts:["Size","Color","Storage"],from:0,t:["11-inch / Space Black / 256GB","11-inch / Silver / 256GB","13-inch / Space Black / 256GB"]}};
-PHI.forEach(p=>{const x=CX_VARIANTS[p.id];if(!x||!p.vars[x.from])return;const v0=p.vars[x.from];p.opts=x.opts.slice();p.vars=x.t.map(t=>Object.assign({},v0,{t,_m:x.from}))});
+const CX_VARIANTS={cx54:{imgs:["cx:ipadpro_m4_1","cx:ipadpro_m4_2"],opts:["Size","Color","Storage"],from:0,t:["11-inch / Space Black / 256GB","11-inch / Silver / 256GB","13-inch / Space Black / 256GB"]}};
+PHI.forEach(p=>{const x=CX_VARIANTS[p.id];if(!x||!p.vars[x.from])return;const v0=p.vars[x.from];p.opts=x.opts.slice();if(x.imgs)p.imgs=x.imgs.slice();p.vars=x.t.map(t=>Object.assign({},v0,{t,_m:x.from,img:x.imgs?null:v0.img}))});
 /* main photo without a hand: for these, a clean photo the product already has goes first (checked by hand, photo by photo) */
 const CX_MAINPIC={"ph10269927931971":2,"ph7844119806019":1,"ph7778823045187":1,"ph7745437106243":1,"ph7724839501891":1,"ph7712054870083":2,"ph7672858837059":1,"ph7665947902019":1,"ph7646412472387":2,"ph7467301797955":2,"ph7616791969859":1,"ph7612870197315":2,"ph7612868657219":2,"ph7516356214851":1,"ph7500663881795":1,"ph7544672682051":1,"ph7512075141187":2,"ph7466809000003":1,"ph7380392411203":3};
 /* photos with a hand cropped out (same photo, trimmed, nothing generated) */
