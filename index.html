@@ -9859,6 +9859,10 @@ if(window.PH_Q)PHI.forEach(p=>{const q=PH_Q[p.id.slice(2)];p.vars.forEach((v,i)=
 /* store-set prices from the price list (cxprices.js); owner edits in admin still win */
 PHI.forEach(p=>{const q=(window.CX_PRICE||{})[p.id];if(q&&p.cx)p.vars.forEach((v,i)=>{if(v.p==null&&q[i]!=null)v.p=q[i]})});
 PHI.forEach(p=>{const d=(window.PH_DESC||{})[p.id.slice(2)];if(d&&!p.desc)p.desc=d});
+/* versions shown as options on a product that the store lists as one item: each one follows the stock and price of
+   the store's own entry (from), so the admin keeps working as before */
+const CX_VARIANTS={cx54:{opts:["Size","Color","Storage"],from:0,t:["11-inch / Space Black / 256GB","11-inch / Silver / 256GB","13-inch / Space Black / 256GB"]}};
+PHI.forEach(p=>{const x=CX_VARIANTS[p.id];if(!x||!p.vars[x.from])return;const v0=p.vars[x.from];p.opts=x.opts.slice();p.vars=x.t.map(t=>Object.assign({},v0,{t,_m:x.from}))});
 /* main photo without a hand: for these, a clean photo the product already has goes first (checked by hand, photo by photo) */
 const CX_MAINPIC={"ph10269927931971":2,"ph7844119806019":1,"ph7778823045187":1,"ph7745437106243":1,"ph7724839501891":1,"ph7712054870083":2,"ph7672858837059":1,"ph7665947902019":1,"ph7646412472387":2,"ph7467301797955":2,"ph7616791969859":1,"ph7612870197315":2,"ph7612868657219":2,"ph7516356214851":1,"ph7500663881795":1,"ph7544672682051":1,"ph7512075141187":2,"ph7466809000003":1,"ph7380392411203":3};
 /* photos with a hand cropped out (same photo, trimmed, nothing generated) */
@@ -9874,7 +9878,7 @@ const money=n=>n==null||isNaN(n)?"Price on WhatsApp":"$"+(Math.round(n*100)/100)
 
 /* owner overrides (prices, stock, hidden) live in DB.ph; the catalog file itself never changes */
 const phO=id=>(DB.ph||(DB.ph={}))[id];
-function phV(p,i){const o=phO(p.id),v=p.vars[i],ov=(o&&o.v&&o.v[i])||{},q=ov.q??v.q;
+function phV(p,i){const o=phO(p.id),v=p.vars[i],ov=(o&&o.v&&o.v[v&&v._m!=null?v._m:i])||{},q=ov.q??v.q;
   return{t:v.t,p:ov.p??v.p,cp:ov.cp??v.cp,q,ok:ov.ok??(q!=null?q>0:v.ok),img:v.img}}
 const phVars=p=>p.vars.map((_,i)=>phV(p,i));
 const phHidden=p=>{const o=phO(p.id)||{};if(o.del)return true;return o.hide!=null?!!o.hide:(window.PH_DEFAULT_HIDE||[]).includes(p.id.slice(2))};
@@ -12498,7 +12502,9 @@ const DEV={ipad:{name:"iPad",path:"/shop-ipad",is:x=>x.dept=="ipad"&&/^\s*ipad/i
 const devOf=p=>Object.keys(DEV).find(k=>DEV[k].is(p))||null;
 const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&x.ok&&!phHidden(x.p)).sort((a,b)=>String(b.c).localeCompare(String(a.c)));
 function devCard(x){const p=x.p,i=accPic(p),vs=phVars(p).filter(v=>v.ok),pr=vs.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b)[0];
-  const spec=[...new Set(vs.map(v=>String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,"")).filter(Boolean))].join(" · ");
+  const parts=vs.map(v=>String(v.t||"").split(" / "));
+  const spec=parts.some(x=>x.length>1)?parts[0].map((_,k)=>[...new Set(parts.map(x=>x[k]).filter(Boolean))].join(", ")).join(" · ")   // one line per choice: sizes · colors · storage
+    :[...new Set(vs.map(v=>String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,"")).filter(Boolean))].join(" · ");
   const cols=[];vs.forEach(v=>{const m=AS_HEX.find(([rx])=>new RegExp(rx,"i").test(v.t||""));if(m&&m[1]!="clear"&&!cols.includes(m[1]))cols.push(m[1])});
   return `<article class="sa-card sd-card"><p class="sa-new${asIsNew(x)?"":" sa-blank"}">New</p><h3>${esc(p.name)}</h3>${spec?`<p class="sd-spec">${esc(spec)}</p>`:""}
     <a class="sa-pic" href="${prodUrl(p)}" tabindex="-1" aria-hidden="true">${hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="${esc(p.name)}" loading="lazy">`:""}</a>
