@@ -9866,7 +9866,8 @@ PHI.forEach(p=>{const x=CX_VARIANTS[p.id];if(!x||!p.vars[x.from])return;const v0
 /* main photo without a hand: for these, a clean photo the product already has goes first (checked by hand, photo by photo) */
 const CX_MAINPIC={"ph10269927931971":2,"ph7844119806019":1,"ph7778823045187":1,"ph7745437106243":1,"ph7724839501891":1,"ph7712054870083":2,"ph7672858837059":1,"ph7665947902019":1,"ph7646412472387":2,"ph7467301797955":2,"ph7616791969859":1,"ph7612870197315":2,"ph7612868657219":2,"ph7516356214851":1,"ph7500663881795":1,"ph7544672682051":1,"ph7512075141187":2,"ph7466809000003":1,"ph7380392411203":3};
 /* photos with a hand cropped out (same photo, trimmed, nothing generated) */
-const CX_NOHAND={545:"cx:nohand_545",546:"cx:nohand_546",547:"cx:nohand_547",548:"cx:nohand_548",549:"cx:nohand_549"};
+const CX_NOHAND={545:"cx:nohand_545",546:"cx:nohand_546",547:"cx:nohand_547",548:"cx:nohand_548",549:"cx:nohand_549",
+  "cx:off_apl_ipadpro":"cx:off_apl_ipadpro_sq"};   // the iPad Pro photo without its white bands
 /* every colour photo of these shows a hand: their product page opens on the clean main photo instead */
 const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
