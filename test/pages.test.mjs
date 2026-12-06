@@ -11,7 +11,7 @@ import path from "node:path";
 const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
+const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|bag|checkout|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -116,7 +116,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.click('[data-act="trade-off"]');
     assert.equal(await page.locator("#bpSum [data-act]").innerText(), "Add to bag");
     await page.click("#bpSum [data-act]");
-    await page.waitForSelector("#drawer.on");
+    await page.waitForSelector(".ck-pop.on");
     const line = await page.evaluate(() => cart[cart.length - 1]);
     assert.equal(line.kind, "phone");
     assert.equal(line.id, "18promax");

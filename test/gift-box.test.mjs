@@ -112,7 +112,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     await page.fill("#gpMsg", "Merry Christmas ❤️");
     assert.equal(await page.locator("#gpCardFor").innerText(), "FOR LINA <B>", "the card preview shows the name as text");
     await page.click("#gpGo");
-    await page.waitForSelector("#drawer.on");
+    await page.waitForSelector(".ck-pop.on");
     const cart = await page.evaluate(() => cart.map(i => ({kind: i.kind, title: i.title, detail: i.detail, price: i.price, gift: !!i.gift})));
     assert.equal(cart[0].kind, "gift");
     assert.match(cart[0].detail, /For: Lina <b> · Card: “Merry Christmas ❤️”/);
@@ -136,7 +136,8 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     for (const t of starters) assert.ok(Number(t.replace(/[^0-9.]/g, "")) >= 79, t);
 
     // removing the gift line turns its products back into ordinary items
-    await page.locator("#items [data-rm]").first().click();
+    await page.evaluate(() => cxNav("/bag"));
+    await page.locator(".ck-line [data-ckrm]").first().click();
     assert.equal(await page.evaluate(() => cart.some(i => i.kind === "gift" || i.gift || /gift box/.test(i.detail))), false);
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);

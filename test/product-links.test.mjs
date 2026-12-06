@@ -31,7 +31,7 @@ function startServer() {
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     const file = path.resolve(root, "." + pathname);
-    if (pathname === "/" || pathname === "/index.html") {
+    if (pathname === "/" || pathname === "/index.html" || /^\/(bag|checkout)$/.test(pathname)) {
       res.setHeader("content-type", "text/html; charset=utf-8");
       res.end(fs.readFileSync(path.join(root, "index.html")));
       return;
@@ -367,7 +367,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
     addPH(PHmap.get("cx14"), 1);
     addPH(PHmap.get("cx2"), 0);
     addPH(PHmap.get("cx11"), 0);
-    openCart(true);
+    cxNav("/checkout");
     document.querySelector("#oName").value = "Karim";
     document.querySelector("#oPhone").value = "70 123 456";
     const area = document.querySelector("#oArea");
@@ -725,7 +725,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.ok(added.shared, "an in-stock shared-catalog product should be orderable");
   assert.ok(added.count >= 17, "cart lines " + added.count);
   await page.evaluate(() => {
-    openCart(true);
+    cxNav("/checkout");
     document.querySelector("#oName").value = "Karim";
     document.querySelector("#oPhone").value = "70 123 456";
     const area = document.querySelector("#oArea");
@@ -866,7 +866,7 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
   await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof addPH === "function", null, {timeout: 60000});
   await page.evaluate(() => {
     addPH(PHmap.get("cx12"), 0);
-    openCart(true);
+    cxNav("/checkout");
     document.querySelector("#oName").value = "Karim";
     document.querySelector("#oPhone").value = "70 123 456";
     const area = document.querySelector("#oArea");
@@ -888,7 +888,7 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
     return window.LIVE && LIVE.ready && document.querySelectorAll("#items .line").length === 1 && note && !note.hidden && /C-/.test(note.textContent || "");
   }, null, {timeout: 60000});
   fail = false;
-  await page.evaluate(() => openCart(true));
+  await page.evaluate(() => cxNav("/checkout"));
   await page.click("#checkout");
   await page.waitForFunction(() => document.querySelector("#waModal").classList.contains("on"), null, {timeout: 20000});
   const bubble = await page.evaluate(() => document.querySelector("#bubble").textContent);

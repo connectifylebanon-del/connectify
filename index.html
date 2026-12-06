@@ -2316,6 +2316,82 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .sa-foot p{font-size:14px;line-height:1.35}.sa-foot small{display:block;font-size:11px;color:var(--c-mute)}
 .sa-foot .cxb{min-height:36px;padding:0 18px;font-size:14px}
 .pp-spec{font-size:17px;color:var(--c-mute);margin-top:4px!important}
+/* bag and checkout pages */
+.ck{padding-top:24px;padding-bottom:96px}
+.ck-head{text-align:center;padding:40px 0 44px;border-bottom:1px solid var(--c-line)}
+.ck-head h1{font:600 clamp(30px,4.4vw,44px)/1.1 var(--lp-font);letter-spacing:-.02em;color:var(--c-ink)}
+.ck-head p{font-size:17px;color:var(--c-mute);margin:12px auto 0!important;max-width:52ch}
+.ck-head:only-child{border:0;padding:clamp(60px,12vh,140px) 0}
+.ck-head.ck-left{text-align:left;border:0;padding-bottom:28px}.ck-head.ck-left p{margin-left:0!important}
+.ck-go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.ck-lines{list-style:none;margin:0;padding:0}
+.ck-line{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:32px;align-items:start;padding:40px 0;border-bottom:1px solid var(--c-line)}
+.ck-pic{width:180px;height:180px;border-radius:18px;background:var(--c-alt);display:grid;place-items:center;overflow:hidden;text-decoration:none}
+.ck-pic img{width:86%;height:86%;object-fit:contain}.ck-pic.ph img,.ck-pic.ph svg{width:70%;height:86%;object-fit:contain}
+.ck-pic svg{max-width:80%;max-height:86%}
+.ck-emoji{font-size:48px}.ck-pic.sm .ck-emoji{font-size:26px}
+.ck-txt h2{font:600 22px/1.25 var(--lp-font);letter-spacing:-.01em;color:var(--c-ink)}.ck-txt h2 a{color:inherit;text-decoration:none}.ck-txt h2 a:hover{text-decoration:underline;text-underline-offset:3px}
+.ck-txt p{font-size:15px;color:var(--c-mute);margin-top:6px!important}
+.ck-cond{font-size:13px!important}
+.ck-rm{margin-top:16px;font-size:15px}
+.ck-price{font:600 22px/1.25 var(--lp-font);color:var(--c-ink);text-align:right;white-space:nowrap}
+.ck-q,.ck-free{font-size:15px;font-weight:400;color:var(--c-mute)}
+.ck-sum{max-width:520px;margin:0 0 0 auto;padding:36px 0 0}
+.ck-rows{display:grid;gap:14px}
+.ck-rows>div{display:flex;justify-content:space-between;gap:20px;font-size:17px;color:var(--c-ink)}.ck-rows>div b{font-weight:400;text-align:right}
+.ck-rows .ck-total{border-top:1px solid var(--c-line);padding-top:18px;margin-top:6px;font:600 24px/1.2 var(--lp-font)}.ck-rows .ck-total b{font-weight:600}
+.ck-fine{font-size:13px;color:var(--c-mute);line-height:1.5;margin-top:4px!important}
+.ck-wide{width:100%;margin-top:26px}
+.ck-sum>.ck-fine{margin-top:16px!important;text-align:center}
+.ck2{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:start}
+.ck-step{font:600 24px/1.2 var(--lp-font);letter-spacing:-.01em;color:var(--c-ink);margin-bottom:28px!important}
+.ck-side{position:sticky;top:calc(var(--navb,80px) + 24px);background:var(--c-alt);border-radius:18px;padding:28px 26px}
+.ck-side h2{font:600 20px/1.2 var(--lp-font);color:var(--c-ink);margin-bottom:18px}
+.ck-mini{list-style:none;margin:0 0 20px;padding:0 0 20px;display:grid;gap:16px;border-bottom:1px solid var(--c-line)}
+.ck-mini li,.ck-pop-i{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.ck-pop-i{grid-template-columns:56px minmax(0,1fr)}
+.ck-pic.sm{width:56px;height:56px;border-radius:12px;background:var(--c-bg)}
+.ck-pop .ck-pic.sm{background:var(--c-alt)}
+.ck-mini b,.ck-pop-i b{display:block;font-size:14px;font-weight:600;color:var(--c-ink);line-height:1.3}
+.ck-mini small,.ck-pop-i small{display:block;font-size:12px;color:var(--c-mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-mini em{font-style:normal;font-size:14px;font-weight:600;color:var(--c-ink);white-space:nowrap}.ck-mini em .ck-q,.ck-mini em .ck-free{font-size:12px}
+.ck-side .ck-rows>div{font-size:15px}.ck-side .ck-rows .ck-total{font-size:19px}
+.ck-edit{margin-top:18px;font-size:14px}
+/* the store's order form, on the checkout page */
+.ck-main .dfoot{display:grid;gap:20px;padding:0;border:0;background:none}
+.ck-main .dfoot>.subtot,.ck-main .dfoot>.totnote:not(#pendNote){display:none}
+.ck-main .frow{gap:8px}.ck-main .frow.two{gap:16px}
+.ck-main .frow label{font:600 14px/1.2 var(--lp-font);color:var(--c-ink)}
+.ck-main .frow input,.ck-main .frow select,.ck-main .frow textarea{height:54px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 17px var(--lp-font);padding:0 16px;width:100%;box-sizing:border-box}
+.ck-main .frow textarea{height:auto;min-height:110px;padding:14px 16px;resize:vertical;line-height:1.45}
+.ck-main .frow input:focus,.ck-main .frow select:focus,.ck-main .frow textarea:focus{outline:2px solid #0071E3;outline-offset:0;border-color:transparent}
+.ck-main .frow [aria-invalid=true]{border-color:#E30000}
+.ck-main .ferr{color:#E30000;font-weight:400;font-size:13px}
+.ck-main .payinfo{margin-top:8px;padding:20px;border-radius:18px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-mute);font-size:15px;gap:16px}
+.ck-main .payinfo svg{color:var(--c-ink);width:26px;height:26px}
+.ck-main .payinfo b{display:block;color:var(--c-ink);font-weight:600;margin-bottom:2px}
+.ck-main #checkout{height:56px;width:100%;margin-top:8px;border-radius:999px;background:var(--c-ink);color:var(--c-bg);font:500 17px var(--lp-font);box-shadow:none;transform:none}
+.ck-main #checkout:hover{opacity:.86}.ck-main #checkout:disabled{opacity:.4}
+.ck-main .btn-ghost,.ck-main .linkbtn{color:var(--c-ink)}
+/* "added to bag" note under the bag button */
+.ck-pop{position:fixed;top:calc(var(--navb,64px) + 10px);right:max(16px,calc((100vw - 1180px)/2));z-index:120;width:360px;max-width:calc(100vw - 32px);box-sizing:border-box;
+  background:var(--c-bg);color:var(--c-ink);border-radius:18px;padding:20px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.18),0 0 0 1px var(--c-line);
+  opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;display:grid;gap:16px}
+.ck-pop[hidden]{display:none}.ck-pop:not(.on){pointer-events:none}
+.ck-pop.on{opacity:1;transform:none}
+.ck-pop-t{display:flex;align-items:center;gap:8px;font:600 17px var(--lp-font);color:var(--c-ink)}.ck-pop-t svg{color:#1E8E3E}
+.ck-pop-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ck-pop-b .cxb{padding:0 12px}
+.ck-pop-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:var(--c-alt);color:var(--c-mute);cursor:pointer;font-size:13px}
+@media(max-width:900px){.ck2{grid-template-columns:1fr;gap:40px}.ck-side{position:static}}
+@media(max-width:640px){
+  .ck-head{padding:24px 0 32px}.ck-head p{font-size:15px}
+  .ck-line{grid-template-columns:104px minmax(0,1fr);gap:18px;padding:28px 0}
+  .ck-pic{width:104px;height:104px;border-radius:14px}
+  .ck-price{grid-column:2;text-align:left;font-size:18px;margin-top:-6px!important}
+  .ck-txt h2{font-size:18px}.ck-rm{margin-top:10px}
+  .ck-sum{max-width:none}.ck-rows>div{font-size:15px}.ck-rows .ck-total{font-size:20px}
+  .ck-main .frow.two{grid-template-columns:1fr}
+  .ck-pop{right:16px;left:16px;width:auto}}
 .sd-spec{font-size:14px;color:var(--c-mute);margin-top:6px!important}.sd-card .sa-pic{text-decoration:none}.sd-card .sa-pic img{width:100%;max-height:320px;object-fit:contain;border-radius:18px}
 .sd-none{min-height:260px;box-shadow:2px 4px 12px rgba(0,0,0,.08)}.sd-none .sa-link{margin-top:auto;font-size:15px}
 .sd-acc .as-card{min-height:500px}
@@ -9786,7 +9862,7 @@ PHI.forEach(p=>{const d=(window.PH_DESC||{})[p.id.slice(2)];if(d&&!p.desc)p.desc
 /* main photo without a hand: for these, a clean photo the product already has goes first (checked by hand, photo by photo) */
 const CX_MAINPIC={"ph10269927931971":2,"ph7844119806019":1,"ph7778823045187":1,"ph7745437106243":1,"ph7724839501891":1,"ph7712054870083":2,"ph7672858837059":1,"ph7665947902019":1,"ph7646412472387":2,"ph7467301797955":2,"ph7616791969859":1,"ph7612870197315":2,"ph7612868657219":2,"ph7516356214851":1,"ph7500663881795":1,"ph7544672682051":1,"ph7512075141187":2,"ph7466809000003":1,"ph7380392411203":3};
 /* photos with a hand cropped out (same photo, trimmed, nothing generated) */
-const CX_NOHAND={545:"cx:nohand_545",546:"cx:nohand_546",547:"cx:nohand_547"};
+const CX_NOHAND={545:"cx:nohand_545",546:"cx:nohand_546",547:"cx:nohand_547",548:"cx:nohand_548",549:"cx:nohand_549"};
 /* every colour photo of these shows a hand: their product page opens on the clean main photo instead */
 const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
@@ -11643,6 +11719,8 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(seg=="shop-ipad")return{k:"shopa",d:"ipad"};
   if(seg=="shop-mac")return{k:"shopa",d:"mac"};
   if(seg=="gift-box")return{k:"gift"};
+  if(seg=="bag")return{k:"bag"};
+  if(seg=="checkout")return{k:"checkout"};
   if(seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
   if(seg.startsWith("buy-")){const m=models().find(x=>buySlug(x)==seg);if(m)return{k:"buy",m}}
@@ -11656,11 +11734,11 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod"||r.k=="bag"||r.k=="checkout");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
-function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
+function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
@@ -11670,6 +11748,8 @@ function show(r,opts){opts=opts||{};if(r.redir){try{history.replaceState(history
     renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
+  else if(r.k=="bag"){renderBag();setMeta("Bag","Review your bag. Delivery all over Lebanon, cash on delivery.")}
+  else if(r.k=="checkout"){renderCheckout();setMeta("Checkout","Your details and delivery address. Pay cash when it arrives.")}
   else if(r.k=="prod"){startProd(r.p,opts.q);renderProd();setMeta(r.p.name,(r.p.desc||`${r.p.name}, delivered anywhere in Lebanon.`).slice(0,155))}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
@@ -12079,12 +12159,12 @@ page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");
 page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.src=im.dataset.fb}},true);
 
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
-if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));return sw0.apply(this,arguments)}}
+if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));if(cur.k=="checkout"&&/order/i.test(title||""))ckDone=true;return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="bag"){renderBag();return}if(cur.k=="checkout"){ckRefresh();return}if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
-if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod")setTimeout(refresh,0)}catch(e){}return r}}
+if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod"||cur.k=="bag"||cur.k=="checkout")setTimeout(refresh,0)}catch(e){}return r}}
 
 /* ===================== Accessories pages (Apple, Samsung, Others) and one page per product =====================
    Everything here reads the store's catalogue as it is (names, phones each item fits, prices, stock): nothing is stored. */
@@ -12308,6 +12388,94 @@ function renderAccStory(){const T=ACC_TXT[AS.eco],pool=asPool();page.className="
 page.addEventListener("click",e=>{if(cur.k!="accs")return;
   const t=e.target.closest("[data-astab]");if(t){AS.tab=t.dataset.astab;const w=page.querySelector(".as-tabs");if(w)w.innerHTML=asTabsHTML();return}
   const r=e.target.closest("[data-asrail]");if(r){const el=$i(r.dataset.asrail);if(el){const c=el.querySelector(".as-card");el.scrollBy({left:(+r.dataset.dir)*((c?c.offsetWidth:360)+20)*2,behavior:"smooth"})}}});
+
+/* ===================== Bag and checkout: their own pages =====================
+   The order itself is untouched: the checkout page shows the store's one order form (the same fields, the same
+   "Place order" that saves the order and opens WhatsApp). The form is only moved onto the page while it is shown. */
+const ckForm=()=>$i("dfoot");
+function ckPark(){const f=ckForm(),d=$i("drawer");if(f&&d&&f.parentNode!==d)d.appendChild(f)}
+const ckSum=()=>{const priced=cart.filter(i=>i.price!=null);return{sum:priced.reduce((s,i)=>s+i.price,0),priced:priced.length,others:cart.length-priced.length}};
+const ckInfo=()=>{try{return DB.content.info}catch(e){return{}}};
+function ckLink(it){if(it.kind=="ph"){const p=PHmap.get(it.id);if(p&&!phHidden(p))return prodUrl(p)}
+  if(it.kind=="phone"){const m=modelById(it.id);if(m&&!m.custom)return"/"+buySlug(m)}return""}
+function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span>`;
+  if(it.kind=="phone"){const m=modelById(it.id);return m?mSVG(m,it.hex):""}
+  if(it.kind=="ph"){const p=PHmap.get(it.id);if(p){const v=phV(p,it.vi),i=hasImg(v.img)&&phAvail(v.img)?v.img:accPic(p);
+      if(hasImg(i))return`<img onload="this.style.visibility=''" src="${phImg(i,w)}" alt="" loading="lazy">`}
+    return it.img?`<img src="${it.img}" alt="">`:`<span class="ck-emoji">${DEPT_ICON[it.dept]||"✨"}</span>`}
+  const a=typeof accById=="function"&&accById(it.id);return a?art(a):""}
+const ckPrice=it=>it.kind=="gift"?`<span class="ck-free">Free gift wrapping</span>`:it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
+function ckTotals(btn){const t=ckSum(),I=ckInfo();
+  return `<div class="ck-rows">
+    <div><span>Subtotal</span><b>${t.priced?money(t.sum):"—"}</b></div>
+    ${t.others?`<div><span>${t.others} item${t.others>1?"s":""} priced on WhatsApp</span><b>To confirm</b></div>`:""}
+    <div><span>Delivery</span><b>${/ask/i.test(I.fee||"")||!I.fee?"Confirmed on WhatsApp":esc(I.fee)}</b></div>
+    <div class="ck-total"><span>Total</span><b>${t.priced?money(t.sum):"On WhatsApp"}</b></div>
+    ${t.others||!I.fee||/ask/i.test(I.fee||"")?`<p class="ck-fine">Delivery${t.others?" and the items priced on WhatsApp are":" is"} added when we confirm your order on WhatsApp.</p>`:""}
+  </div>${btn||""}`}
+function renderBag(){ckPark();page.className="cxpage cxp ck-page";
+  if(!cart.length){page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>Your bag is empty.</h1>
+    <p>Find a phone or an accessory you like, and it will wait for you here.</p>
+    <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/shop-iphone">Shop iPhone</a><a class="cxb cxb-ghost cxb-lg" href="/apple-accessories">Shop accessories</a></div></header></div>`;return}
+  const t=ckSum(),I=ckInfo();
+  page.innerHTML=`<div class="bp-wrap ck">
+  <header class="ck-head"><h1>${t.priced?`Your bag total is ${money(t.sum)}.`:"Review your bag."}</h1>
+    <p>Delivery all over Lebanon, 7 days a week. Cash on delivery: check it, then pay.</p>
+    <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
+  <ul class="ck-lines">${cart.map((it,i)=>{const u=ckLink(it),pic=ckPic(it,600);
+    return `<li class="ck-line"><${u?`a href="${u}"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
+      <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
+        ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
+        <button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div>
+      <p class="ck-price">${ckPrice(it)}</p></li>`}).join("")}</ul>
+  <section class="ck-sum">${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
+    <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
+function ckSide(){return `<h2>Order summary</h2>
+  <ul class="ck-mini">${cart.map(it=>`<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div><em>${ckPrice(it)}</em></li>`).join("")}</ul>
+  ${ckTotals()}<a class="cxb cxb-link ck-edit" href="/bag">Edit bag</a>`}
+let ckDone=false;
+function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
+  if(!cart.length){const sent=ckDone||($i("waModal")&&$i("waModal").classList.contains("on"));ckDone=false;
+    page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head">${sent?`<h1>Thank you. Your order is saved.</h1>
+      <p>Last step: send it to us on WhatsApp, and we'll confirm the price, real photos and delivery time.</p>`
+      :`<h1>Your bag is empty.</h1><p>Add something to your bag first, then check out here.</p>`}
+      <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/">Continue shopping</a></div></header></div>`;return}
+  page.innerHTML=`<div class="bp-wrap ck">
+  <header class="ck-head ck-left"><h1>Checkout</h1><p>Pay cash when it arrives. We confirm everything with you on WhatsApp first.</p></header>
+  <div class="ck2"><section class="ck-main"><h2 class="ck-step">Where should we deliver your order?</h2><div id="ckFormSlot"></div></section>
+    <aside class="ck-side" id="ckSide">${ckSide()}</aside></div></div>`;
+  const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}}
+function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
+  const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
+page.addEventListener("click",e=>{const b=e.target.closest("[data-ckrm]");if(!b)return;e.preventDefault();const row=cart[+b.dataset.ckrm];
+  if(row&&row.kind=="gift"&&typeof GB_PREFIX!="undefined")cart.forEach(i=>{if(i.gift){delete i.gift;i.detail=String(i.detail||"").replace(GB_PREFIX,"")}});   // no box: its products stay as ordinary items
+  cart.splice(+b.dataset.ckrm,1);renderCart();if(typeof renderGrid=="function")renderGrid()});
+/* the bag button opens the bag page; adding something shows a small "Added to bag" note instead of the old side cart */
+{const ob=$i("openCart");if(ob)ob.onclick=()=>nav("/bag")}
+const ckPop=document.createElement("div");ckPop.className="ck-pop cxp";ckPop.hidden=true;ckPop.setAttribute("role","status");document.body.appendChild(ckPop);
+let ckPopT=0;
+function ckShowAdded(){const it=cart[cart.length-1];if(!it||cur.k=="bag"||cur.k=="checkout")return;
+  ckPop.innerHTML=`<p class="ck-pop-t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Added to bag</p>
+    <div class="ck-pop-i"><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div></div>
+    <div class="ck-pop-b"><a class="cxb cxb-ghost" href="/bag">Review bag (${cart.length})</a><a class="cxb cxb-main" href="/checkout">Check out</a></div>
+    <button type="button" class="ck-pop-x" aria-label="Close">✕</button>`;
+  ckPop.hidden=false;requestAnimationFrame(()=>ckPop.classList.add("on"));clearTimeout(ckPopT);ckPopT=setTimeout(ckHideAdded,7000)}
+function ckHideAdded(){ckPop.classList.remove("on");clearTimeout(ckPopT);ckPopT=setTimeout(()=>{if(!ckPop.classList.contains("on"))ckPop.hidden=true},300)}
+ckPop.addEventListener("click",e=>{if(e.target.closest(".ck-pop-x")||e.target.closest("a"))ckHideAdded()});
+ckPop.addEventListener("mouseenter",()=>clearTimeout(ckPopT));ckPop.addEventListener("mouseleave",()=>{ckPopT=setTimeout(ckHideAdded,3000)});
+if(typeof openCart=="function"){openCart=function(o){if(o)ckShowAdded();else ckHideAdded()}}
+/* the bag is kept on this device, so a refresh or coming back later doesn't empty it (only things still sold come back) */
+const CK_KEY="cx-bag";
+function ckSave(){try{localStorage.setItem(CK_KEY,JSON.stringify(cart))}catch(e){}}
+function ckLoad(){if(cart.length)return;
+  try{const pend=JSON.parse(localStorage.getItem("connectify-pending-v1")||"{}");if(pend&&pend.order)return}catch(e){}   // an unfinished order brings its own cart back
+  let l=[];try{l=JSON.parse(localStorage.getItem(CK_KEY)||"[]")}catch(e){}
+  l=(Array.isArray(l)?l:[]).filter(it=>{if(!it||!it.key||cartHas(it.key))return false;
+    if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
+    if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
+  if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();return r}}
+setTimeout(ckLoad,0);
 
 /* ===================== Shop iPhone (Apple's store landing): every iPhone family, then ways to save ===================== */
 const NEWEST_YEAR=()=>Math.max(...models().filter(x=>brandOf(x)=="apple").map(x=>x.year));
