@@ -12454,7 +12454,7 @@ page.addEventListener("click",e=>{const b=e.target.closest("[data-ckrm]");if(!b)
 {const ob=$i("openCart");if(ob)ob.onclick=()=>nav("/bag")}
 const ckPop=document.createElement("div");ckPop.className="ck-pop cxp";ckPop.hidden=true;ckPop.setAttribute("role","status");document.body.appendChild(ckPop);
 let ckPopT=0;
-function ckShowAdded(){const it=cart[cart.length-1];if(!it||cur.k=="bag"||cur.k=="checkout")return;
+function ckShowAdded(){const it=cart[cart.length-1];if(!it||ckQuiet||cur.k=="bag"||cur.k=="checkout")return;
   ckPop.innerHTML=`<p class="ck-pop-t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Added to bag</p>
     <div class="ck-pop-i"><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div></div>
     <div class="ck-pop-b"><a class="cxb cxb-ghost" href="/bag">Review bag (${cart.length})</a><a class="cxb cxb-main" href="/checkout">Check out</a></div>
@@ -12476,6 +12476,9 @@ function ckLoad(){if(cart.length)return;
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
 {const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();return r}}
 setTimeout(ckLoad,0);
+/* the gift box's "Continue to checkout" goes straight to the checkout page */
+let ckQuiet=false;
+if(typeof gbCheckout=="function"){const gb0=gbCheckout;gbCheckout=function(){ckQuiet=true;let r;try{r=gb0.apply(this,arguments)}finally{ckQuiet=false}if(cart.some(i=>i.kind=="gift"))nav("/checkout");return r}}
 
 /* ===================== Shop iPhone (Apple's store landing): every iPhone family, then ways to save ===================== */
 const NEWEST_YEAR=()=>Math.max(...models().filter(x=>brandOf(x)=="apple").map(x=>x.year));

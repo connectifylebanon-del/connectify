@@ -112,7 +112,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     await page.fill("#gpMsg", "Merry Christmas ❤️");
     assert.equal(await page.locator("#gpCardFor").innerText(), "FOR LINA <B>", "the card preview shows the name as text");
     await page.click("#gpGo");
-    await page.waitForSelector(".ck-pop.on");
+    await page.waitForFunction(() => location.pathname === "/checkout" && document.querySelector("#ckFormSlot #dfoot"));
     const cart = await page.evaluate(() => cart.map(i => ({kind: i.kind, title: i.title, detail: i.detail, price: i.price, gift: !!i.gift})));
     assert.equal(cart[0].kind, "gift");
     assert.match(cart[0].detail, /For: Lina <b> · Card: “Merry Christmas ❤️”/);
