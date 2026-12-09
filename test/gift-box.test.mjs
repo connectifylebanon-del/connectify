@@ -111,12 +111,12 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     // "Make it personal" (name and card message) is hidden on the page for now
     assert.equal(await page.locator("#gpPersonal").isVisible(), false);
     assert.equal(await page.locator('a[href="#gpPersonal"]').count(), 0);
-    // the Apple / Samsung / Others filter narrows the list and All brings everything back
-    const allCount = await page.evaluate(() => gbItems().length);
-    await page.click('#gpEco [data-v="samsung"]');
-    assert.ok(await page.evaluate(n => gbItems().length > 0 && gbItems().length < n && gbItems().every(x => gpEcoOf(x.p) === "samsung"), allCount));
-    await page.click('#gpEco [data-v=""]');
-    assert.equal(await page.evaluate(() => gbItems().length), allCount);
+    // Apple / Samsung / Others are the three main categories (Apple first); each shows only its own items
+    assert.deepEqual(await page.locator("#gpEco button").allInnerTexts(), ["Apple", "Samsung", "Others"]);
+    for (const eco of ["samsung", "others", "apple"]) {
+      await page.click(`#gpEco [data-v="${eco}"]`);
+      assert.ok(await page.evaluate(e => gbItems().length > 0 && gbItems().every(x => gpEcoOf(x.p) === e), eco), eco);
+    }
     await page.click("#gpGo");
     await page.waitForFunction(() => location.pathname === "/checkout" && document.querySelector("#ckFormSlot #dfoot"));
     const cart = await page.evaluate(() => cart.map(i => ({kind: i.kind, title: i.title, detail: i.detail, price: i.price, gift: !!i.gift})));

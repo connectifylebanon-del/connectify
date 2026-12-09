@@ -2833,9 +2833,11 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
 .gp-build{display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,48px);align-items:flex-start}
 .gp-pick{flex:999 1 560px;min-width:0}
 .gp-search input{width:100%;height:48px;border:1px solid var(--c-line);border-radius:12px;padding:0 18px;font:300 16px var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
-.gp-eco{display:inline-flex;gap:4px;padding:4px;margin:16px 0 0;border-radius:999px;background:var(--c-tile,#F5F5F7)}
-.gp-eco button{min-height:36px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--c-mute);font:500 14px var(--lp-font);cursor:pointer}
-.gp-eco button[aria-pressed=true]{background:var(--c-bg);color:var(--c-ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.gp-eco{display:flex;gap:clamp(22px,3vw,40px);margin:6px 0 22px;border-bottom:1px solid var(--c-line,#E5E5EA)}
+.gp-eco button{position:relative;padding:0 0 14px;border:0;background:none;color:var(--c-mute);font:600 clamp(22px,2.3vw,30px)/1.15 var(--lp-font);letter-spacing:-.015em;cursor:pointer}
+.gp-eco button:hover{color:var(--c-ink)}
+.gp-eco button[aria-pressed=true]{color:var(--c-ink)}
+.gp-eco button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--c-ink)}
 #gpPersonal[hidden]{display:none!important}
 .gp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
 .gp-chip{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 13px var(--lp-font);cursor:pointer}
@@ -10197,7 +10199,7 @@ function renderCart(){
    Accessories only (no phones, iPads or laptops), in stock with a price, at least $79 in the box.
    "Continue" fills the normal cart with a gift-box line plus the chosen products, then opens the usual checkout:
    name, phone, area, address, then the order is saved and sent on WhatsApp like any other. */
-const GB={sel:[],dept:"",eco:"",q:"",shown:24,open:false};
+const GB={sel:[],dept:"",eco:"apple",q:"",shown:24,open:false};
 const gpEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};   // Apple / Samsung / Others filter
 const GB_PREFIX="🎁 In the gift box · ";
 function giftLaptopName(n){return /\b(macbook|laptop|notebook|thinkpad|ideapad|vivobook|zenbook|chromebook|elitebook|probook|inspiron)\b|\blenovo\b.*\b(i[3579]|t\d{3})\b/i.test(n||"")
@@ -11904,8 +11906,8 @@ function giftHTML(){const st=gpStarters();
 ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap"><h2><b class="acc">Starter boxes.</b> Not sure where to begin?</h2><p class="gp-note">Start from a box we put together, then swap anything you like.</p>
 <div class="gp-starters">${st.map((s,k)=>`<article class="gp-starter"><p class="gp-count">${s.xs.length} items</p><h3>${esc(s.n)}</h3><div class="gp-thumbs">${s.xs.slice(0,4).map(x=>`<span>${gpPic(x.p)}</span>`).join("")}</div><p class="gp-list">${s.xs.map(x=>esc(x.p.name)).join(" · ")}</p><div class="gp-sfoot"><b>${money(s.total)}</b><button type="button" class="gp-link" data-act="gp-starter" data-v="${k}">Start with this box</button></div></article>`).join("")}</div></div></section>`:""}
 <section class="gp-band" id="gpBuild"><div class="bp-wrap"><h2><b>Build your own.</b> Fill it with what they love.</h2><div class="gp-build"><div class="gp-pick">
-<label class="gp-search"><span class="sr">Search accessories</span><input id="gpQ" type="search" placeholder="Search: AirPods case, power bank…" autocomplete="off" value="${esc(GB.q)}"></label>
-<div class="gp-eco" id="gpEco" role="group" aria-label="Brand"></div><div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
+<div class="gp-eco" id="gpEco" role="group" aria-label="Brand"></div><label class="gp-search"><span class="sr">Search accessories</span><input id="gpQ" type="search" placeholder="Search: AirPods case, power bank…" autocomplete="off" value="${esc(GB.q)}"></label>
+<div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
 <aside class="gp-box" aria-label="Your gift box"><img src="img/landing/box-three-quarter.webp" alt="" width="1400" height="1050" loading="lazy"><div class="gp-boxh"><h3>Your box</h3><span id="gpCount"></span></div>
 <div class="gp-meter" id="gpMeter"><div><i id="gpBar"></i></div><p id="gpMeterTxt" aria-live="polite"></p></div><ul class="gp-sel" id="gpSel"></ul>
 <div class="gp-tot"><span>Box total</span><b id="gpTotal"></b></div><a class="cxb gp-dark" href="#gpReview">Next: review your box</a></aside></div></div></section>
@@ -11919,7 +11921,7 @@ ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap
 <div class="gp-sumr"><b id="gpSumTotal"></b><button type="button" class="cxb gp-dark" id="gpGo" data-act="gp-go"></button><p>Next: your name, phone and address. We confirm on WhatsApp, and you pay on delivery.</p></div></div></div></section>
 <section class="gp-band gp-last" id="gpDelivery" aria-label="Delivery and payment"><div class="bp-wrap gp-info"><div><b>Delivery all over Lebanon</b><span>Wrapped in the Connectify gift box.</span></div><div><b>Cash on delivery</b><span>Check it first, then pay.</span></div><div><b>Confirmed on WhatsApp</b><span>Prices and real photos are confirmed before anything is delivered.</span></div></div></section>
 <div class="gp-bar" aria-label="Your gift box total"><div class="gp-barm"><div><i id="gpBar2"></i></div></div><div class="gp-barr"><div><b id="gpBarTot"></b><small id="gpBarTxt"></small></div><button type="button" class="cxb gp-dark" id="gpGo2" data-act="gp-go"></button></div></div>`}
-const GP_ECO=[["","All"],["apple","Apple"],["samsung","Samsung"],["others","Others"]];
+const GP_ECO=[["apple","Apple"],["samsung","Samsung"],["others","Others"]];
 function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpEcoOf(x.p)==GB.eco),n=d=>all.filter(x=>!d||x.p.dept==d).length;const box=$i("gpChips");if(!box)return;
   if(GB.dept&&!n(GB.dept))GB.dept="";
   const eb=$i("gpEco");if(eb)eb.innerHTML=GP_ECO.map(([e,l])=>`<button type="button" data-act="gp-eco" data-v="${e}" aria-pressed="${GB.eco==e}">${l}</button>`).join("");
@@ -11958,7 +11960,7 @@ function giftAct(a,b){const v=b.dataset.v;
   if(a=="gp-eco"){GB.eco=v;GB.shown=24;gpRenderChips();gpRenderGrid();return}
   if(a=="gp-more"){GB.shown+=24;gpRenderGrid();return}
   if(a=="gp-starter"){const s=gpStarters()[+v];if(!s)return;GB.sel.length=0;s.xs.forEach(x=>GB.sel.push({p:x.p,vi:x.vi}));
-    GB.dept="";GB.eco="";GB.q="";const qi=$i("gpQ");if(qi)qi.value="";gpRenderChips();gpRenderGrid();gpRenderBox();gpScrollTo("gpBuild");return}
+    GB.dept="";GB.eco="apple";GB.q="";const qi=$i("gpQ");if(qi)qi.value="";gpRenderChips();gpRenderGrid();gpRenderBox();gpScrollTo("gpBuild");return}
   if(a=="gp-go"){if(!gpReady()){gpScrollTo("gpBuild");return}gbCheckout(GPF.forWho,GPF.card)}}
 let gpQt=0;
 page.addEventListener("input",e=>{if(cur.k!="gift")return;const t=e.target;
