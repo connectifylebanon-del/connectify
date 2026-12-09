@@ -11,7 +11,7 @@ import path from "node:path";
 const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
-const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|bag|checkout|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
+const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|bag|checkout|trade-in|how-to-order|used|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all|buy-[a-z0-9-]+|p-[a-z0-9-]+)$/;
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -153,7 +153,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.goto(base + "/used-iphone", {waitUntil: "domcontentloaded"});
     await ready();
     const used = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "apple").length);
-    assert.equal(await page.locator(".ua-card").count(), used);
+    assert.equal(await page.locator(".us-card").count(), used);
     await page.goto(base + "/used-samsung", {waitUntil: "domcontentloaded"});
     await ready();
     const usedS = await page.evaluate(() => DB.units.filter(u => u.qty > 0 && u.cond !== "new" && brandOf(modelById(u.m)) === "samsung").length);

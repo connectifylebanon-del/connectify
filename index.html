@@ -2494,6 +2494,15 @@ html:not([data-theme=light]) .ua-card img{mix-blend-mode:normal}
 .us-head h1{font:700 clamp(34px,3.6vw,52px)/1.08 var(--lp-font);letter-spacing:-.02em}
 .us-head>p{font-size:16px;color:var(--c-mute);margin-top:10px!important}
 .us-new{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.us-new a{color:var(--c-acc);text-decoration:none}.us-new a::after{content:" \203A"}
+.uv-head{padding:clamp(36px,5vw,72px) 0 0}
+.uv-head h1{font:600 clamp(44px,5.4vw,80px)/1.02 var(--lp-font);letter-spacing:-.025em}
+.uv-head>p{font-size:clamp(16px,1.3vw,19px);color:var(--c-mute);margin:12px 0 0!important}
+.uv-brands{display:flex;gap:clamp(22px,3vw,40px);margin-top:clamp(28px,3.4vw,48px);border-bottom:1px solid var(--c-line,#E5E5EA)}
+.uv-brands a{position:relative;padding:0 0 14px;color:var(--c-mute);text-decoration:none;font:600 clamp(24px,2.5vw,34px)/1.15 var(--lp-font);letter-spacing:-.015em}
+.uv-brands a:hover,.uv-brands a[aria-current=page]{color:var(--c-ink)}
+.uv-brands a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--c-ink)}
+.up-u .us-band{margin-top:28px}
+.up-u .us-series button{white-space:nowrap}
 .us-band{background:#F4F4F4;padding:6px 0 clamp(48px,6vw,80px)}
 html:not([data-theme=light]) .us-band{background:#0E0E10}
 .us-series{display:flex;justify-content:center;gap:clamp(18px,3vw,36px);flex-wrap:wrap;padding:18px 0 22px}
@@ -10406,7 +10415,7 @@ function navGroups(){const G=[];
     {title:"Tablets",href:window.CX_SHOP_PAGE?undefined:"/shop-galaxy-tab",items:(tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]).concat(window.CX_SHOP_PAGE?[]:[{label:"Shop all Galaxy Tab",href:"/shop-galaxy-tab",small:1}])},
     {title:"Accessories",href:window.CX_SHOP_PAGE?undefined:ACC_PATH.samsung,items:accDepts("samsung")}]});
   G.push({label:"Used",gn:1,secs:[
-    {title:"Shop used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
+    {title:"Shop used",href:"/used",items:[{label:"Used iPhone",href:"/used-iphone"},{label:"Used Samsung",href:"/used-samsung"}]},
     {title:"More",items:[{label:"Trade in your phone",href:"/trade-in",small:1}]}]});
   const acc=groups().find(g=>g.label=="Accessories");
   if(acc)G.push({label:"Accessories",gn:1,accMenu:1,secs:acc.secs});
@@ -11814,7 +11823,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(seg=="gift-box")return{k:"gift"};
   if(seg=="bag")return{k:"bag"};
   if(seg=="checkout")return{k:"checkout"};
-  if(seg=="used-iphone")return{k:"used",b:"apple"};
+  if(seg=="used"||seg=="used-iphone")return{k:"used",b:"apple"};
   if(seg=="used-samsung")return{k:"used",b:"samsung"};
   if(seg.startsWith("buy-")){const m=models().find(x=>buySlug(x)==seg);if(m)return{k:"buy",m}}
   if(ACC_ECO[seg])return{k:"accs",eco:ACC_ECO[seg]};   // story page
@@ -11837,8 +11846,8 @@ function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceStat
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
   else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon. Pay on delivery.")}
   else if(r.k=="shopa"){renderShopA();if(r.d)setMeta("Shop "+DEV[r.d].name,`Every ${DEV[r.d].name} we have in stock right now, with prices and delivery anywhere in Lebanon.`);else setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
-  else if(r.k=="used"){if(r.b=="apple"&&opts.q&&opts.q.get("model")){const have=new Set(usedUnits("apple").map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U.apple.models=new Set(want);if(want.length)U.apple.open=true}
-    renderUsed(r.b);setMeta(r.b=="apple"?"Used iPhone":"Used Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
+  else if(r.k=="used"){if(opts.q&&opts.q.get("model")){const have=new Set(usedUnits(r.b).map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U[r.b].models=new Set(want)}
+    renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
   else if(r.k=="bag"){renderBag();setMeta("Bag","Review your bag. Delivery all over Lebanon, cash on delivery.")}
@@ -12182,14 +12191,43 @@ page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||
 page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
 /* ===================== used phones ===================== */
-const U={apple:{models:new Set(),conds:new Set(),st:new Set(),sort:"low",open:false},samsung:{line:"all",cond:"",st:"",sort:"low"}};
+const U={apple:{line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{line:"all",cond:"",st:"",sort:"low",models:new Set()}};
 const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
 const sorter=k=>k=="high"?(a,b)=>(b.p||0)-(a.p||0):k=="new"?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>(a.p||1e9)-(b.p||1e9);
 const unitKey=u=>`${u.m}|${u.c}|${u.st}|${u.cond}|${u.sim}`;
 const unitPic=(m,u)=>u.photos&&u.photos[0]||pic(m,u.c);
 function unitFacts(u){return [CONDS[u.cond]?CONDS[u.cond].label:"",u.bat?`Battery ${u.bat}%`:"Battery health on request",SIMS[u.sim]?SIMS[u.sim].label:""].filter(Boolean)}
-function renderUsed(b){page.className="cxpage cxp "+(b=="apple"?"up-a":"up-s");page.innerHTML=b=="apple"?usedAppleHTML():usedSamsungHTML()}
+function renderUsed(b){page.className="cxpage cxp up-u";page.innerHTML=usedPageHTML(b)}
+/* one Used page with Apple and Samsung as its two titles: /used and /used-iphone open Apple, /used-samsung opens Samsung */
+const usedLine=(b,m)=>b=="samsung"?(/Z (Fold|Flip)/.test(m.name)?"z":/Galaxy S\d/.test(m.name)?"s":/Galaxy A\d/.test(m.name)?"a":"other")
+  :(/\bAir\b/.test(m.name)?"air":(/iPhone (\d+)/.exec(m.name)||[])[1]||"other");
+function usedPageHTML(b){const st=U[b],all=usedUnits(b);
+  const lines=[...new Set(all.map(u=>usedLine(b,modelById(u.m))))];
+  const tabs=[["all",b=="samsung"?"All Galaxy":"All iPhone"]].concat(b=="samsung"?[["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]].filter(([v])=>lines.includes(v))
+    :lines.filter(v=>v!="other").sort((x,y)=>(y=="air"?17.5:+y)-(x=="air"?17.5:+x)).map(v=>[v,v=="air"?"iPhone Air":"iPhone "+v]));
+  if(st.line!="all"&&!lines.includes(st.line))st.line="all";
+  const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
+  const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||usedLine(b,m)==st.line)&&(!st.models.size||st.models.has(u.m))&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
+  const filtered=st.line!="all"||st.cond||st.st||st.models.size,who=b=="samsung"?"Galaxy":"iPhone";
+  return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us and graded honestly. Pay when it reaches you.</p>
+    <nav class="uv-brands" aria-label="Brand"><a href="/used-iphone"${b=="apple"?' aria-current="page"':""}>Apple</a><a href="/used-samsung"${b=="samsung"?' aria-current="page"':""}>Samsung</a></nav></header></div>
+  <div class="us-band"><div class="bp-wrap">
+    ${tabs.length>2?`<div class="us-series" role="tablist" aria-label="${who} models">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>`:""}
+    <div class="us-filters">
+      <label class="us-pill"><span class="sr">Condition</span><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Storage</span><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Sort</span><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <span class="us-count">${list.length} ${list.length==1?"phone":"phones"}</span>
+      ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
+    <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
+      <div class="us-pic"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
+      <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
+      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
+      <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
+      <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+      :`<div class="ua-empty"><b>No used ${who} ${filtered?"matches":"in stock"} right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="${b}">Message us</button></div>`}</div>
+  </div></div>`}
 function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
   const ms=[...new Set(all.map(u=>u.m))].map(modelById).sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name));
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
@@ -12235,12 +12273,12 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
       <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used Galaxy matches right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="samsung">Message us</button></div>`}</div>
   </div></div>`}
-function usedAct(a,b){const st=U.apple,ss=U.samsung;
+function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
   if(a=="uf"){const k=b.dataset.k,raw=b.dataset.v,v=k=="st"?+raw:raw;st[k].has(v)?st[k].delete(v):st[k].add(v)}
   else if(a=="ureset"){st.models.clear();st.conds.clear();st.st.clear()}
   else if(a=="ftog"){st.open=!st.open}
   else if(a=="sline"){ss.line=b.dataset.v}
-  else if(a=="sreset"){ss.line="all";ss.cond="";ss.st=""}
+  else if(a=="sreset"){ss.line="all";ss.cond="";ss.st="";ss.models.clear()}
   else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
@@ -12250,7 +12288,7 @@ function usedAct(a,b){const st=U.apple,ss=U.samsung;
   else return;
   const y=scrollY;renderUsed(cur.b);jump(y)}
 page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");if(!s||cur.k!="used")return;const a=s.dataset.act;
-  if(a=="usort")U.apple.sort=s.value;else if(a=="scond")U.samsung.cond=s.value;else if(a=="sst")U.samsung.st=s.value;else if(a=="ssort")U.samsung.sort=s.value;else return;
+  const us=U[cur.b]||U.samsung;if(a=="scond")us.cond=s.value;else if(a=="sst")us.st=s.value;else if(a=="ssort")us.sort=s.value;else return;
   const y=scrollY;renderUsed(cur.b);jump(y)});
 
 /* Apple's colour photos come from its image server; if that can't be reached, our own photo of the model stands in */
