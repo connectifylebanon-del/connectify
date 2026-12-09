@@ -39,7 +39,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:page(shop|shop-iphone|shop-ipad|shop-mac|bag|checkout|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all)",
+      "source": "/:page(shop|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|bag|checkout|trade-in|how-to-order|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all)",
       "destination": "/index.html"
     },
     {
