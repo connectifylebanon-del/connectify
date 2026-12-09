@@ -2087,6 +2087,7 @@ html.refract.gx-live .nav.lg{-webkit-backdrop-filter:blur(18px) saturate(1.6);ba
   .lp-basket .lp-art{height:auto;aspect-ratio:4/5}
   .lp-basket .lp-art::before{inset:0 0 auto 0;width:auto;height:16%;background:linear-gradient(180deg,#4E1422,rgba(78,20,34,0))}
   #lp-acc .lp-links{gap:6px 20px;font-size:15px}}
+.lp-strip[hidden]{display:none!important}
 .lp-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:-18px 0 clamp(28px,3.4vw,48px);font:400 17px/1.4 var(--lp-font)}
 .lp-links a{color:var(--lp-burgundy);text-decoration:none}.lp-links a::after{content:" \203A"}
 .lp-links a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -3096,7 +3097,8 @@ html:not([data-theme=light]) .gp-add[aria-pressed=true]{background:#3a1a20;color
     </div>
   </section>
 
-  <section class="lp-strip lp-strip4" aria-label="Accessories">
+  <!-- hidden for now (kept to bring back later): remove the hidden attribute to show it again -->
+  <section class="lp-strip lp-strip4" aria-label="Accessories" hidden>
     <img src="img/landing/acc-straps.webp" alt="Friends holding phones in colourful cases with straps" width="1100" height="786" loading="lazy" decoding="async">
     <img src="img/landing/acc-cases.webp" alt="Patterned phone cases" width="800" height="1200" loading="lazy" decoding="async">
     <img src="img/landing/acc-selfie.webp" alt="Taking a selfie with a cased phone" width="800" height="916" loading="lazy" decoding="async">
