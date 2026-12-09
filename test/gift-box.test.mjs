@@ -115,7 +115,8 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.deepEqual(await page.locator("#gpEco button").allInnerTexts(), ["Apple", "Samsung", "Others"]);
     for (const eco of ["samsung", "others", "apple"]) {
       await page.click(`#gpEco [data-v="${eco}"]`);
-      assert.ok(await page.evaluate(e => gbItems().length > 0 && gbItems().every(x => gpEcoOf(x.p) === e), eco), eco);
+      // each item belongs to this brand, and a product made for several brands only offers this brand's options here
+      assert.ok(await page.evaluate(e => gbItems().length > 0 && gbItems().every(x => gpIn(x, e) && (!isMix(x.p) || x.vs.every(o => famIn(o.v.t, famOfEco(e))))), eco), eco);
     }
     await page.click("#gpGo");
     await page.waitForFunction(() => location.pathname === "/checkout" && document.querySelector("#ckFormSlot #dfoot"));
