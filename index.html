@@ -9892,6 +9892,39 @@ if(window.PH_Q)PHI.forEach(p=>{const q=PH_Q[p.id.slice(2)];p.vars.forEach((v,i)=
   const cp=(window.CX_PHPHOTO||{})[p.id.slice(2)];if(cp){p.imgs=cp.concat(p.imgs);p.fl+="C"}});
 (window.CX_ITEMS||[]).forEach(a=>PHI.push({id:a[0],h:"",name:a[2],brand:a[3]||"",dept:a[4],sub:a[5],desc:a[6],c:a[7],imgs:a[8],opts:a[9],
   vars:a[10].map(v=>({t:v[0],p:v[1],cp:v[2]||0,ok:!!v[3],img:v[4],q:v[5]})),fits:a[11],fl:a[12],cx:1}));
+/* Apple's current iPad and MacBook line-up (apple.com, Dec 2026), listed on the site only: nothing is in the database.
+   No stock and no price here, so each page shows "Price on WhatsApp" until the owner sets a price in the admin. */
+const CX_ADD=(()=>{const X=(...ds)=>ds.reduce((a,d)=>a.flatMap(x=>d.map(y=>x.concat(y))),[[]]),D="2026-12-09";
+  const it=(id,name,dept,sub,imgs,opts,rows,desc)=>({id,h:"",name,brand:"Apple",dept,sub,desc,c:D,imgs,opts,fits:[],fl:"",cx:1,cxa:1,
+    vars:rows.map(r=>({t:r.join(" / "),p:null,cp:0,ok:false,img:"",q:0}))});
+  const wifi=["Wi-Fi","Wi-Fi + Cellular"];
+  return [
+  it("cx9001","iPad Pro M5","ipad","iPads",["cx:ipadpro_m4_1","cx:ipadpro_m4_2"],["Size","Color","Storage","Connectivity"],
+    X(["11-inch","13-inch"],["Space Black","Silver"],["256GB","512GB","1TB","2TB"],wifi),
+    "Apple M5 chip with a 10-core GPU (9-core CPU on 256GB and 512GB, 10-core CPU on 1TB and 2TB). Ultra Retina XDR display, 11-inch or 13-inch. Memory: 12GB on 256GB and 512GB, 16GB on 1TB and 2TB. Nano-texture glass is available on 1TB and 2TB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+  it("cx9002","iPad Air M4","ipad","iPads",["cx:off_apl_ipadair"],["Size","Color","Storage","Connectivity"],
+    X(["11-inch","13-inch"],["Space Gray","Starlight","Purple","Blue"],["128GB","256GB","512GB","1TB"],wifi),
+    "Apple M4 chip. Liquid Retina display, 11-inch or 13-inch. Storage from 128GB to 1TB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+  it("cx9003","iPad A16","ipad","iPads",["cx:off_apl_ipad"],["Color","Storage","Connectivity"],
+    X(["Blue","Silver","Pink","Yellow"],["128GB","256GB","512GB"],wifi),
+    "Apple A16 chip. 11-inch Liquid Retina display. Storage from 128GB to 512GB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+  it("cx9004","iPad mini A20 Pro","ipad","iPads",["cx:new_ipadmini"],["Color","Storage","Glass","Connectivity"],
+    X(["Starlight","Midnight"],["128GB","256GB","512GB"],["Standard glass","Nano-texture glass"],wifi).filter(r=>!(r[1]=="128GB"&&r[2]!="Standard glass")),
+    "Apple A20 Pro chip (5-core CPU on 128GB and 256GB, 6-core CPU on 512GB; 7-core GPU). 8.5-inch Super Retina XDR display. Nano-texture glass is available on 256GB and 512GB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+  it("cx9005","MacBook Neo","computing","Computer & storage",["cx:new_mbneo"],["Color","Storage"],
+    X(["Blush","Citrus","Indigo","Silver"],["256GB","512GB"]),
+    "13-inch Liquid Retina display. Four colors: Blush, Citrus, Indigo and Silver. 256GB or 512GB storage. Message us on WhatsApp for the price."),
+  it("cx9006","MacBook Air M5","computing","Computer & storage",["cx:new_mbair"],["Size","Color","Memory","Storage"],
+    X(["13-inch","15-inch"],["Starlight","Sky Blue","Midnight","Silver"],["16GB","24GB"],["512GB","1TB"]),
+    "Apple M5 chip with a 10-core CPU and 10-core GPU (the 13-inch with 16GB and 512GB has an 8-core GPU). 13-inch or 15-inch display. 16GB or 24GB memory, 512GB or 1TB storage. Message us on WhatsApp for the price."),
+  it("cx9007","MacBook Pro 14 & 16-inch","computing","Computer & storage",["cx:new_mbpro"],["Size","Chip","Color","Memory","Storage"],
+    [["14-inch","M6","16GB","1TB"],["14-inch","M6","24GB","1TB"],["14-inch","M6","32GB","1TB"],["14-inch","M5 Pro","24GB","1TB"],["14-inch","M5 Max","36GB","2TB"],
+     ["16-inch","M5 Pro","24GB","1TB"],["16-inch","M5 Max","36GB","2TB"]].flatMap(([s,c,m,g])=>["Space Black","Silver"].map(col=>[s,c,col,m,g])),
+    "Chips: M6 (12-core CPU, 12-core GPU, 14-inch only), M5 Pro (15-core CPU and 16-core GPU on 14-inch, 18-core CPU and 20-core GPU on 16-inch) and M5 Max (18-core CPU, 32-core GPU). Space Black or Silver. Nano-texture display available on the 14-inch M6. Message us on WhatsApp for the price.")]})();
+CX_ADD.forEach(p=>PHI.push(p));
+/* the store's own iPad Air M4 and "iPad Wifi" entries step aside on Shop iPad and in the menu while they're not in stock,
+   so the full models above aren't listed twice; once the admin has stock on them they show again */
+const CX_ADD_COVERS={cx167:1,cx245:1};
 /* store-set prices from the price list (cxprices.js); owner edits in admin still win */
 PHI.forEach(p=>{const q=(window.CX_PRICE||{})[p.id];if(q&&p.cx)p.vars.forEach((v,i)=>{if(v.p==null&&q[i]!=null)v.p=q[i]})});
 PHI.forEach(p=>{const d=(window.PH_DESC||{})[p.id.slice(2)];if(d&&!p.desc)p.desc=d});
@@ -10342,8 +10375,8 @@ function accDepts(eco){return accSecs(eco).map(sec=>({label:sec.title,cat:sec.ca
   .concat([{label:"Shop all "+ECO_NAME[eco]+" accessories",cat:"all",eco,dept:1,small:1}])}
 function navGroups(){const G=[];
   const iph=NEW_IPHONES.map(byId).filter(Boolean).map(m=>({label:m.name,href:navSlug(m)}));
-  const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id}));
-  const macs=storeItems().filter(x=>/^\s*(apple\s+)?mac\s?book/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id}));
+  const ipads=storeItems().filter(x=>x.dept=="ipad"&&/^ipad/i.test(x.name)&&(x.ok||x.p&&x.p.cxa)).map(x=>({label:x.name,pid:x.id}));
+  const macs=storeItems().filter(x=>/^\s*(apple\s+)?mac\s?book/i.test(x.name)&&(x.ok||x.p&&x.p.cxa)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Apple",gn:1,secs:[
     {title:"Shop iPhone",href:"/shop-iphone",items:iph.concat([{label:"Shop all iPhone",href:"/shop-iphone",small:1}])},
     {title:"iPad",href:window.CX_SHOP_PAGE?undefined:"/shop-ipad",items:(ipads.length?ipads:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]).concat(window.CX_SHOP_PAGE?[]:[{label:"Shop all iPad",href:"/shop-ipad",small:1}])},
@@ -12321,16 +12354,17 @@ function startProd(p,q){PR.p=p;const vi0=q&&q.get("v")!=null&&p.vars[+q.get("v")
 // device pages (iPad, Mac, Galaxy Tab): each option as a big box with its price, like the phone pages
 const devParts=v=>String(v.t||"").split(/ \/ |,\s*/).map(x=>x.trim()).filter(x=>x&&!/^(new|standard)$/i.test(x));
 const DEV_OPTN=[[/inch|"/i,"Size","Choose your size."],[/^\d+\s*gb\s*\/\s*\d+\s*(gb|tb)$/i,"Memory","RAM and storage."],[/^\d+\s*(gb|tb)\s*(ram)?$/i,"Storage","How much space do you need?"],
-  [/^(19|20)\d\d$/,"Year","Pick the model year."],[/gray|grey|silver|black|white|blue|gold|green|pink|purple|red|yellow|graphite|midnight|starlight|cream|mint|navy|titanium|space|beige|lavender/i,"Color","Pick your favorite."]];
+  [/^(19|20)\d\d$/,"Year","Pick the model year."],[/^wi-fi/i,"Connectivity","Wi-Fi or cellular."],[/glass$/i,"Glass","Standard or nano-texture."],[/^m\d/i,"Chip","Choose your chip."],[/gray|grey|silver|black|white|blue|gold|green|pink|purple|red|yellow|graphite|midnight|starlight|cream|mint|navy|titanium|space|beige|lavender/i,"Color","Pick your favorite."]];
 function devOptName(p,k,vals,n){const o=p.opts.length==n&&p.opts[k]?String(p.opts[k]):"";
   const g=DEV_OPTN.find(([rx])=>vals.every(x=>rx.test(x)));
   const nm=o&&!/^(title|option|choose)$/i.test(o)?o[0].toUpperCase()+o.slice(1):g?g[1]:"Option";
-  const hint=(DEV_OPTN.find(([,m])=>m.toLowerCase()==nm.toLowerCase())||g||[0,0,"Choose one."])[2];return [nm,hint]}
+  const hint=nm=="Memory"&&!vals.some(v=>v.includes("/"))?"How much memory?":(DEV_OPTN.find(([,m])=>m.toLowerCase()==nm.toLowerCase())||g||[0,0,"Choose one."])[2];return [nm,hint]}
 function devTilePrice(p,js){const ps=js.map(j=>phV(p,j)).filter(v=>v.ok&&v.p!=null).map(v=>v.p).sort((a,b)=>a-b);
   return !ps.length?"Price on WhatsApp":ps[0]==ps[ps.length-1]?money(ps[0]):"From "+money(ps[0])}
 function devOptsHTML(p,vi){if(p.vars.length<2)return"";
+  const priced=p.vars.some((_,j)=>{const v=phV(p,j);return v.ok&&v.p!=null});   // no prices at all: the boxes stay clean, the page already says the price is on WhatsApp
   const all=p.vars.map((v,i)=>({i,pt:devParts(phV(p,i))})),n=all[0].pt.length,cur=all[vi]||all[0];
-  const tile=(j,label,pr,on)=>`<button type="button" class="bp-tile bp-row" data-ppv="${j}" aria-pressed="${on}"><span><b>${esc(label)}</b></span><span class="bp-pr">${pr}</span></button>`;
+  const tile=(j,label,pr,on)=>`<button type="button" class="bp-tile bp-row" data-ppv="${j}" aria-pressed="${on}"><span><b>${esc(label)}</b></span>${priced?`<span class="bp-pr">${pr}</span>`:""}</button>`;
   if(!n||all.some(x=>x.pt.length!=n))   // options that don't line up: one box per option
     return `<section class="pp-dopt"><h2><b>Model.</b> Choose yours.</h2><div class="bp-tiles">${all.map(x=>tile(x.i,x.pt.join(", ")||phV(p,x.i).t||p.name,devTilePrice(p,[x.i]),x.i==vi)).join("")}</div></section>`;
   return Array.from({length:n},(_,k)=>{const vals=[...new Set(all.map(x=>x.pt[k]))],[nm,hint]=devOptName(p,k,vals,n);
@@ -12561,14 +12595,14 @@ function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.
 const famName=f=>f.map(x=>x.name).join(" & ");
 function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=cur.d?shopDHTML(cur.d):shopAHTML()}
 /* ---------- Shop iPad and Shop Mac: the Shop iPhone page for what we have in stock, each card opens its product page ---------- */
-const DEV={ipad:{name:"iPad",path:"/shop-ipad",is:x=>x.dept=="ipad"&&/^\s*ipad/i.test(x.name),
+const DEV={ipad:{name:"iPad",path:"/shop-ipad",all:true,is:x=>x.dept=="ipad"&&/^\s*ipad/i.test(x.name),
     acc:x=>/\b(ipad|apple pencil)\b/i.test(x.name)||x.sub=="iPad & tablet"&&ecoOf(x).has("apple"),accH:"<b>iPad essentials.</b> Cases, keyboards and pencils."},
-  mac:{name:"Mac",path:"/shop-mac",is:x=>/^\s*(apple\s+)?(mac\s?book|imac|mac\s?mini|mac\s?studio)/i.test(x.name),
+  mac:{name:"Mac",path:"/shop-mac",all:true,is:x=>/^\s*(apple\s+)?(mac\s?book|imac|mac\s?mini|mac\s?studio)/i.test(x.name),
     acc:x=>/\b(mac\s?book|laptop)\b/i.test(x.name),accH:"<b>Mac essentials.</b> Cases, stands and power."},
   tab:{name:"Galaxy Tab",path:"/shop-galaxy-tab",all:true,is:x=>x.dept=="ipad"&&/^\s*(samsung\s+)?galaxy\s*tab/i.test(x.name),
     acc:x=>ecoOf(x).has("samsung")&&(x.sub=="iPad & tablet"||/\b(tab\s?a?\d+|galaxy\s*tab|tablet)\b/i.test(x.name)),accH:"<b>Galaxy Tab essentials.</b> Cases, screen protectors and pens."}};
 const devOf=p=>Object.keys(DEV).find(k=>DEV[k].is(p))||null;
-const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&(x.ok||DEV[d].all)&&!phHidden(x.p)).sort((a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&(x.ok||DEV[d].all&&!CX_ADD_COVERS[x.id])&&!phHidden(x.p)).sort((a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
 function devCard(x){const p=x.p,i=accPic(p),vok=phVars(p).filter(v=>v.ok),vs=vok.length?vok:phVars(p),pr=vok.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b)[0];   // nothing said about stock: a model not in stock just has no price
   const parts=vs.map(v=>String(v.t||"").split(/ \/ |,\s*/).map(x=>x.trim()).filter(x=>x&&!/^(new|standard)$/i.test(x)));
   const spec=parts.some(x=>x.length>1)?parts[0].map((_,k)=>[...new Set(parts.map(x=>x[k]).filter(Boolean))].join(", ")).join(" · ")   // one line per choice: sizes · colors · storage
