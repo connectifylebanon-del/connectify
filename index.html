@@ -2059,7 +2059,7 @@ html.refract.gx-live .nav.lg{-webkit-backdrop-filter:blur(18px) saturate(1.6);ba
 .gx-offer{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(56px,7vw,110px) 20px clamp(64px,8vw,120px);margin:0;color:#fff;font-family:var(--lp-font);
   background:radial-gradient(80% 70% at 0% 100%,#4a1626 0%,#2a0d17 32%,#0c0609 62%,#050505 100%);overflow:hidden}
 .gx-otitle{font:400 clamp(44px,6.6vw,104px)/1.02 var(--lp-font);letter-spacing:-.02em;margin:0 0 clamp(36px,5vw,72px)}
-.gx-obox{width:min(40vw,480px);height:auto;border-radius:5px;box-shadow:0 2px 0 rgba(255,255,255,.04),0 46px 70px -24px rgba(0,0,0,.85)}
+.gx-obox{width:min(44vw,540px);height:auto}   /* the photo carries its own shadow */
 .gx-oprice{font:400 clamp(20px,1.8vw,28px)/1 var(--lp-font);margin:clamp(24px,3vw,40px) 0 20px}
 .gx-offer .lp-btn{background:#fff;color:#111}
 @media (max-width:640px){.gx-obox{width:82vw}}
@@ -2075,6 +2075,18 @@ html.refract.gx-live .nav.lg{-webkit-backdrop-filter:blur(18px) saturate(1.6);ba
 /* phones show the three photos the way desktop does: square corners, edge to edge, no gaps */
 @media (max-width:640px){.lp-strip3{grid-template-columns:repeat(3,1fr);gap:0!important;padding:0!important;overflow:visible}
   .lp-strip3 img{flex:none;width:100%;height:auto;aspect-ratio:3/4;border-radius:0!important;object-fit:cover}}
+.lp-basket{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#4E1422;color:#fff;min-height:clamp(440px,46vw,700px)}
+.lp-basket .lp-copy{padding:clamp(36px,4vw,64px) clamp(28px,6%,96px)}
+.lp-basket h3{font:500 clamp(30px,3.2vw,52px)/1.08 var(--lp-font);letter-spacing:-.02em;margin:0 0 16px;color:#fff}
+.lp-basket p{color:rgba(255,255,255,.78);margin-bottom:30px}
+.lp-basket .lp-btn{background:#fff;color:#3a0f1a}
+.lp-basket .lp-art{height:100%;min-height:inherit;position:relative;overflow:hidden}
+.lp-basket .lp-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.lp-basket .lp-art::before{content:"";position:absolute;inset:0 auto 0 0;width:18%;z-index:1;background:linear-gradient(90deg,#4E1422,rgba(78,20,34,0))}
+@media (max-width:760px){.lp-basket{grid-template-columns:1fr;min-height:0}.lp-basket .lp-copy{text-align:center;padding:40px 28px 32px}.lp-basket .lp-copy p{margin-inline:auto}
+  .lp-basket .lp-art{height:auto;aspect-ratio:4/5}
+  .lp-basket .lp-art::before{inset:0 0 auto 0;width:auto;height:16%;background:linear-gradient(180deg,#4E1422,rgba(78,20,34,0))}
+  #lp-acc .lp-links{gap:6px 20px;font-size:15px}}
 .lp-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:-18px 0 clamp(28px,3.4vw,48px);font:400 17px/1.4 var(--lp-font)}
 .lp-links a{color:var(--lp-burgundy);text-decoration:none}.lp-links a::after{content:" \203A"}
 .lp-links a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -3009,15 +3021,15 @@ html:not([data-theme=light]) .gp-add[aria-pressed=true]{background:#3a1a20;color
 
 <section class="gx-offer" aria-labelledby="gxOfferTitle">
   <h2 class="gx-otitle" id="gxOfferTitle">Christmas Gift Box</h2>
-  <img class="gx-obox" src="img/landing/box-front-cut.webp" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1488" height="1096" loading="lazy" decoding="async">
+  <img class="gx-obox" src="img/landing/box-front-cut.webp?v=2" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1500" height="1149" loading="lazy" decoding="async">
   <p class="gx-oprice">Starting $79</p>
   <button class="lp-btn gx-obtn" type="button" data-giftbox="">Customize</button>
 </section>
 
 <div class="lp" id="landing">
   <section class="lp-strip lp-strip3" aria-label="The gift box">
-    <img src="img/landing/box-snow.webp" alt="Three Connectify gift boxes in the snow" width="960" height="1192" loading="lazy" decoding="async">
-    <img src="img/landing/box-studio.webp" alt="The Connectify gift box in its Merry &amp; Connected band" width="960" height="1192" loading="lazy" decoding="async">
+    <img src="img/landing/box-snow.webp?v=2" alt="Three Connectify gift boxes in the snow" width="960" height="1191" loading="lazy" decoding="async">
+    <img src="img/landing/box-studio.webp?v=2" alt="The Connectify gift box in its Merry &amp; Connected band" width="960" height="1191" loading="lazy" decoding="async">
     <img src="img/landing/box-held.webp" alt="The Connectify gift box in its Merry &amp; Connected band, held in hand" width="960" height="1280" loading="lazy" decoding="async">
   </section>
 
@@ -3068,6 +3080,19 @@ html:not([data-theme=light]) .gp-add[aria-pressed=true]{background:#3a1a20;color
       <img src="img/landing/galaxy-used-fan.webp" alt="Used Galaxy phones: Galaxy S25, Z Flip and S25 Ultra" width="1100" height="360" loading="lazy" decoding="async">
       <p>Every used Galaxy is checked by us and graded honestly, so your budget goes further.</p>
       <a class="lp-btn" href="/used-samsung">Explore</a>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="lp-acc" aria-labelledby="lpAcc">
+    <h2 class="lp-h" id="lpAcc">Accessories</h2>
+    <p class="lp-links"><a href="/apple-accessories">Apple accessories</a><a href="/samsung-accessories">Samsung accessories</a><a href="/accessories">More accessories</a></p>
+    <div class="lp-card lp-basket">
+      <div class="lp-copy">
+        <h3>Fill your basket.</h3>
+        <p>Cases, chargers, bands and more for every phone. Pick what you love and we deliver it anywhere in Lebanon.</p>
+        <a class="lp-btn" href="/apple-accessories">Shop accessories</a>
+      </div>
+      <div class="lp-art"><img src="img/landing/acc-basket.webp" alt="Three phone cases in burgundy, pink and black in a shopping basket" width="1200" height="1490" loading="lazy" decoding="async"></div>
     </div>
   </section>
 
@@ -11826,7 +11851,7 @@ function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
 <p class="gp-lead">Pick what goes inside: chargers, cables, audio, cases, watches and more. We bring it all together in the Connectify gift box, with your card inside.</p><p class="gp-from">From $${GIFT_MIN}</p>
 <div class="gp-ctas"><a class="cxb gp-white" href="#gpBuild">Start building</a>${st.length?`<a class="cxb gp-ghost" href="#gpStarters">See starter boxes</a>`:""}</div></div>
-<div class="gp-art"><img src="img/landing/box-front-cut.webp" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1488" height="1096"></div></div>
+<div class="gp-art"><img src="img/landing/box-front-cut.webp?v=2" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1500" height="1149"></div></div>
 <ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. Make it personal</b><span>Their name and a card message</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon. Pay on delivery.</span></li></ol></section>
 <nav class="gp-sub" aria-label="On this page"><div class="bp-wrap">${st.length?`<a href="#gpStarters">Starter boxes</a>`:""}<a href="#gpBuild">Build your own</a><a href="#gpPersonal">Make it personal</a><a href="#gpDelivery">Delivery</a></div></nav>
 ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap"><h2><b class="acc">Starter boxes.</b> Not sure where to begin?</h2><p class="gp-note">Start from a box we put together, then swap anything you like.</p>
