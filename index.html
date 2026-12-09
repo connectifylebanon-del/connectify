@@ -2718,6 +2718,10 @@ html[data-theme=light] .pp-main img{mix-blend-mode:multiply}   /* product photos
 .pp-noprice{font-size:16px;font-weight:300;color:var(--c-mute)}
 .pp-off{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font-size:12px;vertical-align:middle}
 .pp-opt{margin-bottom:22px}
+.pp-dopt{margin:24px 0 26px}.pp-dopt+.pp-dopt{margin-top:0}
+.pp-dopt h2{margin:0 0 14px;font:600 20px/1.25 var(--lp-font);letter-spacing:-.01em;color:var(--c-mute)}
+.pp-dopt h2 b{color:var(--c-ink);font-weight:600}
+.pp-dopt .bp-tiles{gap:10px}.pp-dopt .bp-row{min-height:64px}
 .pp-opt h2,.pp-sec h2{margin:0 0 10px;font:500 15px var(--lp-font);color:var(--c-ink)}
 .pp-opt h2 span{font-weight:300;color:var(--c-mute);margin-left:6px}
 .pp-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -2829,6 +2833,10 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
 .gp-build{display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,48px);align-items:flex-start}
 .gp-pick{flex:999 1 560px;min-width:0}
 .gp-search input{width:100%;height:48px;border:1px solid var(--c-line);border-radius:12px;padding:0 18px;font:300 16px var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
+.gp-eco{display:inline-flex;gap:4px;padding:4px;margin:16px 0 0;border-radius:999px;background:var(--c-tile,#F5F5F7)}
+.gp-eco button{min-height:36px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--c-mute);font:500 14px var(--lp-font);cursor:pointer}
+.gp-eco button[aria-pressed=true]{background:var(--c-bg);color:var(--c-ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#gpPersonal[hidden]{display:none!important}
 .gp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}
 .gp-chip{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font:400 13px var(--lp-font);cursor:pointer}
 .gp-chip[aria-pressed=true]{background:var(--c-ink);color:var(--c-bg);border-color:var(--c-ink);font-weight:500}
@@ -10156,7 +10164,8 @@ function renderCart(){
    Accessories only (no phones, iPads or laptops), in stock with a price, at least $79 in the box.
    "Continue" fills the normal cart with a gift-box line plus the chosen products, then opens the usual checkout:
    name, phone, area, address, then the order is saved and sent on WhatsApp like any other. */
-const GB={sel:[],dept:"",q:"",shown:24,open:false};
+const GB={sel:[],dept:"",eco:"",q:"",shown:24,open:false};
+const gpEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};   // Apple / Samsung / Others filter
 const GB_PREFIX="🎁 In the gift box · ";
 function giftLaptopName(n){return /\b(macbook|laptop|notebook|thinkpad|ideapad|vivobook|zenbook|chromebook|elitebook|probook|inspiron)\b|\blenovo\b.*\b(i[3579]|t\d{3})\b/i.test(n||"")
   &&!/\b(stand|riser|sleeve|bag|case|cover|charger|adapter|hub|cool(?:ing|er)|holder|mount|keyboard|mouse|skin|protector|cable|dock|pad)\b/i.test(n||"")}
@@ -10173,6 +10182,7 @@ const gbHas=(p,vi)=>GB.sel.some(x=>x.p===p&&(vi==null||x.vi===vi));
 function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
   let xs=giftCatalog();
+  if(GB.eco)xs=xs.filter(x=>gpEcoOf(x.p)==GB.eco);
   if(GB.dept)xs=xs.filter(x=>x.p.dept==GB.dept);
   if(words.length)xs=xs.filter(x=>{const s=(x.p.name+" "+x.p.brand+" "+x.p.sub).toLowerCase();return words.every(w=>s.includes(w))});
   // photos first, then the newest
@@ -11856,26 +11866,30 @@ function giftHTML(){const st=gpStarters();
 <p class="gp-lead">Pick what goes inside: chargers, cables, audio, cases, watches and more. We bring it all together in the Connectify gift box, with your card inside.</p><p class="gp-from">From $${GIFT_MIN}</p>
 <div class="gp-ctas"><a class="cxb gp-white" href="#gpBuild">Start building</a>${st.length?`<a class="cxb gp-ghost" href="#gpStarters">See starter boxes</a>`:""}</div></div>
 <div class="gp-art"><img src="img/landing/box-front-cut.webp?v=2" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1500" height="1149"></div></div>
-<ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. Make it personal</b><span>Their name and a card message</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon. Pay on delivery.</span></li></ol></section>
-<nav class="gp-sub" aria-label="On this page"><div class="bp-wrap">${st.length?`<a href="#gpStarters">Starter boxes</a>`:""}<a href="#gpBuild">Build your own</a><a href="#gpPersonal">Make it personal</a><a href="#gpDelivery">Delivery</a></div></nav>
+<ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. We wrap it</b><span>In the Connectify gift box</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon. Pay on delivery.</span></li></ol></section>
+<nav class="gp-sub" aria-label="On this page"><div class="bp-wrap">${st.length?`<a href="#gpStarters">Starter boxes</a>`:""}<a href="#gpBuild">Build your own</a><a href="#gpDelivery">Delivery</a></div></nav>
 ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap"><h2><b class="acc">Starter boxes.</b> Not sure where to begin?</h2><p class="gp-note">Start from a box we put together, then swap anything you like.</p>
 <div class="gp-starters">${st.map((s,k)=>`<article class="gp-starter"><p class="gp-count">${s.xs.length} items</p><h3>${esc(s.n)}</h3><div class="gp-thumbs">${s.xs.slice(0,4).map(x=>`<span>${gpPic(x.p)}</span>`).join("")}</div><p class="gp-list">${s.xs.map(x=>esc(x.p.name)).join(" · ")}</p><div class="gp-sfoot"><b>${money(s.total)}</b><button type="button" class="gp-link" data-act="gp-starter" data-v="${k}">Start with this box</button></div></article>`).join("")}</div></div></section>`:""}
 <section class="gp-band" id="gpBuild"><div class="bp-wrap"><h2><b>Build your own.</b> Fill it with what they love.</h2><div class="gp-build"><div class="gp-pick">
 <label class="gp-search"><span class="sr">Search accessories</span><input id="gpQ" type="search" placeholder="Search: AirPods case, power bank…" autocomplete="off" value="${esc(GB.q)}"></label>
-<div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
+<div class="gp-eco" id="gpEco" role="group" aria-label="Brand"></div><div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
 <aside class="gp-box" aria-label="Your gift box"><img src="img/landing/box-three-quarter.webp" alt="" width="1400" height="1050" loading="lazy"><div class="gp-boxh"><h3>Your box</h3><span id="gpCount"></span></div>
 <div class="gp-meter" id="gpMeter"><div><i id="gpBar"></i></div><p id="gpMeterTxt" aria-live="polite"></p></div><ul class="gp-sel" id="gpSel"></ul>
-<div class="gp-tot"><span>Box total</span><b id="gpTotal"></b></div><a class="cxb gp-dark" href="#gpPersonal">Next: make it personal</a></aside></div></div></section>
-<section class="gp-band gp-alt" id="gpPersonal"><div class="bp-wrap gp-pers"><div class="gp-form"><h2><b>Make it personal.</b> Who is it for?</h2>
+<div class="gp-tot"><span>Box total</span><b id="gpTotal"></b></div><a class="cxb gp-dark" href="#gpReview">Next: review your box</a></aside></div></div></section>
+<!-- "Make it personal" is hidden for now: remove hidden to bring it back (and its link, step and button text) -->
+<section class="gp-band gp-alt" id="gpPersonal" hidden><div class="bp-wrap gp-pers"><div class="gp-form"><h2><b>Make it personal.</b> Who is it for?</h2>
 <label>Who is it for?<input id="gpFor" maxlength="40" placeholder="e.g. My brother Karim" autocomplete="off" value="${esc(GPF.forWho)}"></label>
 <label>Card message <small>(optional, up to 160 characters)</small><textarea id="gpMsg" maxlength="160" rows="3" placeholder="Merry Christmas!">${esc(GPF.card)}</textarea></label>
 <p class="gp-note">You see the card as it goes in the box.</p></div>
 <div class="gp-cardw"><img src="img/cx/giftbox-sleeve.webp" alt="" loading="lazy"><div class="gp-card"><p class="gp-cfor" id="gpCardFor"></p><p class="gp-cmsg" id="gpCardMsg"></p><p class="gp-csig">Connectify · Merry &amp; Connected</p></div></div></div></section>
-<section class="gp-band" aria-labelledby="gpSumT"><div class="bp-wrap"><div class="gp-sum"><div><h2 id="gpSumT"></h2><p id="gpSumLine"></p></div>
+<section class="gp-band" id="gpReview" aria-labelledby="gpSumT"><div class="bp-wrap"><div class="gp-sum"><div><h2 id="gpSumT"></h2><p id="gpSumLine"></p></div>
 <div class="gp-sumr"><b id="gpSumTotal"></b><button type="button" class="cxb gp-dark" id="gpGo" data-act="gp-go"></button><p>Next: your name, phone and address. We confirm on WhatsApp, and you pay on delivery.</p></div></div></div></section>
 <section class="gp-band gp-last" id="gpDelivery" aria-label="Delivery and payment"><div class="bp-wrap gp-info"><div><b>Delivery all over Lebanon</b><span>Wrapped in the Connectify gift box.</span></div><div><b>Cash on delivery</b><span>Check it first, then pay.</span></div><div><b>Confirmed on WhatsApp</b><span>Prices and real photos are confirmed before anything is delivered.</span></div></div></section>
 <div class="gp-bar" aria-label="Your gift box total"><div class="gp-barm"><div><i id="gpBar2"></i></div></div><div class="gp-barr"><div><b id="gpBarTot"></b><small id="gpBarTxt"></small></div><button type="button" class="cxb gp-dark" id="gpGo2" data-act="gp-go"></button></div></div>`}
-function gpRenderChips(){const all=giftCatalog(),n=d=>all.filter(x=>!d||x.p.dept==d).length;const box=$i("gpChips");if(!box)return;
+const GP_ECO=[["","All"],["apple","Apple"],["samsung","Samsung"],["others","Others"]];
+function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpEcoOf(x.p)==GB.eco),n=d=>all.filter(x=>!d||x.p.dept==d).length;const box=$i("gpChips");if(!box)return;
+  if(GB.dept&&!n(GB.dept))GB.dept="";
+  const eb=$i("gpEco");if(eb)eb.innerHTML=GP_ECO.map(([e,l])=>`<button type="button" data-act="gp-eco" data-v="${e}" aria-pressed="${GB.eco==e}">${l}</button>`).join("");
   box.innerHTML=[["","All"]].concat(PH.depts.filter(([d])=>n(d)>0)).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
 function gpRenderGrid(){const g=$i("gpGrid");if(!g)return;const xs=gbItems(),show=xs.slice(0,GB.shown);
   g.innerHTML=show.length?show.map(gpCard).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
@@ -11908,9 +11922,10 @@ function giftAct(a,b){const v=b.dataset.v;
     gpRenderGrid();gpRenderBox();return}
   if(a=="gp-rm"){GB.sel.splice(+v,1);gpRenderGrid();gpRenderBox();return}
   if(a=="gp-dept"){GB.dept=v;GB.shown=24;gpRenderChips();gpRenderGrid();return}
+  if(a=="gp-eco"){GB.eco=v;GB.shown=24;gpRenderChips();gpRenderGrid();return}
   if(a=="gp-more"){GB.shown+=24;gpRenderGrid();return}
   if(a=="gp-starter"){const s=gpStarters()[+v];if(!s)return;GB.sel.length=0;s.xs.forEach(x=>GB.sel.push({p:x.p,vi:x.vi}));
-    GB.dept="";GB.q="";const qi=$i("gpQ");if(qi)qi.value="";gpRenderChips();gpRenderGrid();gpRenderBox();gpScrollTo("gpBuild");return}
+    GB.dept="";GB.eco="";GB.q="";const qi=$i("gpQ");if(qi)qi.value="";gpRenderChips();gpRenderGrid();gpRenderBox();gpScrollTo("gpBuild");return}
   if(a=="gp-go"){if(!gpReady()){gpScrollTo("gpBuild");return}gbCheckout(GPF.forWho,GPF.card)}}
 let gpQt=0;
 page.addEventListener("input",e=>{if(cur.k!="gift")return;const t=e.target;
@@ -12303,6 +12318,26 @@ page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return
 const PR={p:null,sel:[],photo:0};
 function startProd(p,q){PR.p=p;const vi0=q&&q.get("v")!=null&&p.vars[+q.get("v")]?+q.get("v"):phVars(p).findIndex(v=>v.ok);
   PR.sel=(p.vars[vi0<0?0:vi0].t||"").split(" / ").filter(Boolean);PR.photo=0}
+// device pages (iPad, Mac, Galaxy Tab): each option as a big box with its price, like the phone pages
+const devParts=v=>String(v.t||"").split(/ \/ |,\s*/).map(x=>x.trim()).filter(x=>x&&!/^(new|standard)$/i.test(x));
+const DEV_OPTN=[[/inch|"/i,"Size","Choose your size."],[/^\d+\s*gb\s*\/\s*\d+\s*(gb|tb)$/i,"Memory","RAM and storage."],[/^\d+\s*(gb|tb)\s*(ram)?$/i,"Storage","How much space do you need?"],
+  [/^(19|20)\d\d$/,"Year","Pick the model year."],[/gray|grey|silver|black|white|blue|gold|green|pink|purple|red|yellow|graphite|midnight|starlight|cream|mint|navy|titanium|space|beige|lavender/i,"Color","Pick your favorite."]];
+function devOptName(p,k,vals,n){const o=p.opts.length==n&&p.opts[k]?String(p.opts[k]):"";
+  const g=DEV_OPTN.find(([rx])=>vals.every(x=>rx.test(x)));
+  const nm=o&&!/^(title|option|choose)$/i.test(o)?o[0].toUpperCase()+o.slice(1):g?g[1]:"Option";
+  const hint=(DEV_OPTN.find(([,m])=>m.toLowerCase()==nm.toLowerCase())||g||[0,0,"Choose one."])[2];return [nm,hint]}
+function devTilePrice(p,js){const ps=js.map(j=>phV(p,j)).filter(v=>v.ok&&v.p!=null).map(v=>v.p).sort((a,b)=>a-b);
+  return !ps.length?"Price on WhatsApp":ps[0]==ps[ps.length-1]?money(ps[0]):"From "+money(ps[0])}
+function devOptsHTML(p,vi){if(p.vars.length<2)return"";
+  const all=p.vars.map((v,i)=>({i,pt:devParts(phV(p,i))})),n=all[0].pt.length,cur=all[vi]||all[0];
+  const tile=(j,label,pr,on)=>`<button type="button" class="bp-tile bp-row" data-ppv="${j}" aria-pressed="${on}"><span><b>${esc(label)}</b></span><span class="bp-pr">${pr}</span></button>`;
+  if(!n||all.some(x=>x.pt.length!=n))   // options that don't line up: one box per option
+    return `<section class="pp-dopt"><h2><b>Model.</b> Choose yours.</h2><div class="bp-tiles">${all.map(x=>tile(x.i,x.pt.join(", ")||phV(p,x.i).t||p.name,devTilePrice(p,[x.i]),x.i==vi)).join("")}</div></section>`;
+  return Array.from({length:n},(_,k)=>{const vals=[...new Set(all.map(x=>x.pt[k]))],[nm,hint]=devOptName(p,k,vals,n);
+    return `<section class="pp-dopt"><h2><b>${esc(nm)}.</b> ${esc(hint)}</h2><div class="bp-tiles">${vals.map(val=>{
+      const same=all.filter(x=>x.pt[k]==val),want=cur.pt.slice();want[k]=val;
+      const exact=same.find(x=>x.pt.every((y,m)=>y==want[m]));   // this choice with the others kept; if that combination doesn't exist, the lowest price for it
+      return tile((exact||same[0]).i,val,devTilePrice(p,exact?[exact.i]:same.map(x=>x.i)),cur.pt[k]==val)}).join("")}</div></section>`}).join("")}
 function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),ok=v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi,inBag=cartHas(key);
   const eco=accEcoOf(p),T=ACC_TXT[eco];
   let pics=p.imgs.filter(phAvail);if(!pics.length)pics=p.imgs.slice(0,1).filter(hasImg);
@@ -12316,7 +12351,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const fits=(p.fits||[]).map(id=>(modelById(id)||{}).name).filter(Boolean);
   const desc=(phO(p.id)||{}).desc??p.desc;
-  const dv=devOf(p);
+  const dv=devOf(p),dopts=dv?devOptsHTML(p,vi):"";
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&x.ok&&ecoHas(x,eco)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
     <nav class="pp-crumbs" aria-label="Breadcrumb">${dv?`<a href="${DEV[dv].path}">Shop ${esc(DEV[dv].name)}</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span>`
@@ -12328,7 +12363,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
         ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
-        ${opts}
+        ${dv?dopts:opts}
         ${dv?"":`<p class="pp-stock ${ok?"ok":""}">${ok?"In stock":"Not in stock right now"}</p>`}
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
           :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
@@ -12339,6 +12374,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
 page.addEventListener("click",e=>{if(cur.k!="prod"||!PR.p)return;const p=PR.p;
   const im=e.target.closest("[data-ppimg]");if(im){PR.photo=+im.dataset.ppimg;const y=scrollY;renderProd();jump(y);return}
+  const dt=e.target.closest("[data-ppv]");if(dt){PR.sel=(p.vars[+dt.dataset.ppv].t||"").split(" / ");PR.photo=0;const y=scrollY;renderProd();jump(y);return}
   const o=e.target.closest("[data-ppo]");if(o){const k=+o.dataset.ppo;PR.sel[k]=o.dataset.v;
     if(phVarIdx(p,PR.sel)<0){const j=p.vars.findIndex(v=>(v.t||"").split(" / ")[k]==o.dataset.v);if(j>=0)PR.sel=(p.vars[j].t||"").split(" / ")}
     PR.photo=0;const y=scrollY;renderProd();jump(y);return}

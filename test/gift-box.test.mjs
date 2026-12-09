@@ -108,14 +108,20 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.ok(total >= 79, String(total));
     assert.equal(await page.locator("#gpGo").isDisabled(), false);
     assert.match(await page.locator("#gpMeterTxt").innerText(), /ready/);
-    await page.fill("#gpFor", "Lina <b>");
-    await page.fill("#gpMsg", "Merry Christmas ❤️");
-    assert.equal(await page.locator("#gpCardFor").innerText(), "FOR LINA <B>", "the card preview shows the name as text");
+    // "Make it personal" (name and card message) is hidden on the page for now
+    assert.equal(await page.locator("#gpPersonal").isVisible(), false);
+    assert.equal(await page.locator('a[href="#gpPersonal"]').count(), 0);
+    // the Apple / Samsung / Others filter narrows the list and All brings everything back
+    const allCount = await page.evaluate(() => gbItems().length);
+    await page.click('#gpEco [data-v="samsung"]');
+    assert.ok(await page.evaluate(n => gbItems().length > 0 && gbItems().length < n && gbItems().every(x => gpEcoOf(x.p) === "samsung"), allCount));
+    await page.click('#gpEco [data-v=""]');
+    assert.equal(await page.evaluate(() => gbItems().length), allCount);
     await page.click("#gpGo");
     await page.waitForFunction(() => location.pathname === "/checkout" && document.querySelector("#ckFormSlot #dfoot"));
     const cart = await page.evaluate(() => cart.map(i => ({kind: i.kind, title: i.title, detail: i.detail, price: i.price, gift: !!i.gift})));
     assert.equal(cart[0].kind, "gift");
-    assert.match(cart[0].detail, /For: Lina <b> · Card: “Merry Christmas ❤️”/);
+    assert.doesNotMatch(cart[0].detail, /For:|Card:/);
     assert.ok(cart.slice(1).every(i => i.kind === "ph" && i.gift && i.detail.startsWith("🎁 In the gift box · ")));
     assert.equal(cart.slice(1).reduce((s, i) => s + i.price, 0), total);
     assert.equal(await page.locator("#items b").first().innerHTML(), "🎁 Connectify gift box");
