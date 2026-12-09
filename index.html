@@ -10341,7 +10341,7 @@ function navGroups(){const G=[];
     {title:"Accessories",href:window.CX_SHOP_PAGE?undefined:ACC_PATH.apple,items:accDepts("apple")}]});
   const sph=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&isNewS(m)).sort((a,b)=>b.year-a.year).map(m=>({label:m.name,href:navSlug(m)}))
     .concat(storeItems().filter(x=>x.dept=="more"&&x.sub=="Phones"&&/^galaxy/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id})));
-  const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)&&x.ok).map(x=>({label:x.name,pid:x.id}));
+  const tabs=storeItems().filter(x=>x.dept=="ipad"&&/galaxy\s*tab/i.test(x.name)&&!phHidden(x.p)).map(x=>({label:x.name,pid:x.id}));
   G.push({label:"Samsung",gn:1,secs:[
     {title:"Phones",href:(()=>{const s1=allModels().filter(m=>brandOf(m)=="samsung"&&!m.custom&&/Galaxy S\d/.test(m.name)).sort((a,b)=>b.year-a.year)[0];return s1?navSlug(s1):"/buy-galaxy-z-flip8"})(),items:sph},
     {title:"Tablets",href:window.CX_SHOP_PAGE?undefined:"/shop-galaxy-tab",items:(tabs.length?tabs:[{label:"Ask us on WhatsApp",href:"https://wa.me/"+WA_NUM,small:1}]).concat(window.CX_SHOP_PAGE?[]:[{label:"Shop all Galaxy Tab",href:"/shop-galaxy-tab",small:1}])},
@@ -12329,7 +12329,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
         ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
         ${opts}
-        <p class="pp-stock ${ok?"ok":""}">${ok?"In stock":"Not in stock right now"}</p>
+        ${dv?"":`<p class="pp-stock ${ok?"ok":""}">${ok?"In stock":"Not in stock right now"}</p>`}
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
           :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
@@ -12529,11 +12529,11 @@ const DEV={ipad:{name:"iPad",path:"/shop-ipad",is:x=>x.dept=="ipad"&&/^\s*ipad/i
     acc:x=>/\b(ipad|apple pencil)\b/i.test(x.name)||x.sub=="iPad & tablet"&&ecoOf(x).has("apple"),accH:"<b>iPad essentials.</b> Cases, keyboards and pencils."},
   mac:{name:"Mac",path:"/shop-mac",is:x=>/^\s*(apple\s+)?(mac\s?book|imac|mac\s?mini|mac\s?studio)/i.test(x.name),
     acc:x=>/\b(mac\s?book|laptop)\b/i.test(x.name),accH:"<b>Mac essentials.</b> Cases, stands and power."},
-  tab:{name:"Galaxy Tab",path:"/shop-galaxy-tab",is:x=>x.dept=="ipad"&&/^\s*(samsung\s+)?galaxy\s*tab/i.test(x.name),
+  tab:{name:"Galaxy Tab",path:"/shop-galaxy-tab",all:true,is:x=>x.dept=="ipad"&&/^\s*(samsung\s+)?galaxy\s*tab/i.test(x.name),
     acc:x=>ecoOf(x).has("samsung")&&(x.sub=="iPad & tablet"||/\b(tab\s?a?\d+|galaxy\s*tab|tablet)\b/i.test(x.name)),accH:"<b>Galaxy Tab essentials.</b> Cases, screen protectors and pens."}};
 const devOf=p=>Object.keys(DEV).find(k=>DEV[k].is(p))||null;
-const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&x.ok&&!phHidden(x.p)).sort((a,b)=>String(b.c).localeCompare(String(a.c)));
-function devCard(x){const p=x.p,i=accPic(p),vs=phVars(p).filter(v=>v.ok),pr=vs.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b)[0];
+const devItems=d=>storeItems().filter(x=>x.p&&DEV[d].is(x)&&(x.ok||DEV[d].all)&&!phHidden(x.p)).sort((a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+function devCard(x){const p=x.p,i=accPic(p),vok=phVars(p).filter(v=>v.ok),vs=vok.length?vok:phVars(p),pr=vok.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b)[0];   // nothing said about stock: a model not in stock just has no price
   const parts=vs.map(v=>String(v.t||"").split(/ \/ |,\s*/).map(x=>x.trim()).filter(x=>x&&!/^(new|standard)$/i.test(x)));
   const spec=parts.some(x=>x.length>1)?parts[0].map((_,k)=>[...new Set(parts.map(x=>x[k]).filter(Boolean))].join(", ")).join(" · ")   // one line per choice: sizes · colors · storage
     :[...new Set(vs.map(v=>String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,"")).filter(Boolean))].join(" · ");
