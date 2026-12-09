@@ -2279,6 +2279,20 @@ html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 /* Samsung page: every Galaxy we carry, grouped by series */
 .bs-tabs .bp-wrap{flex-wrap:wrap;gap:6px 34px;align-items:baseline;padding-block:6px}
 .bs-tg{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+/* photo strip: each model as a photo with its name */
+.ps-strip{margin:8px 0 6px;overflow-x:auto;scrollbar-width:none}.ps-strip::-webkit-scrollbar{display:none}
+.ps-row{display:flex;gap:clamp(14px,2vw,30px);justify-content:center;min-width:max-content;margin:0 auto;padding:4px 2px 10px}
+.ps-row a,.bs-tgp a{display:flex;flex-direction:column;align-items:center;gap:10px;width:112px;color:var(--c-ink);text-decoration:none;text-align:center}
+.ps-pic{display:flex;align-items:flex-end;justify-content:center;width:100%;height:84px}
+.ps-pic img{max-width:100%;max-height:84px;object-fit:contain;transition:transform .25s ease}
+html[data-theme=light] .ps-pic img{mix-blend-mode:multiply}
+.ps-row a b{font:500 13px/1.3 var(--lp-font)}
+.ps-row a:hover .ps-pic img,.bs-tgp a:hover .ps-pic img{transform:translateY(-3px)}
+.ps-row a[aria-current=page] b{text-decoration:underline;text-underline-offset:6px}
+.bs-tgp{align-items:flex-end!important;gap:18px!important}
+.bs-tgp a{width:96px;font-size:13px}.bs-tgp .ps-pic{height:72px}.bs-tgp .ps-pic img{max-height:72px}
+@media (max-width:760px){.ps-row{justify-content:flex-start;padding-inline:4px}.ps-row a{width:92px}.ps-pic{height:68px}.ps-pic img{max-height:68px}}
+
 .bs-tl{white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute)}
 .bs-tabs a{padding:10px 0 9px}
 .bs-usedlink{margin-left:auto;color:var(--c-acc)!important}
@@ -12095,7 +12109,7 @@ function samsungNav(m){const all=models().filter(x=>brandOf(x)=="samsung"&&!x.cu
   const curG=groups.find(g=>g[0]==sSer)||groups[0];
   return `<nav class="bs-tabs" aria-label="Samsung Galaxy phones"><div class="bp-wrap">
     <label class="bs-ser"><span>Choose series</span><select data-act="series" aria-label="Choose series">${groups.map(([label])=>`<option value="${esc(label)}" ${label==curG[0]?"selected":""}>${esc(label)}</option>`).join("")}</select></label>
-    <div class="bs-tg">${curG[1].map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div></div></nav>`}
+    <div class="bs-tg bs-tgp">${curG[1].map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}><span class="ps-pic">${pic(x)?`<img src="${esc(pic(x))}" data-fb="${esc(mPic(x))}" alt="" loading="lazy">`:""}</span>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div></div></nav>`}
 function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeTop();
   const feats=[[m.display.split(",")[0],"Display"],[m.camera.split("+")[0].trim(),"Camera"],[m.chip,"Processor"]];
   const acc=goesWith(m);
@@ -12240,7 +12254,7 @@ page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");
   const y=scrollY;renderUsed(cur.b);jump(y)});
 
 /* Apple's colour photos come from its image server; if that can't be reached, our own photo of the model stands in */
-page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.src=im.dataset.fb}},true);
+page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.style.visibility="";im.src=im.dataset.fb}},true);   // the fallback photo shows even if the first one was hidden
 
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
 if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));if(cur.k=="checkout"&&/order/i.test(title||""))ckDone=true;return sw0.apply(this,arguments)}}
@@ -12614,6 +12628,9 @@ function devCard(x){const p=x.p,i=accPic(p),vok=phVars(p).filter(v=>v.ok),vs=vok
     <a class="sa-pic" href="${prodUrl(p)}" tabindex="-1" aria-hidden="true">${hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="${esc(p.name)}" loading="lazy">`:""}</a>
     <p class="sa-dots">${cols.map(c=>`<i style="background:${c}"></i>`).join("")}</p>
     <div class="sa-foot"><p>${pr!=null?`${new Set(vs.map(v=>v.p)).size>1?"From ":""}${money(pr)}`:"Price on WhatsApp"}</p><a class="cxb cxb-main" href="${prodUrl(p)}">Buy</a></div></article>`}
+/* photo strip at the top of the shop pages (like apple.com): every model as a photo with its name, opening its page */
+const pStrip=(xs,label)=>xs.length<2?"":`<nav class="ps-strip" aria-label="${esc(label)}"><div class="ps-row">${xs.map(x=>`<a href="${esc(x.href)}"${x.on?' aria-current="page"':""}>
+  <span class="ps-pic">${x.img?`<img src="${esc(x.img)}"${x.fb?` data-fb="${esc(x.fb)}"`:""} alt="" loading="lazy">`:""}</span><b>${esc(x.name)}</b></a>`).join("")}</div></nav>`;
 function shopDHTML(d){const D=DEV[d],xs=devItems(d);
   const acc=storeItems().filter(x=>isAccessory(x)&&x.ok&&x.p&&!phHidden(x.p)&&D.acc(x)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,12);
   const rail=(id,html)=>`<div class="sa-railwrap"><div class="sa-rail" id="${id}">${html}</div>
@@ -12621,7 +12638,8 @@ function shopDHTML(d){const D=DEV[d],xs=devItems(d);
   const none=`<div class="sa-tile sd-none"><small>${esc(D.name)}</small><h3>Nothing in stock right now.</h3><p>Tell us the ${esc(D.name)} you want and we'll find it for you.</p><a class="sa-link" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
   return `<div class="bp-wrap">
     <header class="sa-head"><h1>Shop<br>${esc(D.name)}</h1>
-      <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div></header></div>
+      <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div></header>
+    ${pStrip(xs.map(x=>{const i=accPic(x.p);return{img:hasImg(i)?phImg(i,300):"",name:x.p.name,href:prodUrl(x.p)}}),D.name+" models")}</div>
   <section class="sa-sec" id="sdAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("sdRailAll",xs.length?xs.map(devCard).join(""):none)}</section>
   ${acc.length?`<section class="sa-sec sd-acc" id="sdAcc"><div class="bp-wrap"><h2>${D.accH}</h2></div>${rail("sdRailAcc",acc.map(asCard).join(""))}</section>`:""}`}
 function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
@@ -12640,6 +12658,7 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
       <h1>Shop<br>iPhone</h1>
             <div class="sa-help"><a href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener">Chat with us on WhatsApp &#8599;</a></div>
     </header>
+    ${pStrip(cur3.map(f=>({img:pic(f[0]),fb:mPic(f[0]),name:famName(f),href:"/"+buySlug(f[0])})),"iPhone models")}
     <nav class="sa-sub" aria-label="On this page" data-shoplink><a href="#saAll">All Models</a><a href="#saAcc" data-shoplink>Accessories</a></nav>
   </div>
   <section class="sa-sec" id="saAll"><div class="bp-wrap"><h2><b>All models.</b> Take your pick.</h2></div>${rail("saRailAll",cur3.map(card).join(""))}
