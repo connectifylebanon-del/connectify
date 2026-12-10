@@ -66,6 +66,18 @@ test("each brand's shelf, cards and pages show only that brand's options and pho
       assert.deepEqual(shelves[eco].pics, [], `${eco} shelf shows an iPhone photo`);
     }
 
+    // "Goes great with your Galaxy ..." on phone pages, and a search that names Galaxy, never show an iPhone photo
+    const leaks = await page.evaluate(() => PHI.filter(isMix).filter(p => { const i = picFor(p, "samsung"); return i != null && (CX_PICFAM[i] || {f: "apple"}).f === "apple"; }).map(p => "search → " + p.name));
+    for (const slug of ["/buy-galaxy-s25-ultra", "/buy-galaxy-s26-ultra", "/buy-galaxy-a57"]) {
+      await page.evaluate(u => cxNav(u), slug);
+      await page.waitForTimeout(600);
+      leaks.push(...await page.evaluate(slug => [...document.querySelectorAll(".bs-acccard[data-ph]")].filter(c => {
+        const p = PHmap.get(c.dataset.ph), img = c.querySelector("img");
+        return p && isMix(p) && img && p.imgs.some(i => (CX_PICFAM[i] || {f: "apple"}).f === "apple" && img.getAttribute("src") === phImg(i, 400));
+      }).map(c => slug + " → " + PHmap.get(c.dataset.ph).name), slug));
+    }
+    assert.deepEqual(leaks, [], "an iPhone photo shown for a Galaxy phone or search");
+
     // every brand version of every product made for several brands, as a customer opens it
     const mixed = await page.evaluate(() => PHI.filter(p => isAccessory(p) && isMix(p) && !phHidden(p))
       .map(p => ({url: "/p-" + accSlug(p.h || p.name) + (p.h ? "" : "-" + String(p.id).toLowerCase()), fams: [...mixFams(p)]})));

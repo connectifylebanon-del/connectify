@@ -10081,6 +10081,10 @@ function famView(x,eco){const p=x.p;if(!isMix(p))return x;const f=famOfEco(eco),
   const vs=js.map(i=>phV(p,i)),okv=vs.filter(v=>v.ok),ps=okv.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b);
   return Object.assign({},x,{ok:okv.length>0&&!phHidden(p),price:ps.length?ps[0]:null,_fam:f,_js:js,_from:ps.length>1&&ps[0]!=ps[ps.length-1]})}
 const famCardPic=x=>famPics(x.p,x._fam).filter(phAvail)[0];
+/* for a phone model or a search: which brand it is, the photo to show for a product, and the option made for that phone */
+const picFor=(p,f)=>isMix(p)&&f?famPics(p,f)[0]:p.imgs[0];
+const forAttr=(p,f)=>isMix(p)&&f?` data-for="${f}"`:"";
+const varFor=(p,m)=>{const n=String(m.name||"").toLowerCase();return p.vars.findIndex(v=>v.ok&&String(v.t||"").toLowerCase().split(" / ")[0]==n)};
 /* a product with no photo of its own: a quiet phone outline and its kind, never an empty box or someone else's photo */
 const noPicHTML=p=>`<span class="ap-nopic" aria-hidden="true"><svg viewBox="0 0 40 72" width="40" height="72"><rect x="2" y="2" width="36" height="68" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="7" width="10" height="3" rx="1.5" fill="currentColor"/></svg><b>${esc(p.sub||"")}</b></span>`;
 function ecoOf(x){if(x._eco)return x._eco;const p=x.p||x,name=p.name||x.name||"",opts=(p.vars||[]).map(v=>v.t||"").join("; "),t=name+" ; "+opts;
@@ -10130,9 +10134,10 @@ function shopList(){const q=lc2(shop.q).trim();
 function priceHTML(p){if(!phOK(p))return "";const r=phPrice(p);if(r.p==null)return `<span class="pp askp">Price on WhatsApp</span>`;return `<span class="pp">${r.from?"<small>From</small> ":""}<b>${money(r.p)}</b>${r.cp?` <s>${money(r.cp)}</s>`:""}</span>`}
 function phFitsLine(p){if(p.fits.length){const n=p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean);return `<div class="fits">Fits ${esc(n.length>2?n.slice(0,2).join(", ")+` +${n.length-2}`:n.join(" and "))}</div>`}return""}
 function phCard(p,i){const ok=phOK(p),off=phOff(p),nv=p.vars.length,inCart=cartHas("ph:"+p.id+":0");
-  return `<article class="card pcard phc ${ok?"":"na"}" data-ph="${p.id}" tabindex="0" style="animation-delay:${(i%8)*40}ms" aria-label="${esc(p.name)}">
+  const sf=isMix(p)?optFam(shop.q||""):"",pi=picFor(p,sf);   // searching "galaxy case": a case made for both shows its Galaxy side
+  return `<article class="card pcard phc ${ok?"":"na"}" data-ph="${p.id}"${forAttr(p,sf)} tabindex="0" style="animation-delay:${(i%8)*40}ms" aria-label="${esc(p.name)}">
   <div class="art phart">${ok&&off?`<span class="offb">-${off}%</span>`:""}${badgeHTML(p.id)}
-    ${hasImg(p.imgs[0])?`<img class="phimg" loading="lazy" decoding="async" src="${phImg(p.imgs[0],600)}" ${phSrcset(p.imgs[0])} alt="">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</div>
+    ${pi!=null&&hasImg(pi)?`<img class="phimg" loading="lazy" decoding="async" src="${phImg(pi,600)}" ${phSrcset(pi)} alt="">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</div>
   <div class="info"><small class="pbrand">${esc(p.brand)}${p.brand?" · ":""}${esc(p.sub)}</small><h3 class="pname">${esc(p.name)}</h3>${phFitsLine(p)}
   <div class="buy">${priceHTML(p)}${ok?`<button class="add" data-phadd="${p.id}" ${inCart?"disabled":""}>${nv>1?"Options":inCart?"In cart":"Add"}</button>`:`<button class="add view" type="button">View</button>`}</div></div></article>`}
 function anyCard(x,i){return x.leg?accCard(x.leg,i):phCard(x.p,i)}
@@ -10164,8 +10169,8 @@ function renderGrid(reanimate){
 $("grid").addEventListener("click",e=>{
   const pa=e.target.closest("[data-phadd]");if(pa){e.stopPropagation();if(pa.disabled)return;const p=PHmap.get(pa.dataset.phadd);
     if(p.vars.length>1)openPH(p.id);else addPH(p,0);return}
-  const c=e.target.closest("[data-ph]");if(c&&!e.target.closest("[data-add]")){e.stopPropagation();openPH(c.dataset.ph)}},true);
-$("grid").addEventListener("keydown",e=>{if(e.key=="Enter"){const c=e.target.closest("[data-ph]");if(c){e.stopPropagation();openPH(c.dataset.ph)}}},true);
+  const c=e.target.closest("[data-ph]");if(c&&!e.target.closest("[data-add]")){e.stopPropagation();openPH(c.dataset.ph,undefined,c.dataset.for)}},true);
+$("grid").addEventListener("keydown",e=>{if(e.key=="Enter"){const c=e.target.closest("[data-ph]");if(c){e.stopPropagation();openPH(c.dataset.ph,undefined,c.dataset.for)}}},true);
 
 /* ---------- product page for catalog items ---------- */
 const pvp={p:null,sel:[],photo:0};
@@ -10383,10 +10388,10 @@ document.addEventListener("click",e=>{
 function fitsStrip(m){
   const leg=DB.accs.filter(a=>accOK(a)&&FIT_CATS.includes(a.cat)&&(a.fits||[]).includes(m.id)).map(a=>`<button data-xs="${a.id}"><span class="xpic">${a.photos.length?`<img src="${a.photos[0]}" alt="">`:art(a)}</span><b>${esc(a.name)}</b><small>Made for this model</small></button>`);
   const ph=PHI.filter(p=>phOK(p)&&p.fits.includes(m.id)).sort((a,b)=>(a.sub=="Phone cases"?0:1)-(b.sub=="Phone cases"?0:1)||phOff(b)-phOff(a)).slice(0,14)
-    .map(p=>`<button data-ph="${p.id}"><span class="xpic">${hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],600)}" ${phSrcset(p.imgs[0])} alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</span><b>${esc(p.name)}</b><small>${money(phPrice(p).p)} · ${esc(p.sub)}</small></button>`);
+    .map(p=>{const mf=optFam(m.name),pi=picFor(p,mf),vi=varFor(p,m);return `<button data-ph="${p.id}"${forAttr(p,mf)}${vi>0?` data-v="${vi}"`:""}><span class="xpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,600)}" ${phSrcset(pi)} alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</span><b>${esc(p.name)}</b><small>${money(phPrice(p).p)} · ${esc(p.sub)}</small></button>`});
   const all=leg.concat(ph);if(!all.length)return"";
   return `<div class="specs-title">Goes with your ${esc(m.name)}</div><div class="xsell">${all.join("")}</div>`}
-$("pvBody").addEventListener("click",e=>{const b=e.target.closest(".xsell [data-ph]");if(b){e.stopPropagation();openPH(b.dataset.ph);$("pvBody").scrollTop=0}},true);
+$("pvBody").addEventListener("click",e=>{const b=e.target.closest(".xsell [data-ph]");if(b){e.stopPropagation();openPH(b.dataset.ph,b.dataset.v!=null?+b.dataset.v:undefined,b.dataset.for);$("pvBody").scrollTop=0}},true);
 
 function shopForPhone(id){if(!id)return;shop.fit=id;shop.q="";$("q").value="";setShopCat("cases");$("fitSel").value=id;(window.cxShow?cxShow("shop"):document.getElementById("shop")).scrollIntoView({behavior:"smooth"})}
 
@@ -10615,7 +10620,7 @@ function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(
   items.sort((a,b)=>b.s-a.s||(a.it.x.off>b.it.x.off?-1:1));
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
   return{phones,items,cats}}
-const pic=x=>x.p&&hasImg(x.p.imgs[0])?`<img src="${phImg(x.p.imgs[0],200)}" alt="" loading="lazy">`:ICO;
+const pic=(x,f)=>{const i=x.p&&picFor(x.p,f);return i!=null&&hasImg(i)?`<img src="${phImg(i,200)}" alt="" loading="lazy">`:ICO};   // f: the brand the search names
 
 /* one search box wired to its own results panel */
 function attach({inp,res,anchor,onClose,onOpenEmpty}){
@@ -10626,8 +10631,9 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
     if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.map(p=>{rows.push({k:"phone",p});const st=status(p.m),pr=unitPrice(DB.units.filter(u=>u.m==p.m.id));
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(brandName(brandOf(p.m)))}${p.colorHit?" · "+esc(p.colorHit[0]):""}${st.k=="soon"?" · "+esc(st.t):""}</small></span>${st.k=="ok"&&pr?`<span class="hspr">from ${money(pr)}</span>`:""}</button>`}).join("")}
-    if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x});
-      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
+    const qf=optFam(q);
+    if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x,f:qf});
+      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
     const total=r.phones.length+r.items.length;
     if(r.items.length&&window.CX_SHOP_PAGE){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
     if(!total&&!r.cats.length){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
@@ -10645,7 +10651,7 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   function closeAll(){hide();inp.blur();if(onClose)onClose()}
   function choose(i){const r=rows[i];if(!r)return;const q=inp.value.trim();closeAll();inp.value="";
     if(r.k=="phone")cxOpenPhonePage(r.p.m.id,r.p.colorHit?r.p.colorHit[0]:null);
-    else if(r.k=="ph")openPH(r.x.id);
+    else if(r.k=="ph")openPH(r.x.id,undefined,r.f);
     else if(r.k=="cat")menuGo(r.c.cat,r.c.sub||null);
     else if(r.k=="all"){menuGo("all");$("q").value=q;shop.q=q;shop.limit=24;renderGrid(true)}}
   function mark(){res.querySelectorAll("[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i==sel));const b=res.querySelector(`[data-i="${sel}"]`);if(b)b.scrollIntoView({block:"nearest"})}
@@ -12191,7 +12197,8 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
   </div>`}
 function goesWith(m){if(typeof PHI=="undefined"||typeof phOK!="function")return"";
   const list=PHI.filter(p=>phOK(p)&&(p.fits||[]).includes(m.id)).slice(0,8);if(!list.length)return"";
-  return `<div class="bs-acc">${list.map(p=>`<button type="button" class="bs-acccard" data-ph="${p.id}"><span class="bs-accpic">${hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:""}</span><b>${esc(p.name)}</b><span>${money(phPrice(p).p)}</span><em>View</em></button>`).join("")}</div>`}
+  const mf=optFam(m.name);
+  return `<div class="bs-acc">${list.map(p=>{const pi=picFor(p,mf),vi=varFor(p,m);return `<button type="button" class="bs-acccard" data-ph="${p.id}"${forAttr(p,mf)}${vi>0?` data-v="${vi}"`:""}><span class="bs-accpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,400)}" alt="" loading="lazy">`:noPicHTML(p)}</span><b>${esc(p.name)}</b><span>${money(phPrice(p).p)}</span><em>View</em></button>`}).join("")}</div>`}
 
 /* sticky product bar on the Apple page shows once the title has scrolled away */
 let barObs=null;
@@ -12200,7 +12207,7 @@ function wireSticky(){if(barObs){barObs.disconnect();barObs=null}const head=page
 
 page.addEventListener("click",e=>{
   const gb=e.target.closest("[data-giftbox]");if(gb&&typeof openGiftEntry=="function"){openGiftEntry(gb.dataset.giftbox||"");return}   // buttons drawn after load
-  const ph=e.target.closest("[data-ph]");if(ph&&typeof openPH=="function"){openPH(ph.dataset.ph);return}
+  const ph=e.target.closest("[data-ph]");if(ph&&typeof openPH=="function"){openPH(ph.dataset.ph,ph.dataset.v!=null?+ph.dataset.v:undefined,ph.dataset.for);return}
   const b=e.target.closest("[data-act]");if(!b||!B&&cur.k=="buy")return;
   if(b.closest(".dim"))return;
   const a=b.dataset.act,v=b.dataset.v;
@@ -12518,8 +12525,8 @@ page.addEventListener("click",e=>{if(cur.k!="prod"||!PR.p)return;const p=PR.p;
     showWA(`Hello Connectify! I'm interested in: ${p.name}${v.t?` (${v.t})`:""}. Can you get it for me?`,"Confirm on WhatsApp",`This one isn't in stock right now, so we confirm it with you first. This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}).`);return}
   const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const q=PHmap.get(a.dataset.apadd);if(q){const vi=phVars(q).findIndex(v=>v.ok);if(vi>=0)addPH(q,vi)}}});
 /* a product tapped anywhere (search, buy pages) opens its page, not the old pop-up */
-if(typeof openPH=="function"){const op0=openPH;openPH=function(id,vi){const p=!window.CX_SHOP_PAGE&&PHmap.get(id);
-  if(p){nav(prodUrl(p)+(vi!=null&&vi>0?"?v="+vi:""));return true}return op0.apply(this,arguments)}}
+if(typeof openPH=="function"){const op0=openPH;openPH=function(id,vi,fam){const p=!window.CX_SHOP_PAGE&&PHmap.get(id);
+  if(p){const q=[vi!=null&&vi>0?"v="+vi:"",fam&&isMix(p)&&mixFams(p).has(fam)?"for="+fam:""].filter(Boolean).join("&");nav(prodUrl(p)+(q?"?"+q:""));return true}return op0.apply(this,arguments)}}
 
 /* ---------- the accessories story pages (apple.com's iPhone Accessories): a floating bar, picks by need,
    feature rows by category, and Shop all for the full list. Only in-stock items, our own photos. ---------- */
