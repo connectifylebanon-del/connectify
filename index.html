@@ -10074,8 +10074,23 @@ PHI.forEach(p=>{if(!/^(Phone cases|Screen protectors|Camera lens protectors)$/.t
     if(!OPT_RX.apple.test(t)&&!OPT_RX.samsung.test(t)&&!OPT_RX.other.test(t)&&/^\s*(1[1-8]|x[rs]?|xs\s*max)\s*(pro\s*max|promax|pro|max|plus|mini|air|e)?\s*$/i.test(a))OPT_SHORT[t]="apple"})});
 const famIn=(t,f)=>{const o=optFam(t);return !o||o==f};   // an option with no phone in it ("Black") belongs to every brand
 /* every photo of these products was checked by eye (10 Dec 2026): they all show iPhones, except this Galaxy Fold folio */
+/* Photos found for the missing ones (10 Dec 2026), each picked by eye to match the product; the files are also in the owner's
+   Downloads › Connectify product photos. A product with no photo of its own gets one; the Galaxy and Infinix/Tecno sides of the
+   products made for several brands get theirs (only: which options the photo is for; card: also shown on the shelf card). */
+const P_=n=>"cx:pf_"+n;
+const CX_NEWPIC={cx32:"01_uv_glass_s24ultra",cx33:"02_tecno_pova6_glass",cx34:"03_camon_glass",cx35:"04_infinix_smart8_glass",cx80:"05_camon30_case",
+  cx94:"06_kvzv_carbon_s24ultra",cx99:"07_infinix_hot50i_glass",cx100:"08_privacy_a16",cx102:"09_infinix_clear_case",cx126:"10_redmi_clear_case",
+  cx147:"11_usbc_headphone_adapter",cx150:"12_tab_a11_hands_case",cx151:"13_tab_a11_glass",cx155:"14_galaxy_a_glass",cx162:"15_usbc_aux_cable",
+  cx170:"13_tab_a11_glass",cx173:"13_tab_a11_glass",cx175:"16_s24_magsafe_lens_case"};
+const CX_SIDEPIC={ph7588202512451:[["17_uag_s26ultra","samsung"]],ph7387354071107:[["18_matte_shockproof_s25","samsung"]],
+  cx11:[["20_silicone_s24ultra","samsung"],["21_silicone_infinix","other"]],cx27:[["22_glass_s25ultra","samsung",/^(?!.*tablet)/i]],
+  cx38:[["23_lens_s25ultra","samsung"]],cx49:[["24_clear_a56","samsung"]],cx64:[["25_case_s24ultra","samsung",/s24/i]],
+  cx66:[["26_magsafe_s26ultra","samsung",/s2\d|a\d/i]],cx88:[["22_glass_s25ultra","samsung"]],cx92:[["27_privacy_s26ultra","samsung"]],
+  cx122:[["14_galaxy_a_glass","samsung"],["28_tecno_spark20_glass","other"]],cx153:[["27_privacy_s26ultra","samsung"]],
+  cx154:[["23_lens_s25ultra","samsung"]],cx159:[["22_glass_s25ultra","samsung"]]};
 const CX_PICFAM={719:{f:"samsung",only:/fold/i}};   // the folio only on the Fold option
-const picOK=(i,f,t)=>{const r=CX_PICFAM[i]||{f:"apple"};return !f||r.f==f&&(!r.only||r.only.test(t||""))};
+Object.values(CX_SIDEPIC).forEach(l=>l.forEach(([n,f,only])=>{CX_PICFAM[P_(n)]={f,only,card:true}}));
+const picOK=(i,f,t)=>{const r=CX_PICFAM[i]||{f:"apple"};return !f||r.f==f&&(!r.only||(t==null?!!r.card:r.only.test(t)))};
 const famPics=(p,f,t)=>p.imgs.filter(i=>hasImg(i)&&picOK(i,f,t));
 function famView(x,eco){const p=x.p;if(!isMix(p))return x;const f=famOfEco(eco),js=p.vars.map((v,i)=>i).filter(i=>famIn(p.vars[i].t,f));
   const vs=js.map(i=>phV(p,i)),okv=vs.filter(v=>v.ok),ps=okv.map(v=>v.p).filter(v=>v!=null).sort((a,b)=>a-b);
@@ -10109,6 +10124,8 @@ const CX_WRONGPIC={cx147:[5253],cx162:[5253]};
 PHI.forEach(p=>{if(isMix(p))return;const iph=ecoOf(p).has("apple"),drop=i=>CX_IPHONE_PICS.has(i)&&!iph||(CX_WRONGPIC[p.id]||[]).includes(i);
   if(!p.imgs.some(drop)&&!p.vars.some(v=>drop(v.img)))return;
   p.imgs=p.imgs.filter(i=>!drop(i));p.vars.forEach(v=>{if(drop(v.img))v.img=""})});
+PHI.forEach(p=>{if(CX_NEWPIC[p.id]&&!p.imgs.some(hasImg))p.imgs=[P_(CX_NEWPIC[p.id])];
+  (CX_SIDEPIC[p.id]||[]).forEach(([n])=>{if(!p.imgs.includes(P_(n)))p.imgs.push(P_(n))})});   // the photos found on 10 Dec
 /* the three accessory pages and their filters in the address: /apple-accessories?c=cases&s=phone-cases&ss=iphone-17-series */
 const ACC_PATH={apple:"/apple-accessories",samsung:"/samsung-accessories",others:"/accessories"};   // the story pages
 const ACC_LIST={apple:"/apple-accessories-all",samsung:"/samsung-accessories-all",others:"/accessories-all"};   // every item, with filters
