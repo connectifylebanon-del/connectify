@@ -10061,7 +10061,9 @@ const OPT_RX={apple:/\b(iphone|iphoen|ipad|airpods?|apple\s*watch|macbook)\b/i,
   other:/\b(infinix|xiaomi|redmi|poco|huawei|honor|oppo|tecno|itel|realme|vivo|pixel|nokia|oneplus|motorola|moto|spark|pova|camon|comon)\b|\bhot\s?\d|\bsmart\s?\d/i,
   samsung:/\b(galaxy|samsung)\b|\bs\d{2}\s*(ultra|plus|\+|fe|u)?\b|\bz\s?(fold|flip)\s?\d|\ba\d{2}s?\b/i};
 const OPT_SHORT={};   // iPhone options written in shorthand on cases and protectors ("15pro / black", "14promax"), filled below
-const optFam=t=>{t=String(t||"");if(OPT_SHORT[t])return OPT_SHORT[t];return OPT_RX.apple.test(t)?"apple":OPT_RX.other.test(t)?"other":OPT_RX.samsung.test(t)?"samsung":""};
+const optFam=t=>{t=String(t||"");if(OPT_SHORT[t])return OPT_SHORT[t];
+  const ts=/\d{2}\s?mm/i.test(t)?t.replace(/\bs\d{1,2}\b/gi,""):t;   // "s10/s11 42mm" is Apple Watch Series 10/11, not a Galaxy S10
+  return OPT_RX.apple.test(t)?"apple":OPT_RX.other.test(t)?"other":OPT_RX.samsung.test(ts)?"samsung":""};
 const mixFams=p=>p._mf||(p._mf=new Set((p.vars||[]).map(v=>optFam(v.t)).filter(Boolean)));
 const isMix=p=>!!p&&mixFams(p).size>1;
 const famOfEco=e=>e=="others"?"other":e,ecoOfFam=f=>f=="other"?"others":f;
@@ -10092,6 +10094,13 @@ function ecoOf(x){if(x._eco)return x._eco;const p=x.p||x,name=p.name||x.name||""
   if(a)return one("apple");if(s)return one("samsung");
   return one(ECO_MAG.test(t)?"apple":"others")}
 const ecoHas=(x,eco)=>isAccessory(x)&&(eco=="others"?(!ecoOf(x).size||isMix(x.p||x)&&mixFams(x.p||x).has("other")):ecoOf(x).has(eco));   // "others": made for no phone family in particular
+/* Photos checked by eye (10 Dec 2026). These stock photos show iPhones, so a Galaxy, Tecno, Infinix or Redmi product
+   never shows them; and two Type-C cables were showing a Lightning cable. Such products show their name until they get their own photo. */
+const CX_IPHONE_PICS=new Set([1309,2,2717,3765]);
+const CX_WRONGPIC={cx147:[5253],cx162:[5253]};
+PHI.forEach(p=>{if(isMix(p))return;const iph=ecoOf(p).has("apple"),drop=i=>CX_IPHONE_PICS.has(i)&&!iph||(CX_WRONGPIC[p.id]||[]).includes(i);
+  if(!p.imgs.some(drop)&&!p.vars.some(v=>drop(v.img)))return;
+  p.imgs=p.imgs.filter(i=>!drop(i));p.vars.forEach(v=>{if(drop(v.img))v.img=""})});
 /* the three accessory pages and their filters in the address: /apple-accessories?c=cases&s=phone-cases&ss=iphone-17-series */
 const ACC_PATH={apple:"/apple-accessories",samsung:"/samsung-accessories",others:"/accessories"};   // the story pages
 const ACC_LIST={apple:"/apple-accessories-all",samsung:"/samsung-accessories-all",others:"/accessories-all"};   // every item, with filters
@@ -12479,7 +12488,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
     <nav class="pp-crumbs" aria-label="Breadcrumb">${dv?`<a href="${DEV[dv].path}">Shop ${esc(DEV[dv].name)}</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span>`
       :`<a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a>`}</nav>
     <div class="pp-grid">
-      <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:mix?`<div class="pp-nopic"><b>${esc(p.name)}</b><span>${esc(v.t||"")}</span></div>`:""}</div>
+      <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:`<div class="pp-nopic"><b>${esc(p.name)}</b><span>${esc(v.t||"")}</span></div>`}</div>
         ${pics.length>1?`<div class="pp-thumbs">${pics.map((i,k)=>`<button type="button" data-ppimg="${k}" aria-pressed="${k==ph}" aria-label="Photo ${k+1}"><img onload="this.style.visibility=''" src="${phImg(i,160)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
       <div class="pp-info">
         <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
@@ -12547,7 +12556,7 @@ const asIsNew=x=>{if(!AS_NEWEST)AS_NEWEST=storeItems().reduce((m,i)=>String(i.c)
   const d=(Date.parse(AS_NEWEST)-Date.parse(x.c))/864e5;return d>=0&&d<=14};   // only the latest arrivals
 /* the pool: this page's own items first, then universal ones where the need is universal (power, car, audio, creators) */
 function asPool(){const all=storeItems().filter(x=>isAccessory(x)&&x.ok);
-  const own=all.filter(x=>ecoHas(x,AS.eco)).map(x=>Object.assign(famView(x,AS.eco),{eco:true})).filter(x=>x.ok&&(!x._fam||famCardPic(x)!=null));   // a product shown for Galaxy needs a Galaxy photo here
+  const own=all.filter(x=>ecoHas(x,AS.eco)).map(x=>Object.assign(famView(x,AS.eco),{eco:true})).filter(x=>x.ok&&(x._fam?famCardPic(x)!=null:x.p.imgs.some(hasImg)));   // a product shown for Galaxy needs a Galaxy photo here
   if(AS.eco=="others")return own;
   const ids=new Set(own.map(x=>x.id));return own.concat(all.filter(x=>!ids.has(x.id)&&ecoHas(x,"others")))}
 const asSort=xs=>xs.slice().sort((a,b)=>(b.eco?1:0)-(a.eco?1:0)||asColors(b.p).length-asColors(a.p).length||String(b.c).localeCompare(String(a.c)));

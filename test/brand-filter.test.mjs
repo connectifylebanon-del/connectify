@@ -1,0 +1,90 @@
+// Every accessory is shown under the right brand, with only that brand's options and photos.
+// Fails if a Galaxy or Infinix shelf, card or page ever offers an iPhone option or shows an iPhone photo (or the other way round).
+import {CHROME, loadPlaywright} from "./env.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const {chromium} = loadPlaywright();
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    const file = path.resolve(root, "." + pathname);
+    if (!/\.[a-z0-9]+$/i.test(pathname) || pathname === "/index.html") {   // every page address is the one page
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      res.end(html);
+      return;
+    }
+    if (!file.startsWith(root + path.sep)) { res.writeHead(404); res.end("no"); return; }
+    fs.readFile(file, (error, data) => { if (error) { res.writeHead(404); res.end("no"); return; } res.end(data); });
+  });
+  return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+test("each brand's shelf, cards and pages show only that brand's options and photos", async () => {
+  const server = await startServer();
+  const browser = await chromium.launch({headless: true, executablePath: CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]});
+  try {
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const page = await browser.newPage();
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+    await page.goto(origin + "/accessories");
+    await page.waitForFunction(() => typeof PHI !== "undefined" && PHI.length > 100);
+
+    // iPhone options written in shorthand count as iPhone
+    assert.equal(await page.evaluate(() => optFam("15pro / black")), "apple");
+    assert.equal(await page.evaluate(() => optFam("Samsung S24ultra / black")), "samsung");
+    assert.equal(await page.evaluate(() => optFam("Redmi Note 14 Pro")), "other");
+    assert.equal(await page.evaluate(() => optFam("Ipad 11 2025 A16")), "apple");
+    assert.equal(await page.evaluate(() => optFam("38/40/41mm | s10/s11 42mm / White")), "");   // Apple Watch sizes, not Galaxy S10
+
+    const shelves = await page.evaluate(() => {
+      const out = {};
+      for (const eco of ["apple", "samsung", "others"]) {
+        const f = famOfEco(eco), wrong = [], pics = [];
+        for (const x0 of storeItems().filter(x => ecoHas(x, eco))) {
+          const x = famView(x0, eco), p = x.p;
+          // the options this shelf offers for the product
+          const titles = (x._js || p.vars.map((v, i) => i)).map(i => p.vars[i].t || "");
+          for (const t of titles) { const o = optFam(t); if (o && o !== f) wrong.push(p.name + " → " + t); }
+          // the photos this shelf can show for it
+          const shown = x._fam ? famPics(p, x._fam) : p.imgs.concat(p.vars.map(v => v.img)).filter(Boolean);
+          if (f !== "apple" && shown.some(i => CX_IPHONE_PICS.has(i) || (isMix(p) && (CX_PICFAM[i] || {f: "apple"}).f === "apple"))) pics.push(p.name);
+        }
+        out[eco] = {wrong, pics};
+      }
+      return out;
+    });
+    for (const eco of ["apple", "samsung", "others"]) {
+      assert.deepEqual(shelves[eco].wrong, [], `${eco} shelf offers another brand's options`);
+      assert.deepEqual(shelves[eco].pics, [], `${eco} shelf shows an iPhone photo`);
+    }
+
+    // every brand version of every product made for several brands, as a customer opens it
+    const mixed = await page.evaluate(() => PHI.filter(p => isAccessory(p) && isMix(p) && !phHidden(p))
+      .map(p => ({url: "/p-" + accSlug(p.h || p.name) + (p.h ? "" : "-" + String(p.id).toLowerCase()), fams: [...mixFams(p)]})));
+    assert.ok(mixed.length >= 10, "the products made for several brands are found");
+    for (const m of mixed) for (const f of m.fams) {
+      await page.evaluate(u => cxNav(u), m.url + "?for=" + f);
+      await page.waitForSelector(".pp-main");
+      const r = await page.evaluate(f => ({
+        chips: [...document.querySelectorAll(".pp-chips button")].map(b => b.dataset.v).filter(v => { const o = optFam(v); return o && o !== f; }),
+        photo: !!document.querySelector(".pp-main img"),
+        crumb: (document.querySelector(".pp-crumbs a") || {}).textContent || ""
+      }), f);
+      assert.deepEqual(r.chips, [], `${m.url} for ${f} offers another brand's options`);
+      if (f !== "apple" && !/fold/i.test(await page.evaluate(() => [...document.querySelectorAll(".pp-opt h2 span")].map(s => s.textContent).join(" "))))
+        assert.equal(r.photo, false, `${m.url} for ${f} shows an iPhone photo`);
+      assert.match(r.crumb, f === "apple" ? /^Apple/ : f === "samsung" ? /^Samsung/ : /^Accessories/, `${m.url} for ${f} is on the wrong shelf`);
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
