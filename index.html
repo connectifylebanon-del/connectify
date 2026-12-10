@@ -2934,6 +2934,19 @@ html:not([data-theme=light]) .gp-add[aria-pressed=true]{background:#3a1a20;color
   .gp{padding-bottom:96px!important}
   .gp-item{padding:10px}.gp-item h3{font-size:12.5px;min-height:34px}.gp-add{padding:0 12px}
   html[data-page=gift] .cxback-fl{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}}
+
+/* ===== one background for every product: in light mode each photo sits straight on the page's white ===== */
+html[data-theme=light] .sa,html[data-theme=light] .as-page{--c-bg:#fff;background:#fff}
+html[data-theme=light][data-page=shopa] body,html[data-theme=light][data-page=shopa] .cxback-top{background:#fff}
+html[data-theme=light] .sa-card,html[data-theme=light] .as-feat,html[data-theme=light] .as-card{box-shadow:0 0 0 1px rgba(0,0,0,.07),2px 4px 14px rgba(0,0,0,.06)}
+html[data-theme=light] .pp-page,html[data-theme=light] .ap-page{--c-tile:#fff}
+html[data-theme=light] .pp-main,html[data-theme=light] .bp-galbox{background:#fff}
+html[data-theme=light] .bp-boxrow,html[data-theme=light] .bp-cmpcard{background:#fff;box-shadow:inset 0 0 0 1px var(--c-line,#e5e5ea)}
+html[data-theme=light] .ap-img,html[data-theme=light] .gp-pic{background:#fff}
+html[data-theme=light] .pp-thumbs button,html[data-theme=light] .ap-tpic,html[data-theme=light] .gp-thumbs span{background:#fff;box-shadow:inset 0 0 0 1px var(--c-line,#e5e5ea)}
+html[data-theme=light] .pp-thumbs button[aria-pressed=true],html[data-theme=light] .ap-tile[aria-pressed=true] .ap-tpic{box-shadow:inset 0 0 0 2px var(--c-ink)}
+/* Apple's colour shots come on Apple's own light grey (#F5F5F7): lift it to the page white */
+html[data-theme=light] img[src*="finish-select"]{filter:brightness(1.0409)}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
@@ -9496,7 +9509,7 @@ let MEDIA={photos:[],art:"",fold:false},MEDIA_WIDE=false;
 /* official Apple colour images: same studio shot in every colour, switched by the colour buttons */
 const APL_IMG="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/";
 function colourPic(m,c){const n=(window.COLOR_PICS||{})[m.id]&&COLOR_PICS[m.id][c];if(!n)return null;
-  if(n.startsWith("cx:"))return{u:(window.CXP&&CXP[n.slice(3)])||`img/cx/${n.slice(3)}.webp`,wide:false,solid:true};
+  if(n.startsWith("cx:"))return{u:cxImg(n),wide:false,solid:true};
   return /finish-select/.test(n)?{u:APL_IMG+n+"?wid=2400&hei=1350&fmt=jpeg&qlt=90",wide:true}:{u:APL_IMG+n+"?wid=900&hei=1063&fmt=png-alpha",wide:false}}
 /* colour photos are fetched and decoded ahead of time and kept in memory, so tapping a colour swaps the photo instantly */
 const PIC_CACHE=new Map();   // address -> decoded image (kept referenced so the browser keeps it ready)
@@ -9899,13 +9912,16 @@ const phAvail=i=>hasImg(i)&&(typeof i=="string"||PH_LOCAL!==false||!!(window.PH_
 const phThumb=i=>window.PH_T&&PH_T[i]?"data:image/webp;base64,"+PH_T[i]:`img/pht/${i}.webp`;
 const phCDN=(i,w)=>PH.urls&&PH.urls[i]?PH.base+PH.urls[i]+"?width="+w+"&phidx="+i:"";
 /* tiny spots (search, cart) use the built-in thumbnail; cards use the 600px photo; the product view gets a sharp 1200px version */
-const cxImg=i=>i.startsWith("cx:")?((window.CXP&&CXP[i.slice(3)])||`img/cx/${i.slice(3)}.webp`):i;
-const phImg=(i,w)=>{if(!hasImg(i))return"";if(typeof i=="string")return cxImg(i);if(w&&w<=160)return phThumb(i);
+/* photos whose grey or off-white studio backdrop was cleaned to pure white, so every product sits on the page's own white */
+const PHW=new Set([5,6,7,19,22,23,24,30,31,32,59,73,137,140,175,186,211,215,228,245,264,265,279,310,311,312,363,364,388,389,392,393,394,395,396,397,398,400,405,410,416,418,420,421,428,429,433,441,442,450,467,468,484,514,552,579,586,617,618,619,654,655,656,657,658,663,673,688,689,693,713,730,731,732,733,734,735,738,739,742,747,750,777,783,826,870,871,878,879,880,881,895,896,897,898,911,926,953,980,981,1033,1089,1094,1101,1102,1103,1105,1106,1107,1156,1159,1160,1161,1168,1254,1262,1263,1264,1265,1267,1270,1272,1274,1278,1282,1284,1285,1287,1290,1291,1294,1298,1302,1303,1304,1329,1340,1341,1342,1344,1345,1350,1351,1352,1353,1367,1369,1371,1382,1383,1396,1404,1440,1441,1442,1443,1444,1445,1467,1471,1472,1484,1488,1489,1490,1492,1506,1536,1538,1541,1550,1551,1552,1553,1572,1636,1638,1665,1666,1667,1668,1673,1674,1675,1681,1682,1684,1685,1734,1740,1741,1748,1749,1750,1752,1755,1756,1757,1783,1784,1785,1813,1818,1832,1833,1835,1861,1866,1886,1892,1894,1895,1929,1934,1947,1989,1990,2002,2023,2040,2041,2042,2043,2065,2115,2117,2181,2188,2213,2214,2215,2216,2217,2218,2219,2220,2222,2223,2225,2227,2228,2230,2231,2232,2307,2310,2318,2325,2326,2344,2350,2365,2369,2377,2439,2451,2452,2478,2488,2490,2491,2492,2493,2494,2496,2507,2512,2555,2578,2595,2615,2618,2620,2622,2624,2648,2650,2662,2663,2664,2668,2685,2692,2693,2695,2715,2717,2731,2749,2751,2759,2763,2766,2769,2771,2772,2776,2785,2787,2788,2823,2824,2837,2873,2902,2903,2905,2908,2909,2946,2947,2959,3005,3025,3036,3040,3077,3078,3080,3087,3115,3123,3128,3129,3130,3141,3142,3144,3152,3155,3157,3165,3182,3183,3184,3185,3206,3209,3249,3364,3369,3392,3393,3394,3395,3408,3418,3419,3474,3477,3493,3512,3530,3531,3532,3533,3534,3544,3569,3586,3587,3591,3592,3596,3600,3619,3669,3670,3671,3682,3683,3684,3685,3686,3730,3789,3812,3849,3863,3872,3917,3918,3919,3920,3924,3935,3957,4044,4074,4085,4086,4087,4105,4132,4147,4156,4157,4185,4224,4252,4322,4358,4372,4373,4374,4375,4527,4538,4545,4546,4553,4567,4579,4620,4622,4645,4646,4659,4661,4662,4663,4671,4675,4676,4684,4698,4718,4750,4755,4758,4790,4925,4926,4928,4929,4930,5043,5080,5082,5084,5115,5127,5139,5228,5237].concat(["ipadpro_m4_1","ipadpro_m4_2","off_apl_airpodspro3","off_nx_NC-CB108","off_nx_NC-CB56","off_nx_NC-CC16","off_nx_NC-CC17","off_nx_NC-HL27","off_nx_NC-HL29","off_nx_NC-HL32","pf_12_tab_a11_hands_case"].map(n=>"cx:"+n)));
+const phw=i=>typeof i=="string"?`img/phw/cx_${i.slice(3)}.webp`:`img/phw/${i}.webp`;
+const cxImg=i=>PHW.has(i)?phw(i):i.startsWith("cx:")?((window.CXP&&CXP[i.slice(3)])||`img/cx/${i.slice(3)}.webp`):i;
+const phImg=(i,w)=>{if(!hasImg(i))return"";if(typeof i=="string")return cxImg(i);if(PHW.has(i))return phw(i);if(w&&w<=160)return phThumb(i);
   const loc=PH_LOCAL===false?phThumb(i):`img/ph/${i}.webp`;
   if(PH_CDN===false)return loc;
   return phCDN(i,w&&w>700?w:600)||loc};
 /* crisp on every screen: the browser picks the size it needs straight from the original */
-const phSrcset=i=>typeof i=="number"&&PH_CDN!==false&&PH.urls&&PH.urls[i]?`srcset="${phCDN(i,400)} 400w, ${phCDN(i,600)} 600w, ${phCDN(i,900)} 900w" sizes="(max-width:760px) 48vw, 300px"`:"";
+const phSrcset=i=>typeof i=="number"&&!PHW.has(i)&&PH_CDN!==false&&PH.urls&&PH.urls[i]?`srcset="${phCDN(i,400)} 400w, ${phCDN(i,600)} 600w, ${phCDN(i,900)} 900w" sizes="(max-width:760px) 48vw, 300px"`:"";
 /* if a photo fails: try the local photo, then the 600px original, then the thumbnail, then hide */
 document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!="IMG")return;const cur=im.getAttribute("src")||"",cs=im.currentSrc||"";if(im.hasAttribute("srcset"))im.removeAttribute("srcset");
   const m=cur.match(/img\/pht?\/(\d+)\.webp|[?&]phidx=(\d+)/)||(im.dataset.phi?[0,im.dataset.phi]:null);if(!m)return;
