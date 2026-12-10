@@ -80,19 +80,20 @@ test("each brand's shelf, cards and pages show only that brand's options and pho
 
     // every brand version of every product made for several brands, as a customer opens it
     const mixed = await page.evaluate(() => PHI.filter(p => isAccessory(p) && isMix(p) && !phHidden(p))
-      .map(p => ({url: "/p-" + accSlug(p.h || p.name) + (p.h ? "" : "-" + String(p.id).toLowerCase()), fams: [...mixFams(p)]})));
+      .map(p => ({id: p.id, url: "/p-" + accSlug(p.h || p.name) + (p.h ? "" : "-" + String(p.id).toLowerCase()), fams: [...mixFams(p)]})));
     assert.ok(mixed.length >= 10, "the products made for several brands are found");
     for (const m of mixed) for (const f of m.fams) {
       await page.evaluate(u => cxNav(u), m.url + "?for=" + f);
       await page.waitForSelector(".pp-main");
-      const r = await page.evaluate(f => ({
+      const r = await page.evaluate(([f, id]) => ({
         chips: [...document.querySelectorAll(".pp-chips button")].map(b => b.dataset.v).filter(v => { const o = optFam(v); return o && o !== f; }),
-        photo: !!document.querySelector(".pp-main img"),
+        // the photo shown, if any, is one of this brand's own
+        photo: (() => { const img = document.querySelector(".pp-main img"), p = PHmap.get(id); if (!img) return false;
+          return p.imgs.some(i => (CX_PICFAM[i] || {f: "apple"}).f !== f && img.getAttribute("src") === phImg(i, 1200)); })(),
         crumb: (document.querySelector(".pp-crumbs a") || {}).textContent || ""
-      }), f);
+      }), [f, m.id]);
       assert.deepEqual(r.chips, [], `${m.url} for ${f} offers another brand's options`);
-      if (f !== "apple" && !/fold/i.test(await page.evaluate(() => [...document.querySelectorAll(".pp-opt h2 span")].map(s => s.textContent).join(" "))))
-        assert.equal(r.photo, false, `${m.url} for ${f} shows an iPhone photo`);
+      assert.equal(r.photo, false, `${m.url} for ${f} shows another brand's photo`);
       assert.match(r.crumb, f === "apple" ? /^Apple/ : f === "samsung" ? /^Samsung/ : /^Accessories/, `${m.url} for ${f} is on the wrong shelf`);
     }
   } finally {
