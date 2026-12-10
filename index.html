@@ -10060,10 +10060,14 @@ function isAccessory(x){return x.dept!="ipad"&&!(x.dept=="more"&&x.sub=="Phones"
 const OPT_RX={apple:/\b(iphone|iphoen|ipad|airpods?|apple\s*watch|macbook)\b/i,
   other:/\b(infinix|xiaomi|redmi|poco|huawei|honor|oppo|tecno|itel|realme|vivo|pixel|nokia|oneplus|motorola|moto|spark|pova|camon|comon)\b|\bhot\s?\d|\bsmart\s?\d/i,
   samsung:/\b(galaxy|samsung)\b|\bs\d{2}\s*(ultra|plus|\+|fe|u)?\b|\bz\s?(fold|flip)\s?\d|\ba\d{2}s?\b/i};
-const optFam=t=>{t=String(t||"");return OPT_RX.apple.test(t)?"apple":OPT_RX.other.test(t)?"other":OPT_RX.samsung.test(t)?"samsung":""};
+const OPT_SHORT={};   // iPhone options written in shorthand on cases and protectors ("15pro / black", "14promax"), filled below
+const optFam=t=>{t=String(t||"");if(OPT_SHORT[t])return OPT_SHORT[t];return OPT_RX.apple.test(t)?"apple":OPT_RX.other.test(t)?"other":OPT_RX.samsung.test(t)?"samsung":""};
 const mixFams=p=>p._mf||(p._mf=new Set((p.vars||[]).map(v=>optFam(v.t)).filter(Boolean)));
 const isMix=p=>!!p&&mixFams(p).size>1;
 const famOfEco=e=>e=="others"?"other":e,ecoOfFam=f=>f=="other"?"others":f;
+PHI.forEach(p=>{if(!/^(Phone cases|Screen protectors|Camera lens protectors)$/.test(p.sub))return;
+  p.vars.forEach(v=>{const t=String(v.t||""),a=t.split(/\s*\/\s*/)[0];
+    if(!OPT_RX.apple.test(t)&&!OPT_RX.samsung.test(t)&&!OPT_RX.other.test(t)&&/^\s*(1[1-8]|x[rs]?|xs\s*max)\s*(pro\s*max|promax|pro|max|plus|mini|air|e)?\s*$/i.test(a))OPT_SHORT[t]="apple"})});
 const famIn=(t,f)=>{const o=optFam(t);return !o||o==f};   // an option with no phone in it ("Black") belongs to every brand
 /* every photo of these products was checked by eye (10 Dec 2026): they all show iPhones, except this Galaxy Fold folio */
 const CX_PICFAM={719:{f:"samsung",only:/fold/i}};   // the folio only on the Fold option
