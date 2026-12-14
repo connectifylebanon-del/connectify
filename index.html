@@ -9972,8 +9972,6 @@ window.cxPhotoTheme=()=>{const dk=isDarkTheme();for(const im of document.images)
     cut(s).then(u=>{if(!u||im.getAttribute("src")!=s||document.documentElement.dataset.theme=="light")return;PH_L2D.set(s,u);PH_D2L.set(u,s);im.classList.add("cx-cut");im.setAttribute("src",u)})};
   window.cxAppleCut=()=>{for(const im of document.images)fix(im)};
   document.addEventListener("load",e=>{if(e.target.tagName=="IMG")fix(e.target)},true);
-  let q=0;const run=()=>{q=0;if(document.documentElement.dataset.theme!="light")cxAppleCut()};
-  new MutationObserver(()=>{if(!q)q=setTimeout(run,120)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
 })();
 /* crisp on every screen: the browser picks the size it needs straight from the original */
 const phSrcset=i=>typeof i=="number"&&!PHW.has(i)&&!(PHD.has(i)&&isDarkTheme())&&PH_CDN!==false&&PH.urls&&PH.urls[i]?`srcset="${phCDN(i,400)} 400w, ${phCDN(i,600)} 600w, ${phCDN(i,900)} 900w" sizes="(max-width:760px) 48vw, 300px"`:"";
