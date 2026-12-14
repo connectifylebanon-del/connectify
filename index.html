@@ -2949,6 +2949,11 @@ html[data-theme=light] .pp-thumbs button,html[data-theme=light] .ap-tpic,html[da
 html[data-theme=light] .pp-thumbs button[aria-pressed=true],html[data-theme=light] .ap-tile[aria-pressed=true] .ap-tpic{box-shadow:inset 0 0 0 2px var(--c-ink)}
 /* Apple's colour shots come on Apple's own light grey (#F5F5F7): lift it to the page white */
 html[data-theme=light] img[src*="finish-select"]{filter:brightness(1.0409)}
+
+/* ===== dark mode: every product photo sits on one soft light tile (the photo's own white, dimmed a touch) ===== */
+html:not([data-theme=light]) .pp-main,html:not([data-theme=light]) .bp-galbox,html:not([data-theme=light]) .bs-galbox,html:not([data-theme=light]) .bs-accpic,html:not([data-theme=light]) .ap-img,html:not([data-theme=light]) .gp-pic,html:not([data-theme=light]) .us-pic,html:not([data-theme=light]) .pp-thumbs button,html:not([data-theme=light]) .ap-tpic,html:not([data-theme=light]) .gp-thumbs span{background:transparent}
+html:not([data-theme=light]) img:is([src*="img/ph/"],[src*="img/phw/"],[src*="img/pht/"],[src*="img/cx/"],[src*="img/phones/"],[src*="cdn.shopify"],[src*="storeimages.cdn-apple"],[src*="phidx="],[src^="data:image/webp"],[src^="http"]:not([src*="connectifylb"])){background:#fff;border-radius:14px;filter:brightness(.93);mix-blend-mode:normal}
+html:not([data-theme=light]) img:is([src*="img/ph/"],[src*="img/phw/"],[src*="img/pht/"],[src*="img/cx/"],[src*="img/phones/"],[src*="cdn.shopify"],[src*="storeimages.cdn-apple"],[src*="phidx="],[src^="data:image/webp"],[src^="http"]:not([src*="connectifylb"]))[src*="finish-select"]{filter:brightness(.93) brightness(1.0409)}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
