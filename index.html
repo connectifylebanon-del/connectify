@@ -12479,7 +12479,9 @@ function accCard(x,mode){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter
 function accTilesHTML(){const items=accItems().filter(x=>AP.all||x.ok);
   const depts=PH.depts.map(([k,l])=>[k,l,items.filter(x=>x.dept==k)]).filter(d=>d[2].length);
   const tp=x=>x._fam?famPics(x.p,x._fam)[0]:accPic(x.p);
-  const tile=(k,l,xs)=>{const pick=xs.find(x=>x.ok&&hasImg(tp(x)))||xs.find(x=>hasImg(tp(x)));const i=pick&&tp(pick);
+  /* chosen covers: Apple's Wearables tile shows the Apple Watch SE 2 */
+  const COVER={apple:{wear:"https://m.media-amazon.com/images/I/71LfnkRgZ4L._AC_SL1500_.jpg"}};
+  const tile=(k,l,xs)=>{const c=(COVER[AP.eco]||{})[k];const pick=xs.find(x=>x.ok&&hasImg(tp(x)))||xs.find(x=>hasImg(tp(x)));const i=c&&xs.some(x=>x.p.imgs.includes(c))?c:pick&&tp(pick);
     return `<button type="button" class="ap-tile" data-apc="${k}" aria-pressed="${AP.cat==k}"><span class="ap-tpic">${i!=null&&hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,400)}" alt="" loading="lazy">`:""}</span><b>${esc(l)}</b><small>${xs.length} item${xs.length==1?"":"s"}</small></button>`};
   return `<button type="button" class="ap-tile ap-tall" data-apc="" aria-pressed="${!AP.cat}"><span class="ap-tpic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><b>All</b><small>${items.length} item${items.length==1?"":"s"}</small></button>`
     +depts.map(d=>tile(...d)).join("")}
