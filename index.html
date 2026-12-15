@@ -10194,7 +10194,7 @@ function phCard(p,i){const ok=phOK(p),off=phOff(p),nv=p.vars.length,inCart=cartH
   return `<article class="card pcard phc ${ok?"":"na"}" data-ph="${p.id}"${forAttr(p,sf)} tabindex="0" style="animation-delay:${(i%8)*40}ms" aria-label="${esc(p.name)}">
   <div class="art phart">${ok&&off?`<span class="offb">-${off}%</span>`:""}${badgeHTML(p.id)}
     ${pi!=null&&hasImg(pi)?`<img class="phimg" loading="lazy" decoding="async" src="${phImg(pi,600)}" ${phSrcset(pi)} alt="">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</div>
-  <div class="info"><small class="pbrand">${esc(p.brand)}${p.brand?" · ":""}${esc(p.sub)}</small><h3 class="pname">${esc(p.name)}</h3>${phFitsLine(p)}
+  <div class="info"><small class="pbrand">${esc(brandShown(p,sf?ecoOfFam(sf):null))}${p.brand?" · ":""}${esc(p.sub)}</small><h3 class="pname">${esc(p.name)}</h3>${phFitsLine(p)}
   <div class="buy">${priceHTML(p)}${ok?`<button class="add" data-phadd="${p.id}" ${inCart?"disabled":""}>${nv>1?"Options":inCart?"In cart":"Add"}</button>`:`<button class="add view" type="button">View</button>`}</div></div></article>`}
 function anyCard(x,i){return x.leg?accCard(x.leg,i):phCard(x.p,i)}
 
@@ -12021,7 +12021,7 @@ const gpPic=p=>hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" load
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pick=x.vs.length>1?`<select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select>`:"";
-  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
+  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(brandShown(p,null))}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
 function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
 <p class="gp-lead">Pick what goes inside: chargers, cables, audio, cases, watches and more. We bring it all together in the Connectify gift box, with your card inside.</p><p class="gp-from">From $${GIFT_MIN}</p>
@@ -12457,6 +12457,9 @@ function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
   list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
     :(a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
   return list}
+/* products shown with the brand "Apple" (owner's choice, Dec 2026). A product also made for other phones shows "Apple" only on its Apple side. */
+const APPLE_BRANDED=new Set(["cx11", "cx27", "cx28", "cx29", "cx30", "cx36", "cx37", "cx38", "cx40", "cx43", "cx46", "cx47", "cx49", "cx51", "cx64", "cx70", "cx71", "cx73", "cx74", "cx77", "cx78", "cx86", "cx91", "cx105", "cx109", "cx143", "cx144", "cx238", "cx239", "cx48", "cx72", "cx116", "cx168", "ph7745437106243", "ph7731029049411", "ph7721386704963", "ph7634422136899", "ph7557602279491", "ph7557602213955", "ph7557602115651", "ph7557602082883", "ph7557601853507", "ph7557601755203", "ph7557601722435", "ph7557601656899", "ph7557601427523", "ph7557601165379", "ph7557600968771", "ph7557600444483", "ph7557599002691", "ph7551197347907"]);
+const brandShown=(p,eco)=>APPLE_BRANDED.has(p.id)&&(!isMix(p)||eco=="apple")?"Apple":(p.brand||"");
 function accCard(x){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
   const act=!ok?`<span class="ap-na">Not in stock</span>`:inBag?`<span class="ap-in">In your bag ✓</span>`
@@ -12464,7 +12467,7 @@ function accCard(x){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAv
     :`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`;
   return `<article class="ap-card${ok?"":" na"}"><a class="ap-hit" href="${prodUrl(p)}${fv?"?for="+fv:""}" aria-label="${esc(p.name)}"></a>
     <div class="ap-img">${i!=null&&hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="" loading="lazy">`:noPicHTML(p)}</div>
-    <p class="ap-brand">${esc(p.brand||ACC_DEPT[p.dept]||"")}</p><h3>${esc(p.name)}</h3>
+    <p class="ap-brand">${esc(brandShown(p,fv?ecoOfFam(fv):accEcoOf(p))||ACC_DEPT[p.dept]||"")}</p><h3>${esc(p.name)}</h3>
     <div class="ap-foot">${ok?`<span class="ap-price">${price}</span>`:""}${act}</div></article>`}   // like the rest of the store: no price on what isn't in stock
 function accTilesHTML(){const items=accItems().filter(x=>AP.all||x.ok);
   const depts=PH.depts.map(([k,l])=>[k,l,items.filter(x=>x.dept==k)]).filter(d=>d[2].length);
@@ -12558,7 +12561,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
       <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:`<div class="pp-nopic"><b>${esc(p.name)}</b><span>${esc(v.t||"")}</span></div>`}</div>
         ${pics.length>1?`<div class="pp-thumbs">${pics.map((i,k)=>`<button type="button" data-ppimg="${k}" aria-pressed="${k==ph}" aria-label="Photo ${k+1}"><img onload="this.style.visibility=''" src="${phImg(i,160)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>
       <div class="pp-info">
-        <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
+        <p class="pp-brand">${esc(brandShown(p,eco))}${brandShown(p,eco)?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
         ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
         ${dv?dopts:opts}
