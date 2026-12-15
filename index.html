@@ -2666,6 +2666,7 @@ html:not([data-theme=light]) .ap-page,html:not([data-theme=light]) .pp-page{--c-
 .ap-in{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font:500 13px var(--lp-font)}
 .ap-na{font:400 12px var(--lp-font);color:var(--c-mute)}
 .ap-more{text-align:center;margin:26px 0 0}
+#cxPage .ap-more{margin:32px 0 8px}   /* keeps clear of the cards above */
 .ap-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 16px;text-align:center;border-radius:22px;background:var(--c-alt)}
 .ap-empty b{font:500 18px var(--lp-font)}.ap-empty span{font:300 14px var(--lp-font);color:var(--c-mute)}
 .ap-page .bp-wrap,.pp-page .bp-wrap{padding-bottom:clamp(48px,6vw,96px)}
@@ -2953,6 +2954,10 @@ html[data-theme=light] img[src*="finish-select"]{filter:brightness(1.0409)}
 /* ===== dark mode: product photos sit on the cards' own dark grey (#161617); the page stays black ===== */
 html:not([data-theme=light]) :is(.pp-page,.ap-page){--c-tile:#161617}
 html:not([data-theme=light]) :is(.as-cimg,.as-collage span,.us-pic,.ap-img,.ap-tpic,.pp-main,.pp-thumbs button,.bp-galbox,.bs-galbox,.bs-accpic,.gp-pic,.gp-thumbs span,.sa-pic,.ps-pic,.bp-boxrow,.bp-cmpcard,.ua-card){background:#161617}
+/* dark mode: the model strip on the Shop pages sits on the page black. Its dark photos were made on the cards' grey (#161617),
+   so a small levels shift turns that grey into black and leaves the product as it is */
+html:not([data-theme=light]) .ps-pic{background:transparent!important}
+html:not([data-theme=light]) .ps-pic img{filter:url(#cxGreyToBlack)}
 html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter,.pp-main,.ps-pic,.as-collage,.as-cimg) img{mix-blend-mode:normal}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
@@ -2961,6 +2966,7 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 <link rel="preload" href="img/cx/giftbox-sleeve.webp?v=1" as="image" crossorigin>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cxGreyToBlack" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.0944" intercept="-0.0944"/><feFuncG type="linear" slope="1.0944" intercept="-0.0944"/><feFuncB type="linear" slope="1.0991" intercept="-0.0991"/></feComponentTransfer></filter></svg>
 <style>
 /* the intro: just the Connectify wordmark fading in on a flat dark screen while the store loads behind it.
    No glow, no bar, no tagline: nothing for the phone to keep repainting. */
