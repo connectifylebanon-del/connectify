@@ -9983,32 +9983,39 @@ const CX_ADD=(()=>{const X=(...ds)=>ds.reduce((a,d)=>a.flatMap(x=>d.map(y=>x.con
   return [
   it("cx9001","iPad Pro M5","ipad","iPads",["cx:ipadpro_m4_1","cx:ipadpro_m4_2"],["Size","Color","Storage","Connectivity"],
     X(["11-inch","13-inch"],["Space Black","Silver"],["256GB","512GB","1TB","2TB"],wifi),
-    "Apple M5 chip with a 10-core GPU (9-core CPU on 256GB and 512GB, 10-core CPU on 1TB and 2TB). Ultra Retina XDR display, 11-inch or 13-inch. Memory: 12GB on 256GB and 512GB, 16GB on 1TB and 2TB. Nano-texture glass is available on 1TB and 2TB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+    "Apple M5 chip with a 10-core GPU (9-core CPU on 256GB and 512GB, 10-core CPU on 1TB and 2TB). Ultra Retina XDR display, 11-inch or 13-inch. Memory: 12GB on 256GB and 512GB, 16GB on 1TB and 2TB. Nano-texture glass is available on 1TB and 2TB. Wi-Fi + Cellular uses eSIM. Options we can't price yet: message us on WhatsApp."),
   it("cx9002","iPad Air M4","ipad","iPads",["cx:new_ipadair_m4_spacegray"],["Size","Color","Storage","Connectivity"],
     X(["11-inch","13-inch"],["Space Gray","Starlight","Purple","Blue"],["128GB","256GB","512GB","1TB"],wifi),
-    "Apple M4 chip. Liquid Retina display, 11-inch or 13-inch. Storage from 128GB to 1TB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+    "Apple M4 chip. Liquid Retina display, 11-inch or 13-inch. Storage from 128GB to 1TB. Wi-Fi + Cellular uses eSIM. Options we can't price yet: message us on WhatsApp."),
   it("cx9003","iPad A16","ipad","iPads",["cx:new_ipad_a16_blue"],["Color","Storage","Connectivity"],
     X(["Blue","Silver","Pink","Yellow"],["128GB","256GB","512GB"],wifi),
-    "Apple A16 chip. 11-inch Liquid Retina display. Storage from 128GB to 512GB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+    "Apple A16 chip. 11-inch Liquid Retina display. Storage from 128GB to 512GB. Wi-Fi + Cellular uses eSIM. Options we can't price yet: message us on WhatsApp."),
   it("cx9004","iPad mini A20 Pro","ipad","iPads",["cx:new_ipadmini_starlight"],["Color","Storage","Glass","Connectivity"],
     X(["Starlight","Midnight"],["128GB","256GB","512GB"],["Standard glass","Nano-texture glass"],wifi).filter(r=>!(r[1]=="128GB"&&r[2]!="Standard glass")),
-    "Apple A20 Pro chip (5-core CPU on 128GB and 256GB, 6-core CPU on 512GB; 7-core GPU). 8.5-inch Super Retina XDR display. Nano-texture glass is available on 256GB and 512GB. Wi-Fi + Cellular uses eSIM. Message us on WhatsApp for the price."),
+    "Apple A20 Pro chip (5-core CPU on 128GB and 256GB, 6-core CPU on 512GB; 7-core GPU). 8.5-inch Super Retina XDR display. Nano-texture glass is available on 256GB and 512GB. Wi-Fi + Cellular uses eSIM. Options we can't price yet: message us on WhatsApp."),
   it("cx9005","MacBook Neo","computing","Computer & storage",["cx:new_mbneo"],["Color","Storage"],
     X(["Blush","Citrus","Indigo","Silver"],["256GB","512GB"]),
-    "13-inch Liquid Retina display. Four colors: Blush, Citrus, Indigo and Silver. 256GB or 512GB storage. Message us on WhatsApp for the price."),
+    "13-inch Liquid Retina display. Four colors: Blush, Citrus, Indigo and Silver. 256GB or 512GB storage. Options we can't price yet: message us on WhatsApp."),
   it("cx9006","MacBook Air M5","computing","Computer & storage",["cx:new_mbair"],["Size","Color","Memory","Storage"],
     X(["13-inch","15-inch"],["Starlight","Sky Blue","Midnight","Silver"],["16GB","24GB"],["512GB","1TB"]),
-    "Apple M5 chip with a 10-core CPU and 10-core GPU (the 13-inch with 16GB and 512GB has an 8-core GPU). 13-inch or 15-inch display. 16GB or 24GB memory, 512GB or 1TB storage. Message us on WhatsApp for the price."),
+    "Apple M5 chip with a 10-core CPU and 10-core GPU (the 13-inch with 16GB and 512GB has an 8-core GPU). 13-inch or 15-inch display. 16GB or 24GB memory, 512GB or 1TB storage. Options we can't price yet: message us on WhatsApp."),
   it("cx9007","MacBook Pro 14 & 16-inch","computing","Computer & storage",["cx:new_mbpro"],["Size","Chip","Color","Memory","Storage"],
     [["14-inch","M6","16GB","1TB"],["14-inch","M6","24GB","1TB"],["14-inch","M6","32GB","1TB"],["14-inch","M5 Pro","24GB","1TB"],["14-inch","M5 Max","36GB","2TB"],
      ["16-inch","M5 Pro","24GB","1TB"],["16-inch","M5 Max","36GB","2TB"]].flatMap(([s,c,m,g])=>["Space Black","Silver"].map(col=>[s,c,col,m,g])),
-    "Chips: M6 (12-core CPU, 12-core GPU, 14-inch only), M5 Pro (15-core CPU and 16-core GPU on 14-inch, 18-core CPU and 20-core GPU on 16-inch) and M5 Max (18-core CPU, 32-core GPU). Space Black or Silver. Nano-texture display available on the 14-inch M6. Message us on WhatsApp for the price.")]})();
+    "Chips: M6 (12-core CPU, 12-core GPU, 14-inch only), M5 Pro (15-core CPU and 16-core GPU on 14-inch, 18-core CPU and 20-core GPU on 16-inch) and M5 Max (18-core CPU, 32-core GPU). Space Black or Silver. Nano-texture display available on the 14-inch M6. Options we can't price yet: message us on WhatsApp.")]})();
 CX_ADD.forEach(p=>PHI.push(p));
 /* the store's own iPad Air M4 and "iPad Wifi" entries step aside on Shop iPad and in the menu while they're not in stock,
    so the full models above aren't listed twice; once the admin has stock on them they show again */
 const CX_ADD_COVERS={cx167:1,cx245:1};
 /* store-set prices from the price list (cxprices.js); owner edits in admin still win */
+/* market prices, December 2026: the lowest price at the main Lebanese stores (Abed Tahan, Najem Starcall, Mobileleb, Gadgetlb,
+   Class Cellulars, Phonefinity, M2, iSTYLE, 961Souq) for the exact same option, then cheaper by the store's undercut table
+   (2% up to $100, 1% up to $500, 0.5% up to $1,000, 0.2% above). Options no store lists stay on 'Price on WhatsApp'. */
+Object.assign(window.CX_PRICE,{"cx9001":[null,null,1312.37,null,1666.66,null,1835.32,null,null,null,1312.37,null,1666.66,null,1835.32,null,null,1396.2,1482.03,1695.6,1696.6,null,1855.28,null,1282.43,1396.2,1482.03,1695.6,1696.6,null,1855.28,null],"cx9002":[701.48,1096.7,815.9,1216.34,1276.16,1455.62,1641.73,1825.62,701.48,1096.7,815.9,1216.34,1276.16,1455.62,1641.73,1825.62,701.48,1096.7,815.9,1216.34,1276.16,1455.62,1641.73,1825.62,701.48,1096.7,815.9,1216.34,1276.16,1455.62,1641.73,1825.62,865.65,1395.8,1047.9,1516.0,1585.79,1765.8,1945.26,2124.72,865.65,1395.8,1047.9,1516.0,1585.79,1765.8,1945.26,2124.72,865.65,1395.8,1047.9,1516.0,1585.79,1765.8,1945.26,2124.72,865.65,1395.8,1047.9,1516.0,1585.79,1765.8,1945.26,2124.72],"cx9003":[455.4,785.26,547.25,894.6,969.71,null,455.4,785.26,547.25,894.6,969.71,null,455.4,785.26,547.25,894.6,969.71,null,455.4,785.26,547.25,894.6,969.71,null],"cx9004":[756.2,null,890.53,null,1022.95,null,null,null,1412.17,null,756.2,null,890.53,null,1022.95,null,null,null,1412.17,null],"cx9005":[726.35,824.86,726.35,824.86,726.35,824.86,726.35,824.86],"cx9006":[1226.54,1521.95,null,1796.4,1226.54,1521.95,null,1796.4,1226.54,1521.95,null,1796.4,1226.54,1521.95,null,1796.4,1646.7,1796.4,null,1996.0,1646.7,1796.4,null,1996.0,1646.7,1796.4,null,1996.0,1646.7,1796.4,null,1996.0],"cx9007":[2064.86,2064.86,2370.25,2370.25,2573.84,2573.84,2519.95,2519.95,3992.0,3992.0,3093.8,3093.8,5557.73,5557.73],"cx164":[32.34],"cx168":[78.4],"cx211":[84.28,84.28]});
 PHI.forEach(p=>{const q=(window.CX_PRICE||{})[p.id];if(q&&p.cx)p.vars.forEach((v,i)=>{if(v.p==null&&q[i]!=null)v.p=q[i]})});
+/* dropshipping: an option with a market price can be ordered even with no stock here (an admin stock setting still wins) */
+const CX_DROPSHIP=new Set(["cx9001", "cx9002", "cx9003", "cx9004", "cx9005", "cx9006", "cx9007", "cx164", "cx168", "cx211"]);
+PHI.forEach(p=>{if(!CX_DROPSHIP.has(p.id))return;const q=window.CX_PRICE[p.id]||[];p.vars.forEach((v,i)=>{if(q[i]!=null&&!v._link){v.ok=true;v.q=null}})});
 PHI.forEach(p=>{const d=(window.PH_DESC||{})[p.id.slice(2)];if(d&&!p.desc)p.desc=d});
 /* versions shown as options on a product that the store lists as one item: each one follows the stock and price of
    the store's own entry (from), so the admin keeps working as before */
