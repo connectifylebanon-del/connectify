@@ -704,7 +704,7 @@ test("every orderable category gets its own link through checkout, including a c
   await page.goto(origin + "/", {waitUntil: "domcontentloaded", timeout: 60000});
   await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof addPH === "function" && typeof CX_CHECKOUT === "function" && typeof cxOrderMessage === "function", null, {timeout: 60000});
   const added = await page.evaluate(() => {
-    const ids = ["cx12", "cx16", "cx20", "cx19", "cx11", "cx27", "cx24", "cx131", "cx130", "cx2", "cx54", "cx57", "cx25", "cx14"];
+    const ids = ["cx12", "cx16", "cx20", "cx19", "cx11", "cx27", "cx24", "cx131", "cx130", "cx2", "cx9001", "cx57", "cx25", "cx14"];
     ids.forEach(id => addPH(PHmap.get(id), 0));
     addPH(PHmap.get("cx14"), 1);
     addPH(PHmap.get("cx11"), 2);
@@ -767,7 +767,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.ok(pairs.some(pair => pair.item.includes("Car Charger") && pair.url.includes("id=cx131")));
   assert.ok(pairs.some(pair => pair.item.includes("Desktop Stand") && pair.url.includes("id=cx130")));
   assert.ok(pairs.some(pair => pair.item.includes("Galaxy Tab A11") && pair.url.includes("id=cx2")));
-  assert.ok(pairs.some(pair => pair.item.includes("iPad") && pair.url.includes("id=cx54")));
+  assert.ok(pairs.some(pair => pair.item.includes("iPad Pro M5") && pair.url.includes("id=cx9001")));   // the $1,097 iPad Pro is ordered as an iPad Pro M5 option
   assert.ok(pairs.some(pair => pair.item.includes("Galaxy A07") && pair.url.includes("id=cx57")));
   assert.ok(pairs.some(pair => pair.item.includes("Earpods") && pair.url.includes("id=cx25")));
   assert.ok(pairs.some(pair => pair.item.includes("Anker Charger") && pair.url.includes("id=nptestone&v=0")));
