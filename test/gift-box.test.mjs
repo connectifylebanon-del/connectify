@@ -78,11 +78,10 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     await page.locator(".gx-offer").scrollIntoViewIfNeeded();
     assert.match(await page.locator(".gx-oprice").innerText(), /\$79/);
 
-    // only accessories: no phones, iPads/tablets or laptops, and everything in stock with a price
+    // accessories and phones (phones joined Dec 17); no iPads/tablets or laptops, and everything in stock with a price
     const catalog = await page.evaluate(() => giftCatalog().map(x => ({name: x.p.name, sub: x.p.sub, dept: x.p.dept, ok: x.vs.every(v => v.v.ok && v.v.p > 0)})));
     assert.ok(catalog.length > 20, String(catalog.length));
     for (const item of catalog) {
-      assert.equal(/^phones?$/i.test(item.sub), false, item.name);
       assert.notEqual(item.dept, "ipad", item.name);
       assert.equal(/^(macbook pro|lenovo i7 t509)$/i.test(item.name), false, item.name);
       assert.equal(item.ok, true, item.name);

@@ -12,17 +12,17 @@ var t=p=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"da
 if(t=="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#F6F4F1"}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Connectify">
-<meta property="og:url" content="https://connectifylb.com/">
+<meta property="og:url" content="https://www.connectifylb.com/">
 <meta property="og:title" content="Connectify | Premium phones in Lebanon">
 <meta property="og:description" content="New and open box iPhones and Galaxy phones, accessories and trade-in. Delivered all over Lebanon.">
-<meta property="og:image" content="https://connectifylb.com/og-intro.jpg">
-<meta property="og:image:secure_url" content="https://connectifylb.com/og-intro.jpg">
+<meta property="og:image" content="https://www.connectifylb.com/og-intro.jpg">
+<meta property="og:image:secure_url" content="https://www.connectifylb.com/og-intro.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Connectify">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://connectifylb.com/og-intro.jpg">
+<meta name="twitter:image" content="https://www.connectifylb.com/og-intro.jpg">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
@@ -941,7 +941,7 @@ html.locked,html.locked body{overflow:hidden}
 
 /* iPhone zooms the page when a text box uses text under 16px; keep every field at 16px on phones */
 @media (max-width:860px){
-  input,select,textarea,.search input,.fbox input,.frow input,.frow select,.ufields select,.ufields input[type=text],.tin input,.aform input,.aform select{font-size:var(--fz21)!important}
+  input,select,textarea,.search input,.fbox input,.frow input,.frow select,.ufields select,.ufields input[type=text],.tin input,.aform input,.aform select{font-size:21px!important}   /* fields stay 21 on phones: under 16px iPhone zooms in */
 }
 
 /* product image view (the drawn image) */
@@ -1948,7 +1948,7 @@ body{overflow-x:clip}
   background:radial-gradient(95% 85% at 4% -4%,#56192a 0%,#2a0d17 34%,#0c0609 64%,#050505 100%)}
 .gx-kicker,.gx-word{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;will-change:transform}
 .gx-kicker{z-index:3;font:300 var(--fz34)/1.15 Poppins,sans-serif;letter-spacing:.005em}
-.gx-word{z-index:1;font:400 clamp(92px,18.5vw,330px)/.92 var(--lp-font);letter-spacing:-.025em;color:rgba(255,255,255,.12);white-space:nowrap;pointer-events:none}
+.gx-word{z-index:1;font:400 233px/.92 var(--lp-font);letter-spacing:-.025em;color:rgba(255,255,255,.12);white-space:nowrap;pointer-events:none}
 .gx-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;opacity:0;transition:opacity .8s ease}
 .gx.ready .gx-canvas{opacity:1}
 .gx-poster{display:none;position:absolute;left:50%;top:50%;width:min(46vw,560px);transform:translate(-50%,-55%);z-index:2;border-radius:6px;box-shadow:0 40px 80px -30px #000}
@@ -1959,7 +1959,8 @@ body{overflow-x:clip}
 .gx-hint{position:absolute;left:50%;bottom:22px;z-index:3;transform:translateX(-50%);font:500 var(--fz13)/1 var(--lp-font);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .gx-hint i{width:1.5px;height:34px;background:linear-gradient(rgba(255,255,255,.7),transparent);animation:gxCue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes gxCue{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:23vw}.gx-poster{width:78vw}}
+@media (max-width:1279px){.gx-word{font-size:144px}}
+@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:89px}.gx-poster{width:78vw}}   /* the big Gift Box word: Fibonacci 233 / 144 / 89 */
 .gx.static{height:auto}.gx.static .gx-stick{position:relative}
 
 /* ---------- sections ---------- */
@@ -2962,8 +2963,8 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 /* ===================== type scale, alignment and buttons (December 2026) =====================
    Every font size on the store is a Fibonacci number: 13 small text, 21 body and buttons, 34 card titles,
    55 section titles, 89 page titles. Phones take the two biggest one step down. */
-:root{--fz8:8px;--fz13:13px;--fz21:21px;--fz34:34px;--fz55:55px;--fz89:89px}
-@media (max-width:760px){:root{--fz55:34px;--fz89:55px}}
+:root{--fz8:8px;--fz13:13px;--fz21:13px;--fz34:21px;--fz55:34px;--fz89:55px}   /* one step down (Dec 17): body and buttons 13, card titles 21, section titles 34, page titles 55; small text stays 13 */
+@media (max-width:760px){:root{--fz55:21px;--fz89:34px}}
 /* titles and paragraphs read from the left; buttons and the names under the model pictures stay centred */
 .empty,.emptycart,.gbnone,.lp-h,.lp-used,.lp-feature .lp-copy,.lp-onebox .lp-copy,.lp-basket .lp-copy,.bp-galcap,.bp-big,.bp-cmpcard,.bs-deal,.bs-feats div,.ck-head,.ck-sum>.ck-fine,.ap-empty,.pp-nopic{text-align:left!important}
 .lp-used,.bp-cmpcard,.ap-empty,.bp-big,.pp-nopic{align-items:flex-start!important}
@@ -2973,7 +2974,13 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .gp-varw{position:relative;display:block;border:1px solid var(--c-line);border-radius:8px;padding:8px 30px 8px 10px;font:400 var(--fz13)/1.35 var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
 .gp-varw::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6}
 .gp-varw:focus-within{outline:2px solid var(--cx-blue);outline-offset:1px}
-.gp-varw .gp-var{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:var(--fz21)!important;border:0}
+/* used-phone filters: a 13px label shows the choice; the real menu sits invisibly on top at 21px so iPhone never zooms in */
+.us-pill{position:relative;padding-right:28px!important}
+.us-pill::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6;pointer-events:none}
+.us-pl{font:600 var(--fz13)/1 var(--lp-font);white-space:nowrap;color:var(--c-ink)}
+.us-pill select{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;font-size:21px!important;padding:0!important}
+.us-pill:focus-within{outline:2px solid var(--cx-blue);outline-offset:1px}
+.gp-varw .gp-var{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:21px!important;border:0}   /* invisible; 21 keeps iPhone from zooming in */
 .gp-row{flex-wrap:wrap}
 .gp-add{font:500 var(--fz13)/1 var(--lp-font)!important;min-height:36px;padding:0 14px!important;max-width:100%}
 
@@ -2991,7 +2998,6 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 /* model strip on every shop page: bigger pictures and names; a two-part name sits on two neat lines */
 .nw{display:block;white-space:nowrap}
 .ps-row a,.bs-tgp a{min-width:168px;width:max-content!important;max-width:240px}
-@media (max-width:760px){.sa-card h3 .nw{font-size:var(--fz21)}}   /* the two-line name fits a phone-width card at the next Fibonacci step */
 :is(.pname,.rname,.hsg b,.hsg small,.gbtxt b,.gblist li b,.gblist li small,.bs-acccard b,.ck-mini small,.ck-pop-i small,.ap-card h3,.as-name,.gp-item h3,.gp-sn b){display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;min-height:0}
 .ps-row a,.bs-tgp a{width:168px!important;gap:14px!important}
 .ps-pic{height:128px!important}
@@ -3000,7 +3006,7 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 @media (max-width:760px){.ps-row a,.bs-tgp a{width:150px!important}.ps-pic{height:104px!important}.ps-pic img{max-height:104px!important}}
 .lp-links{justify-content:flex-start!important}
 /* buttons read at the body size */
-:is(.cxb:not(.cxb-link),.lp-btn,.gbgo,.ua-more,.gx-obtn,#checkout.btn-main){font-size:var(--fz21)!important;line-height:1.15!important;min-height:44px;padding-block:8px}
+:is(.cxb:not(.cxb-link),.lp-btn,.gbgo,.ua-more,.gx-obtn,#checkout.btn-main){font-size:var(--fz13)!important;line-height:1.15!important;min-height:36px;padding-block:6px}
 @media (max-width:760px){.cxb-lg{padding-inline:22px!important}}
 /* every button in the Apple Store blue: filled for the main action, a blue outline for the second one */
 :root{--cx-blue:#0071E3;--cx-blue-hover:#0077ED;--cx-blue-text:#0066CC}
@@ -10415,10 +10421,24 @@ function giftLaptopName(n){return /\b(macbook|laptop|notebook|thinkpad|ideapad|v
   &&!/\b(stand|riser|sleeve|bag|case|cover|charger|adapter|hub|cool(?:ing|er)|holder|mount|keyboard|mouse|skin|protector|cable|dock|pad)\b/i.test(n||"")}
 function giftEligible(p){
   if(!p||phHidden(p))return false;
-  if(p.dept=="ipad"||/^phones?$/i.test(p.sub||"")||/^(ipads?|tablets?|galaxy tab)$/i.test(p.sub||""))return false;
+  if(p.dept=="ipad"||/^(ipads?|tablets?|galaxy tab)$/i.test(p.sub||""))return false;
   return !giftLaptopName(p.name)}
 function giftVariants(p){return (p.vars||[]).map((_,i)=>({i,v:phV(p,i)})).filter(x=>x.v.ok&&x.v.p>0)}
-function giftCatalog(){return PHI.filter(giftEligible).map(p=>({p,vs:giftVariants(p)})).filter(x=>x.vs.length)}
+function giftCatalog(){return PHI.filter(giftEligible).map(p=>({p,vs:giftVariants(p)})).filter(x=>x.vs.length).concat(giftPhones())}
+/* phones in the gift box: one card per phone model we have a priced unit for, each unit (storage, colour, condition) is an option */
+let GPH=[],GPHsig="";
+function giftPhones(){
+  const us=(typeof DB!="undefined"&&DB.units||[]).filter(u=>u.qty>0&&u.p>0&&typeof modelById=="function"&&modelById(u.m)&&CONDS[u.cond]);
+  const sig=us.map(u=>u.id+":"+u.qty+":"+u.p).join(",");if(sig===GPHsig)return GPH;GPHsig=sig;
+  const by=new Map();us.forEach(u=>{if(!by.has(u.m))by.set(u.m,[]);by.get(u.m).push(u)});
+  GPH=[...by].map(([mid,list])=>{const m=modelById(mid);list.sort((a,b)=>a.p-b.p);
+    const apple=/^iphone/i.test(m.name),p={id:"gph:"+m.id,gph:1,m,name:m.name,brand:apple?"Apple":/^galaxy/i.test(m.name)?"Samsung":(m.brand||""),dept:"phones",sub:"Phones",desc:"",imgs:[],c:0,
+      _eco:new Set([apple?"apple":/^galaxy/i.test(m.name)?"samsung":"others"]),
+      vars:list.map(u=>({t:`${fmtGB(u.st)} · ${u.c} · ${CONDS[u.cond].label}`,p:u.p,q:u.qty,ok:true,img:"",unit:u.id}))};
+    return {p,vs:p.vars.map((_,i)=>({i,v:phV(p,i)}))}});
+  return GPH}
+const gpFind=id=>PHI.find(x=>x.id==id)||((giftPhones().find(x=>x.p.id==id)||{}).p);
+const gpDept=p=>p.gph||/^phones?$/i.test(p.sub||"")?"phones":p.dept;
 const gbKey=(p,vi)=>"ph:"+p.id+":"+vi;
 const gbTotal=()=>GB.sel.reduce((s,x)=>{const v=phV(x.p,x.vi);return s+(v.ok&&v.p>0?v.p:0)},0);
 const gbHas=(p,vi)=>GB.sel.some(x=>x.p===p&&(vi==null||x.vi===vi));
@@ -10427,7 +10447,7 @@ function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
   let xs=giftCatalog();
   if(GB.eco)xs=xs.filter(x=>gpIn(x,GB.eco)).map(x=>gpView(x,GB.eco));
-  if(GB.dept)xs=xs.filter(x=>x.p.dept==GB.dept);
+  if(GB.dept)xs=xs.filter(x=>gpDept(x.p)==GB.dept);
   if(words.length)xs=xs.filter(x=>{const s=(x.p.name+" "+x.p.brand+" "+x.p.sub).toLowerCase();return words.every(w=>s.includes(w))});
   // photos first, then the newest
   return xs.sort((a,b)=>(hasImg(b.p.imgs[0])-hasImg(a.p.imgs[0]))||(b.p.c>a.p.c?1:b.p.c<a.p.c?-1:0))}
@@ -10480,7 +10500,11 @@ function gbCheckout(fw,cd){
   const forWho=String(fw??$("gbFor").value).trim().slice(0,40),card=String(cd??$("gbMsg").value).trim().slice(0,160);
   cart.push({key:"gift:box",kind:"gift",title:"🎁 Connectify gift box",forWho,card,
     detail:["Wrapped in the Connectify gift box"].concat(forWho?["For: "+forWho]:[]).concat(card?["Card: “"+card+"”"]:[]).join(" · "),price:0});
-  GB.sel.forEach(s=>{const v=phV(s.p,s.vi);if(!v.ok||!(v.p>0))return;const key=gbKey(s.p,s.vi),at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
+  GB.sel.forEach(s=>{const v=phV(s.p,s.vi);if(!v.ok||!(v.p>0))return;
+    if(s.p.gph){const u=(DB.units||[]).find(x=>x.id==s.p.vars[s.vi].unit),m=s.p.m;if(!u||!(u.qty>0))return;   // a phone in the box goes in as that exact unit
+      const key=`${m.id}|${u.c}|${u.st}|${u.cond}|${u.sim}`,at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
+      cart.push({key,kind:"phone",id:m.id,unit:u.id,price:u.p,title:m.name,hex:hexOf(m,u.c),detail:GB_PREFIX+`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`,cond:u.cond,gift:true});return}
+    const key=gbKey(s.p,s.vi),at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
     const row={key,kind:"ph",id:s.p.id,vi:s.vi,title:s.p.name,detail:GB_PREFIX+(v.t||s.p.brand),price:v.p,img:phImg(hasImg(v.img)?v.img:s.p.imgs[0],160),dept:s.p.dept,gift:true};
     const listed=cxListedCond(v.t,((phO(s.p.id)||{}).desc??s.p.desc)||"");if(CONDS[listed])row.cond=listed;cart.push(row)});
   renderCart();if(typeof renderGrid=="function")renderGrid();closeGiftBuilder();openCart(true)}
@@ -12101,7 +12125,7 @@ const GPF={forWho:"",card:""};
 const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return null;const vs=giftVariants(p);return vs.length?{p,vi:vs[0].i,v:vs[0].v}:null};
 // a starter box shows only while every item in it is in stock with a price, so its total is always real
 const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
-const gpPic=p=>hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
+const gpPic=p=>p.gph?`<img src="${esc(fitPic(pic(p.m)))}" data-fb="${esc(fitPic(mPic(p.m)))}" alt="" loading="lazy">`:hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
@@ -12132,10 +12156,10 @@ ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap
 <section class="gp-band gp-last" id="gpDelivery" aria-label="Delivery"><div class="bp-wrap gp-info"><div><b>Delivery all over Lebanon</b><span>Wrapped in the Connectify gift box.</span></div><div><b>Confirmed on WhatsApp</b><span>Prices and real photos are confirmed before anything is delivered.</span></div></div></section>
 <div class="gp-bar" aria-label="Your gift box total"><div class="gp-barm"><div><i id="gpBar2"></i></div></div><div class="gp-barr"><div><b id="gpBarTot"></b><small id="gpBarTxt"></small></div><button type="button" class="cxb gp-dark" id="gpGo2" data-act="gp-go"></button></div></div>`}
 const GP_ECO=[["apple","Apple"],["samsung","Samsung"],["others","Others"]];
-function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpIn(x,GB.eco)),n=d=>all.filter(x=>!d||x.p.dept==d).length;const box=$i("gpChips");if(!box)return;
+function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpIn(x,GB.eco)),n=d=>all.filter(x=>!d||gpDept(x.p)==d).length;const box=$i("gpChips");if(!box)return;
   if(GB.dept&&!n(GB.dept))GB.dept="";
   const eb=$i("gpEco");if(eb)eb.innerHTML=GP_ECO.map(([e,l])=>`<button type="button" data-act="gp-eco" data-v="${e}" aria-pressed="${GB.eco==e}">${l}</button>`).join("");
-  box.innerHTML=[["","All"]].concat(PH.depts.filter(([d])=>n(d)>0)).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
+  box.innerHTML=[["","All"],["phones","Phones"]].concat(PH.depts.filter(([d])=>d!="phones")).filter(([d])=>!d||n(d)>0).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
 function gpRenderGrid(){const g=$i("gpGrid");if(!g)return;const xs=gbItems(),show=xs.slice(0,GB.shown);
   g.innerHTML=show.length?show.map(gpCard).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
   const m=$i("gpMore");m.hidden=xs.length<=GB.shown;m.textContent="Show more"}
@@ -12162,7 +12186,7 @@ function renderGift(q){
   GB.shown=24;page.className="cxpage cxp gp";page.innerHTML=giftHTML();gpRenderChips();gpRenderGrid();gpRenderBox()}
 function gpScrollTo(id){const el=$i(id);if(!el)return;const n=document.querySelector(".nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(n?n.offsetHeight+20:80),behavior:"smooth"})}
 function giftAct(a,b){const v=b.dataset.v;
-  if(a=="gp-add"){const p=PHI.find(x=>x.id==v);if(!p)return;const k=GB.sel.findIndex(x=>x.p===p);
+  if(a=="gp-add"){const p=gpFind(v);if(!p)return;const k=GB.sel.findIndex(x=>x.p===p);
     if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gp-item").querySelector("[data-gpv]"),vs=giftVariants(p);if(!vs.length)return;GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
     gpRenderGrid();gpRenderBox();return}
   if(a=="gp-rm"){GB.sel.splice(+v,1);gpRenderGrid();gpRenderBox();return}
@@ -12177,7 +12201,7 @@ page.addEventListener("input",e=>{if(cur.k!="gift")return;const t=e.target;
   if(t.id=="gpQ"){clearTimeout(gpQt);gpQt=setTimeout(()=>{GB.q=t.value;GB.shown=24;gpRenderGrid()},160);return}
   if(t.id=="gpFor"){GPF.forWho=t.value.slice(0,40);gpRenderBox();return}
   if(t.id=="gpMsg"){GPF.card=t.value.slice(0,160);gpRenderBox()}});
-page.addEventListener("change",e=>{if(cur.k!="gift")return;const s=e.target.closest("[data-gpv]");if(!s)return;const p=PHI.find(x=>x.id==s.dataset.gpv);if(!p)return;
+page.addEventListener("change",e=>{if(cur.k!="gift")return;const s=e.target.closest("[data-gpv]");if(!s)return;const p=gpFind(s.dataset.gpv);if(!p)return;
   const k=GB.sel.findIndex(x=>x.p===p);if(k>=0)GB.sel[k].vi=+s.value;else GB.sel.push({p,vi:+s.value});gpRenderGrid();gpRenderBox()});
 /* every "Customize" / "Build your box" button now opens this page (the pop-up stays in the code, unused) */
 window.cxGiftPage=dept=>nav("/gift-box"+(dept?"?dept="+encodeURIComponent(dept):""));
@@ -12260,7 +12284,7 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
       <div>${isNew?`<p class="bp-new">New</p>`:""}<h1>Buy ${esc(fam[0].name)}</h1>
         <p class="bp-from">${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?` <span class="bp-ref">reference price</span>`:""}</p>
         <p class="bp-sub">New and sealed in the box. Delivered anywhere in Lebanon.</p></div>
-      <div class="bp-pills">${top?`<a class="bp-pill" href="#bpTrade">Get up to ${fmt$(top)} for your trade-in</a>`:""}</div>
+      <div class="bp-pills"></div>
     </header>
     <div class="bp-grid">
       <div class="bp-gal"><div class="bp-galbox"><img src="${esc(pic(m,B.color))}" data-fb="${esc(mPic(m))}" alt="${esc(m.name)} in ${esc(B.color)}" decoding="async"></div><p class="bp-galcap">${esc(m.name)}, ${esc(B.color)}</p></div>
@@ -12403,9 +12427,9 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
   <div class="us-band"><div class="bp-wrap">
     ${tabs.length>2?`<div class="us-series" role="tablist" aria-label="${who} models">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>`:""}
     <div class="us-filters">
-      <label class="us-pill"><span class="sr">Condition</span><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Storage</span><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
@@ -12427,7 +12451,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
     <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span></span>
-      <label class="ua-sort">Sort by <select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
+      <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":st.sort=="new"?"Newest":"Price: Low to High"}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
     <div class="ua-body${st.open?" open":""}">
       <aside class="ua-side">${fl("Models","models",ms.map(m=>m.id),id=>modelById(id).name)}${fl("Condition","conds",conds,c=>CONDS[c].label)}${fl("Capacity","st",sts,fmtGB)}
         ${st.models.size+st.conds.size+st.st.size?`<button type="button" class="cxb cxb-link" data-act="ureset">Reset</button>`:""}</aside>
@@ -12448,9 +12472,9 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   <div class="us-band"><div class="bp-wrap">
     <div class="us-series" role="tablist" aria-label="Galaxy series">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>
     <div class="us-filters">
-      <label class="us-pill"><span class="sr">Condition</span><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Storage</span><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
