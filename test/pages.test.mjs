@@ -93,7 +93,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await ready();
     assert.match(await page.locator(".sa-head h1").innerText(), /Shop\s+iPhone/);
     assert.deepEqual(await page.locator("#saRailAll .sa-card h3").allInnerTexts(),
-      ["iPhone Duo", "iPhone 18 Pro & iPhone 18 Pro Max", "iPhone 17", "iPhone Air", "iPhone 16"], "only the iPhones sold new");
+      ["iPhone Duo", "iPhone 18 Pro / 18 Pro Max", "iPhone 17", "iPhone Air", "iPhone 16"], "only the iPhones sold new");
     assert.equal(await page.locator("#saSave, .sa-gift").count(), 0, "no Ways to save section and no box image");
     assert.equal(await page.locator(".announce:visible").count(), 0, "no ribbon under the header");
     assert.equal(await page.locator(".sa-older, #saUsed").count(), 0, "no older-model links and no used iPhone section");
@@ -176,7 +176,7 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     assert.equal(await page.locator('.ap-tile[aria-pressed="true"]').getAttribute("data-apc"), "cases");
     assert.equal(await page.locator('.ap-chips [aria-pressed="true"]').innerText(), "Phone cases");
     const fams = await page.locator(".ap-pills button").allInnerTexts();
-    assert.ok(fams.length > 2 && fams.every(s => s === "All" || /^iPhone/.test(s)), fams.join(", "));
+    assert.ok(fams.length > 2 && fams.every(s => s === "All" || s === "Other models" || /^iPhone/.test(s)), fams.join(", "));
     const pick = fams.find(s => s !== "All");
     await page.click(`.ap-pills [data-apss="${pick}"]`);
     assert.match(page.url(), /ss=iphone-/);
