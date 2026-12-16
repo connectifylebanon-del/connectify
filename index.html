@@ -2969,6 +2969,23 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .lp-used,.lp-trio .lp-acc,.bp-cmpcard,.ap-empty,.bp-big,.pp-nopic{align-items:flex-start!important}
 .lp-feature .lp-copy p,.lp-onebox .lp-copy p,.lp-basket .lp-copy p{margin-inline:0!important}
 .lp-trio .lp-acc .lp-accbuy{margin-top:auto;align-self:flex-start}
+/* gift box product cards: the option menu and the Add / In the box button stay inside the card */
+.gp-item .gp-var{font-size:var(--fz13)!important;height:36px;text-overflow:ellipsis}
+.gp-row{flex-wrap:wrap}
+.gp-add{font:500 var(--fz13)/1 var(--lp-font)!important;min-height:36px;padding:0 14px!important;max-width:100%}
+@media (max-width:760px){.gp-item .gp-var{font-size:16px!important}   /* 16px keeps iPhone from zooming in when the menu opens */
+  .gp-row span{font-size:var(--fz21)}}
+/* bag: quantity, clear bag, and the Check out button under the left-aligned heading */
+.ck-go{justify-content:flex-start!important}
+.ck-acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px}
+.ck-acts .ck-rm{margin:0!important}
+.ck-qty{display:inline-flex;align-items:center;border:1px solid var(--c-line);border-radius:999px;overflow:hidden}
+.ck-qty button{width:44px;height:40px;border:0;background:none;color:var(--cx-blue-text);font:500 var(--fz21)/1 var(--lp-font);cursor:pointer}
+.ck-qty button:disabled{color:var(--c-mute);opacity:.4;cursor:default}
+.ck-qty button:hover:not(:disabled){background:rgba(0,113,227,.08)}
+.ck-qty b{min-width:34px;text-align:center;font:500 var(--fz21)/1 var(--lp-font)}
+.ck-each{display:block;font-size:var(--fz13);color:var(--c-mute);font-weight:400;margin-top:4px}
+.ck-clearw{margin:18px 0 0;text-align:left}
 /* model strip on every shop page: bigger pictures and names; a two-part name sits on two neat lines */
 .nw{white-space:nowrap}
 .ps-row a b .nw{display:block}
@@ -2979,12 +2996,12 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 @media (max-width:760px){.ps-row a,.bs-tgp a{width:150px!important}.ps-pic{height:104px!important}.ps-pic img{max-height:104px!important}}
 .lp-links{justify-content:flex-start!important}
 /* buttons read at the body size */
-:is(.cxb:not(.cxb-link),.lp-btn,.gp-add,.gbgo,.ua-more,.gx-obtn){font-size:var(--fz21)!important;line-height:1.15!important;min-height:44px;padding-block:8px}
+:is(.cxb:not(.cxb-link),.lp-btn,.gbgo,.ua-more,.gx-obtn,#checkout.btn-main){font-size:var(--fz21)!important;line-height:1.15!important;min-height:44px;padding-block:8px}
 @media (max-width:760px){.cxb-lg{padding-inline:22px!important}}
 /* every button in the Apple Store blue: filled for the main action, a blue outline for the second one */
 :root{--cx-blue:#0071E3;--cx-blue-hover:#0077ED;--cx-blue-text:#0066CC}
 html:not([data-theme=light]){--cx-blue-text:#2997FF}
-:is(.cxb:not(.cxb-ghost):not(.cxb-link),.lp-btn:not(.lp-ghost),.gx-obtn,.gp-add,.ap-add,.gbadd,.gbgo,.ua-more,.giftcta,.bp-cmpcard em){background:var(--cx-blue)!important;color:#fff!important;border-color:var(--cx-blue)!important;box-shadow:none!important}
+:is(.cxb:not(.cxb-ghost):not(.cxb-link),.lp-btn:not(.lp-ghost),.gx-obtn,.gp-add,.ap-add,.gbadd,.gbgo,.ua-more,.giftcta,.bp-cmpcard em,#checkout.btn-main,.gp-white){background:var(--cx-blue)!important;color:#fff!important;border-color:var(--cx-blue)!important;box-shadow:none!important}
 :is(.cxb:not(.cxb-ghost):not(.cxb-link),.lp-btn:not(.lp-ghost),.gx-obtn,.gp-add,.ap-add,.gbadd,.gbgo,.ua-more,.giftcta):hover:not(:disabled){background:var(--cx-blue-hover)!important;opacity:1}
 :is(.cxb-ghost,.lp-ghost,.gp-ghost,.gp-more,.gbmore,.bp-pill),html body .gbadd.gbadd[aria-pressed=true]{background:transparent!important;color:var(--cx-blue-text)!important;border-color:var(--cx-blue)!important;box-shadow:inset 0 0 0 1.5px var(--cx-blue)!important}
 .cxb-link{color:var(--cx-blue-text)!important}
@@ -12736,6 +12753,12 @@ function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span
     return it.img?`<img src="${it.img}" alt="">`:`<span class="ck-emoji">${DEPT_ICON[it.dept]||"✨"}</span>`}
   const a=typeof accById=="function"&&accById(it.id);return a?art(a):""}
 const ckPrice=it=>it.kind=="gift"?`<span class="ck-free">Free gift wrapping</span>`:it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
+/* the same product added more than once shows as one line with a quantity: the bag keeps one entry per unit,
+   so totals, the saved order and the WhatsApp message stay exactly as before */
+function ckGroups(){const g=[],at=new Map();cart.forEach((it,i)=>{const k=it.key||("#"+i);if(at.has(k))g[at.get(k)].idx.push(i);else{at.set(k,g.length);g.push({it,idx:[i]})}});return g}
+const ckMax=it=>{if(it.kind=="gift")return 1;if(it.kind=="phone"&&it.unit){const u=(DB.units||[]).find(x=>x.id==it.unit);return u&&u.qty>0?u.qty:1}return 99};
+const ckPriceN=(it,n)=>it.kind!="gift"&&it.price!=null&&n>1?`${money(it.price*n)}<small class="ck-each">${money(it.price)} each</small>`:ckPrice(it);
+const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more"${n>=mx?" disabled":""}>+</button></div>`};
 function ckTotals(btn){const t=ckSum(),I=ckInfo();
   return `<div class="ck-rows">
     <div><span>Subtotal</span><b>${t.priced?money(t.sum):"—"}</b></div>
@@ -12752,17 +12775,18 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
   page.innerHTML=`<div class="bp-wrap ck">
   <header class="ck-head"><h1>${t.priced?`Your bag total is ${money(t.sum)}.`:"Review your bag."}</h1>
     <p>Delivery all over Lebanon, 7 days a week.</p>
-    <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
-  <ul class="ck-lines">${cart.map((it,i)=>{const u=ckLink(it),pic=ckPic(it,600);
+    <div class="ck-go ck-go-l"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
+  <ul class="ck-lines">${ckGroups().map(g=>{const it=g.it,i=g.idx[0],u=ckLink(it),pic=ckPic(it,600);
     return `<li class="ck-line"><${u?`a href="${u}"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
-        <button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div>
-      <p class="ck-price">${ckPrice(it)}</p></li>`}).join("")}</ul>
+        <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
+      <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
+  <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
   <section class="ck-sum">${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
 function ckSide(){return `<h2>Order summary</h2>
-  <ul class="ck-mini">${cart.map(it=>`<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div><em>${ckPrice(it)}</em></li>`).join("")}</ul>
+  <ul class="ck-mini">${ckGroups().map(g=>{const it=g.it,n=g.idx.length;return `<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${n>1?`${n} × `:""}${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div><em>${it.price!=null&&n>1&&it.kind!="gift"?money(it.price*n):ckPrice(it)}</em></li>`}).join("")}</ul>
   ${ckTotals()}<a class="cxb cxb-link ck-edit" href="/bag">Edit bag</a>`}
 let ckDone=false;
 function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
@@ -12778,9 +12802,19 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
   const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}}
 function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
   const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
-page.addEventListener("click",e=>{const b=e.target.closest("[data-ckrm]");if(!b)return;e.preventDefault();const row=cart[+b.dataset.ckrm];
-  if(row&&row.kind=="gift"&&typeof GB_PREFIX!="undefined")cart.forEach(i=>{if(i.gift){delete i.gift;i.detail=String(i.detail||"").replace(GB_PREFIX,"")}});   // no box: its products stay as ordinary items
-  cart.splice(+b.dataset.ckrm,1);renderCart();if(typeof renderGrid=="function")renderGrid()});
+page.addEventListener("click",e=>{
+  if(e.target.closest("[data-ckclear]")){e.preventDefault();cart.length=0;renderCart();if(typeof renderGrid=="function")renderGrid();return}
+  const q=e.target.closest("[data-ckq]");
+  if(q){e.preventDefault();const g=ckGroups().find(x=>x.idx[0]==+q.dataset.ckg);if(!g)return;
+    if(+q.dataset.ckq>0){if(g.idx.length>=ckMax(g.it))return;cart.splice(g.idx[g.idx.length-1]+1,0,JSON.parse(JSON.stringify(g.it)))}
+    else if(g.idx.length>1)cart.splice(g.idx[g.idx.length-1],1);
+    else return ckRemove(g.idx[0]);
+    renderCart();if(typeof renderGrid=="function")renderGrid();return}
+  const b=e.target.closest("[data-ckrm]");if(!b)return;e.preventDefault();ckRemove(+b.dataset.ckrm)});
+function ckRemove(i){const row=cart[i];if(!row)return;
+  if(row.kind=="gift"&&typeof GB_PREFIX!="undefined")cart.forEach(x=>{if(x.gift){delete x.gift;x.detail=String(x.detail||"").replace(GB_PREFIX,"")}});   // no box: its products stay as ordinary items
+  const k=row.key;for(let j=cart.length-1;j>=0;j--)if(j==i||(k&&cart[j].key==k))cart.splice(j,1);
+  renderCart();if(typeof renderGrid=="function")renderGrid()}
 /* the bag button opens the bag page; adding something shows a small "Added to bag" note instead of the old side cart */
 {const ob=$i("openCart");if(ob)ob.onclick=()=>nav("/bag")}
 const ckPop=document.createElement("div");ckPop.className="ck-pop cxp";ckPop.hidden=true;ckPop.setAttribute("role","status");document.body.appendChild(ckPop);
