@@ -2965,9 +2965,18 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 :root{--fz8:8px;--fz13:13px;--fz21:21px;--fz34:34px;--fz55:55px;--fz89:89px}
 @media (max-width:760px){:root{--fz55:34px;--fz89:55px}}
 /* titles and paragraphs read from the left; buttons and the names under the model pictures stay centred */
-.empty,.emptycart,.gbnone,.lp-h,.lp-used,.lp-trio .lp-acc,.lp-feature .lp-copy,.lp-onebox .lp-copy,.gx-offer,.lp-basket .lp-copy,.bp-galcap,.bp-big,.bp-cmpcard,.bs-deal,.bs-feats div,.ck-head,.ck-sum>.ck-fine,.ap-empty,.pp-nopic{text-align:left!important}
-.lp-used,.lp-trio .lp-acc,.gx-offer,.bp-cmpcard,.ap-empty,.bp-big,.pp-nopic{align-items:flex-start!important}
+.empty,.emptycart,.gbnone,.lp-h,.lp-used,.lp-trio .lp-acc,.lp-feature .lp-copy,.lp-onebox .lp-copy,.lp-basket .lp-copy,.bp-galcap,.bp-big,.bp-cmpcard,.bs-deal,.bs-feats div,.ck-head,.ck-sum>.ck-fine,.ap-empty,.pp-nopic{text-align:left!important}
+.lp-used,.lp-trio .lp-acc,.bp-cmpcard,.ap-empty,.bp-big,.pp-nopic{align-items:flex-start!important}
 .lp-feature .lp-copy p,.lp-onebox .lp-copy p,.lp-basket .lp-copy p{margin-inline:0!important}
+.lp-trio .lp-acc .lp-accbuy{margin-top:auto;align-self:flex-start}
+/* model strip on every shop page: bigger pictures and names; a two-part name sits on two neat lines */
+.nw{white-space:nowrap}
+.ps-row a b .nw{display:block}
+.ps-row a,.bs-tgp a{width:168px!important;gap:14px!important}
+.ps-pic{height:128px!important}
+.ps-pic img{max-height:128px!important}
+.ps-row a b{font:500 var(--fz21)/1.25 var(--lp-font)!important}
+@media (max-width:760px){.ps-row a,.bs-tgp a{width:150px!important}.ps-pic{height:104px!important}.ps-pic img{max-height:104px!important}}
 .lp-links{justify-content:flex-start!important}
 /* buttons read at the body size */
 :is(.cxb:not(.cxb-link),.lp-btn,.gp-add,.gbgo,.ua-more,.gx-obtn){font-size:var(--fz21)!important;line-height:1.15!important;min-height:44px;padding-block:8px}
@@ -3157,7 +3166,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
           <img src="img/landing/acc-buds.webp" alt="Wireless earbuds" width="480" height="347" loading="lazy" decoding="async">
           <img src="img/landing/acc-charger.webp" alt="Fast wall charger" width="480" height="379" loading="lazy" decoding="async">
         </div>
-        <a class="lp-btn" href="/shop?cat=all" data-shoplink>Explore</a>
+        <a class="lp-btn lp-accbuy" href="/samsung-accessories">Buy</a>
       </div>
     </div>
     <div class="lp-card lp-used lp-used-s">
@@ -12078,7 +12087,7 @@ function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x
   return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
 function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
-<p class="gp-lead">Pick what goes inside: chargers, cables, audio, cases, watches and more. We bring it all together in the Connectify gift box, with your card inside.</p><p class="gp-from">From $${GIFT_MIN}</p>
+<p class="gp-lead">Pick what goes inside: chargers, cables, earbuds, cases, watches and more. We pack it all together in the Connectify gift box.</p><p class="gp-from">From $${GIFT_MIN}</p>
 <div class="gp-ctas"><a class="cxb gp-white" href="#gpBuild">Start building</a>${st.length?`<a class="cxb gp-ghost" href="#gpStarters">See starter boxes</a>`:""}</div></div>
 <div class="gp-art"><img src="img/landing/box-front-cut.webp?v=2" alt="The Connectify gift box, closed, in its Merry &amp; Connected band" width="1500" height="1149"></div></div>
 <ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. We wrap it</b><span>In the Connectify gift box</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon.</span></li></ol></section>
@@ -12810,7 +12819,9 @@ function appleFamilies(){const seen=new Set(),out=[];
 /* the iPhones we sell new right now (the owner's list); every other iPhone is sold used only */
 const newIphones=()=>(window.CX_NEW_IPHONES||[]).filter(id=>modelById(id));
 function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null}
-const famName=f=>f.map((x,i)=>i?x.name.replace(/^(iPhone|Galaxy|iPad|MacBook)\s+/,""):x.name).join(" / ");   // "iPhone 18 Pro / 18 Pro Max"
+const famName=f=>f.map((x,i)=>i?x.name.replace(/^(iPhone|Galaxy|iPad|MacBook)\s+/,""):x.name).join(" / ");
+/* a "A / B" name breaks only at the slash: "iPhone 18 Pro /" over "18 Pro Max" */
+const nameHTML=n=>String(n).split(" / ").map((p,i,a)=>`<span class="nw">${esc(p)}${i<a.length-1?" /":""}</span>`).join(" ");   // "iPhone 18 Pro / 18 Pro Max"
 function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=cur.d?shopDHTML(cur.d):shopAHTML()}
 /* ---------- Shop iPad and Shop Mac: the Shop iPhone page for what we have in stock, each card opens its product page ---------- */
 const DEV={ipad:{name:"iPad",path:"/shop-ipad",all:true,is:x=>x.dept=="ipad"&&/^\s*ipad/i.test(x.name),
@@ -12832,7 +12843,7 @@ function devCard(x){const p=x.p,i=accPic(p),vok=phVars(p).filter(v=>v.ok),vs=vok
     <div class="sa-foot"><p>${pr!=null?`${new Set(vs.map(v=>v.p)).size>1?"From ":""}${money(pr)}`:"Price on WhatsApp"}</p><a class="cxb cxb-main" href="${prodUrl(p)}">Buy</a></div></article>`}
 /* photo strip at the top of the shop pages (like apple.com): every model as a photo with its name, opening its page */
 const pStrip=(xs,label)=>xs.length<2?"":`<nav class="ps-strip" aria-label="${esc(label)}"><div class="ps-row">${xs.map(x=>`<a href="${esc(x.href)}"${x.on?' aria-current="page"':""}>
-  <span class="ps-pic">${x.img?`<img src="${esc(fitPic(x.img))}"${x.fb?` data-fb="${esc(fitPic(x.fb))}"`:""} alt="" loading="lazy">`:""}</span><b>${esc(x.name)}</b></a>`).join("")}</div></nav>`;
+  <span class="ps-pic">${x.img?`<img src="${esc(fitPic(x.img))}"${x.fb?` data-fb="${esc(fitPic(x.fb))}"`:""} alt="" loading="lazy">`:""}</span><b>${nameHTML(x.name)}</b></a>`).join("")}</div></nav>`;
 function shopDHTML(d){const D=DEV[d],xs=devItems(d);
   const acc=storeItems().filter(x=>isAccessory(x)&&x.ok&&x.p&&!phHidden(x.p)&&D.acc(x)).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,12);
   const rail=(id,html)=>`<div class="sa-railwrap"><div class="sa-rail" id="${id}">${html}</div>
@@ -12848,7 +12859,7 @@ function shopAHTML(){const fams=appleFamilies(),NEWS=newIphones(),
     cur3=fams.map(f=>f.filter(x=>NEWS.includes(x.id))).filter(f=>f.length).sort((a,b)=>NEWS.indexOf(a[0].id)-NEWS.indexOf(b[0].id));
   const card=f=>{const m=f[0],fp=famFrom(f),isNew=f.some(x=>x.tag);return `<article class="sa-card">
       ${isNew?`<p class="sa-new">${f.some(x=>x.tag=="New")?"New":esc(m.tag||"New")}</p>`:`<p class="sa-new sa-blank">&nbsp;</p>`}
-      <h3>${esc(famName(f))}</h3>
+      <h3>${nameHTML(famName(f))}</h3>
       <div class="sa-pic"><img src="${esc(fitPic(pic(m)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(m.name)}" loading="lazy"></div>
       <p class="sa-dots">${m.colors.slice(0,6).map(([c,h])=>`<i style="background:${h}" title="${esc(c)}"></i>`).join("")}</p>
       <div class="sa-foot"><p>${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?`<small>Reference price</small>`:""}</p><a class="cxb cxb-main" href="/${buySlug(m)}">Buy</a></div>
