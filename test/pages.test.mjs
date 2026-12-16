@@ -92,8 +92,8 @@ test("pages: landing, store pages, buy pages and used phones", async () => {
     await page.goto(base + "/shop-iphone", {waitUntil: "domcontentloaded"});
     await ready();
     assert.match(await page.locator(".sa-head h1").innerText(), /Shop\s+iPhone/);
-    assert.deepEqual(await page.locator("#saRailAll .sa-card h3").allInnerTexts(),
-      ["iPhone Duo", "iPhone 18 Pro / 18 Pro Max", "iPhone 17", "iPhone Air", "iPhone 16"], "only the iPhones sold new");
+    assert.deepEqual((await page.locator("#saRailAll .sa-card h3").allInnerTexts()).map(s => s.replace(/\s+/g, " ")),
+      ["iPhone Duo", "iPhone 18 Pro & iPhone 18 Pro Max", "iPhone 17", "iPhone Air", "iPhone 16"], "only the iPhones sold new");
     assert.equal(await page.locator("#saSave, .sa-gift").count(), 0, "no Ways to save section and no box image");
     assert.equal(await page.locator(".announce:visible").count(), 0, "no ribbon under the header");
     assert.equal(await page.locator(".sa-older, #saUsed").count(), 0, "no older-model links and no used iPhone section");

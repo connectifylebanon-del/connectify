@@ -2970,11 +2970,13 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .lp-feature .lp-copy p,.lp-onebox .lp-copy p,.lp-basket .lp-copy p{margin-inline:0!important}
 .lp-trio .lp-acc .lp-accbuy{margin-top:auto;align-self:flex-start}
 /* gift box product cards: the option menu and the Add / In the box button stay inside the card */
-.gp-item .gp-var{font-size:var(--fz13)!important;height:36px;text-overflow:ellipsis}
+.gp-varw{position:relative;display:block;border:1px solid var(--c-line);border-radius:8px;padding:8px 30px 8px 10px;font:400 var(--fz13)/1.35 var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
+.gp-varw::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6}
+.gp-varw:focus-within{outline:2px solid var(--cx-blue);outline-offset:1px}
+.gp-varw .gp-var{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:var(--fz21)!important;border:0}
 .gp-row{flex-wrap:wrap}
 .gp-add{font:500 var(--fz13)/1 var(--lp-font)!important;min-height:36px;padding:0 14px!important;max-width:100%}
-@media (max-width:760px){.gp-item .gp-var{font-size:16px!important}   /* 16px keeps iPhone from zooming in when the menu opens */
-  .gp-row span{font-size:var(--fz21)}}
+
 /* bag: quantity, clear bag, and the Check out button under the left-aligned heading */
 .ck-go{justify-content:flex-start!important}
 .ck-acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px}
@@ -2987,8 +2989,10 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .ck-each{display:block;font-size:var(--fz13);color:var(--c-mute);font-weight:400;margin-top:4px}
 .ck-clearw{margin:18px 0 0;text-align:left}
 /* model strip on every shop page: bigger pictures and names; a two-part name sits on two neat lines */
-.nw{white-space:nowrap}
-.ps-row a b .nw{display:block}
+.nw{display:block;white-space:nowrap}
+.ps-row a,.bs-tgp a{min-width:168px;width:max-content!important;max-width:240px}
+@media (max-width:760px){.sa-card h3 .nw{font-size:var(--fz21)}}   /* the two-line name fits a phone-width card at the next Fibonacci step */
+:is(.pname,.rname,.hsg b,.hsg small,.gbtxt b,.gblist li b,.gblist li small,.bs-acccard b,.ck-mini small,.ck-pop-i small,.ap-card h3,.as-name,.gp-item h3,.gp-sn b){display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;min-height:0}
 .ps-row a,.bs-tgp a{width:168px!important;gap:14px!important}
 .ps-pic{height:128px!important}
 .ps-pic img{max-height:128px!important}
@@ -12100,7 +12104,7 @@ const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n
 const gpPic=p=>hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
-  const pick=x.vs.length>1?`<select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select>`:"";
+  const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
   return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
 function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
@@ -12853,9 +12857,9 @@ function appleFamilies(){const seen=new Set(),out=[];
 /* the iPhones we sell new right now (the owner's list); every other iPhone is sold used only */
 const newIphones=()=>(window.CX_NEW_IPHONES||[]).filter(id=>modelById(id));
 function famFrom(f){return f.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null}
-const famName=f=>f.map((x,i)=>i?x.name.replace(/^(iPhone|Galaxy|iPad|MacBook)\s+/,""):x.name).join(" / ");
-/* a "A / B" name breaks only at the slash: "iPhone 18 Pro /" over "18 Pro Max" */
-const nameHTML=n=>String(n).split(" / ").map((p,i,a)=>`<span class="nw">${esc(p)}${i<a.length-1?" /":""}</span>`).join(" ");   // "iPhone 18 Pro / 18 Pro Max"
+const famName=f=>f.map(x=>x.name).join(" & ");   // "iPhone 18 Pro & iPhone 18 Pro Max"
+/* a two-model name sits on two lines: "iPhone 18 Pro &" over "iPhone 18 Pro Max" */
+const nameHTML=n=>{const a=String(n).split(" & ");return a.length<2?esc(n):a.map((p,i)=>`<span class="nw">${esc(p)}${i<a.length-1?" &amp;":""}</span>`).join(" ")};   // "iPhone 18 Pro / 18 Pro Max"
 function renderShopA(){page.className="cxpage cxp sa";page.innerHTML=cur.d?shopDHTML(cur.d):shopAHTML()}
 /* ---------- Shop iPad and Shop Mac: the Shop iPhone page for what we have in stock, each card opens its product page ---------- */
 const DEV={ipad:{name:"iPad",path:"/shop-ipad",all:true,is:x=>x.dept=="ipad"&&/^\s*ipad/i.test(x.name),
