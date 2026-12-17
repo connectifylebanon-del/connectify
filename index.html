@@ -2971,6 +2971,31 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .lp-used,.bp-cmpcard,.ap-empty,.bp-big,.pp-nopic{align-items:flex-start!important}
 .lp-feature .lp-copy p,.lp-onebox .lp-copy p,.lp-basket .lp-copy p{margin-inline:0!important}
 .lp-trio .lp-acc .lp-accbuy{margin-top:auto;align-self:center;display:inline-flex!important;visibility:visible!important}   /* the Samsung accessories card is centred: title, pictures and Buy */
+/* photo banners on the home page (Dec 17): the copy sits on the photo's empty wall; one photo per screen shape */
+.lp-banner{background:#EDEBEA}
+.lp-banner picture,.lp-banner picture img{display:block;width:100%;height:auto}
+.lp-bcopy{position:absolute;z-index:1;top:50%;transform:translateY(-50%);text-align:left}
+.lp-b-laptop .lp-bcopy{left:56%;right:6%}
+.lp-b-chair .lp-bcopy{left:68%;right:3.5%}
+.lp-banner .lp-eyebrow{font:600 var(--fz13)/1 var(--lp-font);letter-spacing:.16em;text-transform:uppercase;color:#6E6E73;margin:0 0 14px}
+.lp-banner h2{font:500 var(--fz89)/1.05 var(--lp-font);letter-spacing:-.025em;color:#1D1D1F;margin:0 0 16px}
+.lp-banner .lp-bcopy p:not(.lp-eyebrow){font:400 var(--fz34)/1.45 var(--lp-font);color:#424245;margin:0;max-width:30ch}
+.lp-banner .lp-row{margin-top:24px}
+.lp-banner .lp-ghost{color:#1D1D1F!important;box-shadow:inset 0 0 0 1.5px #1D1D1F!important}
+@media (max-width:1100px) and (min-width:761px){   /* tablets: the copy above a square or portrait photo */
+  .lp-bcopy{position:static;transform:none;padding:clamp(28px,4vw,48px) clamp(24px,4vw,48px) 24px}
+  .lp-banner{background:var(--lp-card)}
+  .lp-banner h2{color:var(--ice)}.lp-banner .lp-bcopy p:not(.lp-eyebrow){color:var(--mist)}.lp-banner .lp-eyebrow{color:var(--mist)}
+  .lp-banner .lp-ghost{color:var(--ice)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important}}
+@media (max-width:760px){   /* phones: the copy on the empty top of the tall photo */
+  .lp-bcopy{top:7%;transform:none;left:7%!important;right:7%!important}
+  .lp-banner h2{margin-bottom:10px}
+  .lp-banner .lp-bcopy p:not(.lp-eyebrow){font-size:var(--fz21)}
+  .lp-banner .lp-row{margin-top:18px}}
+/* trade-in: the portrait photo of an old and a new iPhone */
+.lp-trade .lp-pic{background:#120B10;max-width:460px;width:100%;justify-self:end}
+.lp-trade .lp-pic img{display:block;width:100%;height:auto}
+@media (max-width:760px){.lp-trade .lp-pic{max-width:none;justify-self:stretch}}
 /* gift box product cards: the option menu and the Add / In the box button stay inside the card */
 .gp-varw{position:relative;display:block;border:1px solid var(--c-line);border-radius:8px;padding:8px 30px 8px 10px;font:400 var(--fz13)/1.35 var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
 .gp-varw::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6}
@@ -3150,6 +3175,20 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 </section>
 
 <div class="lp" id="landing">
+  <section class="lp-sec lp-bsec" aria-labelledby="lpOnline">
+    <div class="lp-card lp-banner lp-b-laptop">
+      <div class="lp-bcopy">
+        <p class="lp-eyebrow">Merry &amp; Connected</p>
+        <h2 id="lpOnline">Your gift box, built online.</h2>
+        <p>Pick the phone, the case and the extras on connectifylb.com. We wrap it all in the Connectify gift box.</p>
+        <div class="lp-row"><button class="lp-btn" type="button" data-giftbox="">Build your box</button></div>
+      </div>
+      <picture>
+      <source media="(max-width:760px)" srcset="img/landing/new/laptop-9x16.webp" width="1080" height="1920">
+      <source media="(max-width:1100px)" srcset="img/landing/new/laptop-1x1.webp" width="1400" height="1400">
+      <img src="img/landing/new/laptop-16x9.webp" alt="A laptop held up in two hands, showing the Connectify gift box page" width="2400" height="1350" loading="lazy" decoding="async"></picture>
+    </div>
+  </section>
   <section class="lp-strip lp-strip3" aria-label="The gift box">
     <img src="img/landing/box-studio.webp?v=2" alt="The Connectify gift box in its Merry &amp; Connected band" width="960" height="1191" loading="lazy" decoding="async">
     <img src="img/landing/box-held.webp" alt="The Connectify gift box in its Merry &amp; Connected band, held in hand" width="960" height="1280" loading="lazy" decoding="async">
@@ -3226,6 +3265,20 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <img src="img/landing/acc-skate.webp" alt="Skating with a phone in hand" width="800" height="1200" loading="lazy" decoding="async">
   </section>
 
+  <section class="lp-sec lp-bsec" aria-labelledby="lpDeliver">
+    <div class="lp-card lp-banner lp-b-chair">
+      <div class="lp-bcopy">
+        <p class="lp-eyebrow">Delivery</p>
+        <h2 id="lpDeliver">Delivered to your door.</h2>
+        <p>Anywhere in Lebanon, 7 days a week. Order in a minute and we confirm it with you on WhatsApp.</p>
+        <div class="lp-row"><a class="lp-btn" href="/shop-iphone">Shop iPhone</a><a class="lp-btn lp-ghost" href="/how-to-order">How to order</a></div>
+      </div>
+      <picture>
+      <source media="(max-width:760px)" srcset="img/landing/new/chair-9x16.webp" width="1080" height="1920">
+      <source media="(max-width:1100px)" srcset="img/landing/new/chair-4x5.webp" width="1280" height="1589">
+      <img src="img/landing/new/chair-16x9.webp" alt="A woman relaxing in a lounge chair, looking at her phone" width="2400" height="1350" loading="lazy" decoding="async"></picture>
+    </div>
+  </section>
   <section class="lp-sec" id="lp-trade" aria-labelledby="lpTrade">
     <div class="lp-card lp-trade">
       <div>
@@ -3235,7 +3288,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
         <p>Tell us your phone and its condition, get an offer within minutes, and hand it over when we deliver your new one.</p>
         <div class="lp-row"><a class="lp-btn" id="lpTradeWa" href="https://wa.me/96171062768" target="_blank" rel="noopener">Contact us</a><a class="lp-btn lp-ghost" href="/trade-in">Estimate my phone</a></div>
       </div>
-      <div class="lp-pic"><img src="img/landing/trade-hands.webp" alt="Handing over an old phone for a new one" width="1100" height="506" loading="lazy" decoding="async"></div>
+      <div class="lp-pic"><picture><source media="(max-width:760px)" srcset="img/landing/new/trade-1x1.webp" width="1400" height="1400"><img src="img/landing/new/trade-4x5.webp" alt="Two hands holding two iPhones side by side, an old black one and a new burgundy one" width="1280" height="1589" loading="lazy" decoding="async"></picture></div>
     </div>
   </section>
 
