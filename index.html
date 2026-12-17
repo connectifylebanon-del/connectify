@@ -3000,6 +3000,12 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .gp-varw{position:relative;display:block;border:1px solid var(--c-line);border-radius:8px;padding:8px 30px 8px 10px;font:400 var(--fz13)/1.35 var(--lp-font);color:var(--c-ink);background:var(--c-bg)}
 .gp-varw::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6}
 .gp-varw:focus-within{outline:2px solid var(--cx-blue);outline-offset:1px}
+.gp-uline{font:400 var(--fz13)/1.4 var(--lp-font);color:var(--mist);margin:2px 0 10px}
+.gp-chips[hidden]{display:none!important}
+.gp-eco{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.gp-eco::-webkit-scrollbar{display:none}
+.gp-eco button{white-space:nowrap;flex:none}
+.gp-used .gp-add{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 /* used-phone filters: a 13px label shows the choice; the real menu sits invisibly on top at 21px so iPhone never zooms in */
 .us-pill{position:relative;padding-right:28px!important}
 .us-pill::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);opacity:.6;pointer-events:none}
@@ -10511,6 +10517,12 @@ const gbHas=(p,vi)=>GB.sel.some(x=>x.p===p&&(vi==null||x.vi===vi));
 
 function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
+  if(GB.eco=="used"){   // used phones: one card per phone we have, newest models first; asked about on WhatsApp, never put in the box
+    const all=typeof allModelsRaw=="function"?allModelsRaw():[],at=id=>{const i=all.findIndex(m=>m.id==id);return i<0?999:i};
+    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
+      .map(u=>({used:u,m:modelById(u.m)}))
+      .filter(x=>!words.length||words.every(w=>(x.m.name+" "+x.used.c+" "+fmtGB(x.used.st)).toLowerCase().includes(w)))
+      .sort((a,b)=>at(a.m.id)-at(b.m.id)||(a.used.p||0)-(b.used.p||0))}
   let xs=giftCatalog();
   if(GB.eco)xs=xs.filter(x=>gpIn(x,GB.eco)).map(x=>gpView(x,GB.eco));
   if(GB.dept)xs=xs.filter(x=>gpDept(x.p)==GB.dept);
@@ -12195,6 +12207,10 @@ const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return n
 const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
 const gpPic=p=>p.gph?`<img src="${esc(fitPic(pic(p.m)))}" data-fb="${esc(fitPic(mPic(p.m)))}" alt="" loading="lazy">`:hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
+/* a used phone in the box builder: its photo, condition and price, and a Contact us button that opens WhatsApp about that exact phone */
+function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
+  const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
+  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
   return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
@@ -12223,13 +12239,13 @@ ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap
 <div class="gp-sumr"><b id="gpSumTotal"></b><button type="button" class="cxb gp-dark" id="gpGo" data-act="gp-go"></button><p>Next: your name, phone and address. We confirm everything with you on WhatsApp.</p></div></div></div></section>
 <section class="gp-band gp-last" id="gpDelivery" aria-label="Delivery"><div class="bp-wrap gp-info"><div><b>Delivery all over Lebanon</b><span>Wrapped in the Connectify gift box.</span></div><div><b>Confirmed on WhatsApp</b><span>Prices and real photos are confirmed before anything is delivered.</span></div></div></section>
 <div class="gp-bar" aria-label="Your gift box total"><div class="gp-barm"><div><i id="gpBar2"></i></div></div><div class="gp-barr"><div><b id="gpBarTot"></b><small id="gpBarTxt"></small></div><button type="button" class="cxb gp-dark" id="gpGo2" data-act="gp-go"></button></div></div>`}
-const GP_ECO=[["apple","Apple"],["samsung","Samsung"],["others","Others"]];
+const GP_ECO=[["apple","Apple"],["samsung","Samsung"],["others","Others"],["used","Used phones"]];
 function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpIn(x,GB.eco)),n=d=>all.filter(x=>!d||gpDept(x.p)==d).length;const box=$i("gpChips");if(!box)return;
-  if(GB.dept&&!n(GB.dept))GB.dept="";
+  if(GB.dept&&!n(GB.dept))GB.dept="";box.hidden=GB.eco=="used";   // used phones have no departments
   const eb=$i("gpEco");if(eb)eb.innerHTML=GP_ECO.map(([e,l])=>`<button type="button" data-act="gp-eco" data-v="${e}" aria-pressed="${GB.eco==e}">${l}</button>`).join("");
   box.innerHTML=[["","All"],["phones","Phones"]].concat(PH.depts.filter(([d])=>d!="phones")).filter(([d])=>!d||n(d)>0).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
 function gpRenderGrid(){const g=$i("gpGrid");if(!g)return;const xs=gbItems(),show=xs.slice(0,GB.shown);
-  g.innerHTML=show.length?show.map(gpCard).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
+  g.innerHTML=show.length?show.map(x=>x.used?gpUsedCard(x):gpCard(x)).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
   const m=$i("gpMore");m.hidden=xs.length<=GB.shown;m.textContent="Show more"}
 function gpRenderCard(){const who=GPF.forWho.trim(),card=GPF.card.trim(),f=$i("gpCardFor"),m=$i("gpCardMsg");if(!f)return;
   f.textContent=who?"For "+who:"For someone special";m.textContent=card||"Your message appears here.";m.classList.toggle("ph",!card)}

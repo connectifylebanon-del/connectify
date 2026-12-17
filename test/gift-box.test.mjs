@@ -112,7 +112,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(await page.locator("#gpPersonal").isVisible(), false);
     assert.equal(await page.locator('a[href="#gpPersonal"]').count(), 0);
     // Apple / Samsung / Others are the three main categories (Apple first); each shows only its own items
-    assert.deepEqual(await page.locator("#gpEco button").allInnerTexts(), ["Apple", "Samsung", "Others"]);
+    assert.deepEqual(await page.locator("#gpEco button").allInnerTexts(), ["Apple", "Samsung", "Others", "Used phones"]);
     for (const eco of ["samsung", "others", "apple"]) {
       await page.click(`#gpEco [data-v="${eco}"]`);
       // each item belongs to this brand, and a product made for several brands only offers this brand's options here
