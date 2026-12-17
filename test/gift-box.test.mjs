@@ -82,6 +82,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     const catalog = await page.evaluate(() => giftCatalog().map(x => ({name: x.p.name, sub: x.p.sub, dept: x.p.dept, ok: x.vs.every(v => v.v.ok && v.v.p > 0)})));
     assert.ok(catalog.length > 20, String(catalog.length));
     for (const item of catalog) {
+      if (item.sub === "Phones") assert.equal(item.dept, "phones", item.name);   // only the new line-up, never a stock phone item
       assert.notEqual(item.dept, "ipad", item.name);
       assert.equal(/^(macbook pro|lenovo i7 t509)$/i.test(item.name), false, item.name);
       assert.equal(item.ok, true, item.name);
