@@ -10529,9 +10529,9 @@ function gbItems(){
   if(words.length)xs=xs.filter(x=>{const s=(x.p.name+" "+x.p.brand+" "+x.p.sub).toLowerCase();return words.every(w=>s.includes(w))});
   // the new phones first, in shop order; then photos first, then the newest
   // a new iPhone we can't price yet (iPhone Duo) still shows, in its place, with Contact us instead of Add
-  const have=new Set(giftPhones().map(x=>x.p.m.id)),order=giftNewModels().map(m=>m.id),at=x=>order.indexOf((x.p?x.p.m:x.ask).id);
+  const have=new Set(giftPhones().map(x=>x.p.m.id)),order=giftNewModels().map(m=>m.id),at=x=>order.indexOf(x.p.m.id);
   const ask=(!GB.eco||GB.eco=="apple")&&(!GB.dept||GB.dept=="phones")?giftNewModels().filter(m=>/^iphone/i.test(m.name)&&!have.has(m.id))
-    .filter(m=>!words.length||words.every(w=>(m.name+" apple phones").toLowerCase().includes(w))).map(m=>({ask:m})):[];
+    .filter(m=>!words.length||words.every(w=>(m.name+" apple phones").toLowerCase().includes(w))).map(m=>({ask:m,vs:[],p:{id:"gpask:"+m.id,ask:1,m,name:m.name,brand:"Apple",dept:"phones",sub:"Phones",desc:"",imgs:[],c:0,vars:[],_eco:new Set(["apple"])}})):[];
   const ph=xs.filter(x=>x.p.gph).concat(ask).sort((a,b)=>at(a)-at(b)),rest=xs.filter(x=>!x.p.gph);
   return ph.concat(rest.sort((a,b)=>(hasImg(b.p.imgs[0])-hasImg(a.p.imgs[0]))||(b.p.c>a.p.c?1:b.p.c<a.p.c?-1:0)))}
 
