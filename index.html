@@ -1354,6 +1354,29 @@ footer{background:rgba(20,20,20,.72)!important;-webkit-backdrop-filter:blur(10px
 .catbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
 .catbar select{height:46px;border-radius:12px;border:1px solid var(--line);background:#111111;color:var(--ice);font:600 15px Poppins,sans-serif;padding:0 12px}
 .crows{display:grid;gap:10px}
+.os-note{color:var(--mist);font-size:13px;margin:0 0 12px}
+.os-stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.os-stats div{padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--deep);min-width:110px}
+.os-stats b{display:block;font-size:20px}.os-stats small{color:var(--mist);font-size:12px}
+.os-sel{height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:inherit;font:inherit;max-width:240px}
+#osCat{flex-wrap:wrap}
+.os-add{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 12px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--deep)}
+.os-add label{display:grid;gap:4px;font-size:12px;color:var(--mist)}
+.os-add input,.os-row input{height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;width:100%}
+.os-addacts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.os-count{color:var(--mist);font-size:13px;margin:14px 0 10px}
+.crow.os-row{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.crow.os-row.out{opacity:.6}
+.os-page .demo-strip{display:none}
+.os-row .cmain small{display:block;margin-top:2px}
+.os-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.os-tags span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mist)}
+.os-tags span.miss{border-color:rgba(242,181,79,.45);color:#F2B54F}
+.os-side{display:grid;grid-template-columns:86px 72px;gap:8px;align-items:end}
+.os-side label{display:grid;gap:3px;font-size:11px;color:var(--mist)}
+.os-side .os-acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.os-on{color:#3BE27A}.os-off{color:#FF8A8A}
+@media (max-width:760px){.crow.os-row{grid-template-columns:1fr}.os-side{grid-template-columns:1fr 1fr}.os-side .os-acts{justify-content:flex-start}.os-sel{max-width:none;flex:1}}
 .crow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--deep)}
 .crow.hid{opacity:.55}
 .cimg{width:64px;height:64px;border-radius:12px;background:#fff;overflow:hidden;display:grid;place-items:center}
@@ -3633,6 +3656,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
         <button data-go="orders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H5.2L4 17.5z"/><path d="M8 9h8M8 12h5"/></svg>Orders<span class="nbadge" id="navOrders" hidden>0</span></button>
         <button data-go="stock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Phones</button>
         <button data-go="acc" id="navAcc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M8 7h8l-1 6H9z"/><path d="M12 13v8"/></svg>Accessories</button>
+        <button data-go="own" id="navOwn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Our stock</button>
         <button data-go="cat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Catalog</button>
         <button data-go="tabs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>iPads</button>
         <button data-go="reviews"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Reviews<span class="nbadge" id="navRev" hidden></span></button>
@@ -3787,6 +3811,31 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
           <div class="series" id="tFilter" role="group" aria-label="Show"><button data-v="all">All</button><button data-v="in">In stock</button><button data-v="out">Sold out</button><button data-v="hidden">Hidden</button><button data-v="deleted">Deleted</button></div>
         </div>
         <div class="crows" id="tRows"></div>
+      </section>
+      <section class="apage" id="ap-own" hidden>
+        <p class="os-note">Staff only. Nothing on this page shows on the website.</p>
+        <div class="os-stats" id="osStats"></div>
+        <div class="atools">
+          <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A2A2A2" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="osQ" type="search" placeholder="Find, e.g. 17 Pro Max privacy" aria-label="Find in our stock"></label>
+          <select id="osDev" class="os-sel" aria-label="Phone model"></select>
+          <button type="button" class="abtn" id="osAddBtn">+ Add an item</button>
+        </div>
+        <div class="series" id="osCat" role="group" aria-label="Category"></div>
+        <div class="series" id="osF" role="group" aria-label="Show" style="margin-top:10px"></div>
+        <form class="os-add" id="osAdd" hidden novalidate>
+          <label><span>Category</span><input id="osaCat" list="osCats" required maxlength="40" placeholder="Cover"></label>
+          <label><span>Name</span><input id="osaName" required maxlength="160" placeholder="iphone 17 Pro - Cover"></label>
+          <label><span>Brand</span><input id="osaBrand" maxlength="60" placeholder="Apple"></label>
+          <label><span>Details</span><input id="osaVar" maxlength="160" placeholder="Silicone, black"></label>
+          <label><span>Fits</span><input id="osaDev" list="osDevs" maxlength="80" placeholder="iPhone 17 Pro"></label>
+          <label><span>Price $</span><input id="osaPrice" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label><span>Quantity</span><input id="osaQty" type="number" min="0" step="1" inputmode="numeric"></label>
+          <div class="os-addacts"><button class="btn btn-main" type="submit">Add to our stock</button><button class="abtn" type="button" id="osAddX">Cancel</button></div>
+          <datalist id="osCats"></datalist><datalist id="osDevs"></datalist>
+        </form>
+        <p class="os-count" id="osCount"></p>
+        <div class="crows" id="osRows"></div>
+        <button type="button" class="abtn" id="osMore" hidden style="margin-top:14px">Show more</button>
       </section>
       <section class="apage" id="ap-reviews" hidden>
         <div class="series" id="rvFilter" role="group" aria-label="Show"></div>
@@ -11712,6 +11761,100 @@ const _go=go;go=function(p){_go(p);if(p=="reviews")loadStaff().then(renderReview
 window.reviewsRefresh=()=>{loadPublic();if(isAuthed())loadStaff().then(badge)};
 setTimeout(()=>{loadPublic();if(isAuthed())loadStaff().then(badge)},400);
 setInterval(()=>{if(window.LIVE&&LIVE.staff&&document.visibilityState=="visible")loadStaff().then(()=>{badge();if(ADMIN_ON&&adm.page=="reviews")renderReviewsAdmin()})},60000);
+})();
+
+/* ================= our own shop stock (staff only) =================
+   Admin > Our stock. Reads and edits the Supabase "own_stock" table (supabase/09-own-stock.sql).
+   Only signed-in staff can read it; the storefront never loads it, so customers never see it. */
+(function(){
+const OS={rows:[],loaded:false,err:"",q:"",cat:"",dev:"",f:"all",limit:60,busy:false};
+const live=()=>window.LIVE&&LIVE.sb&&LIVE.staff;
+PAGES.own=["Our stock","Accessories on the shelf in the shop. Staff only, never shown on the website"];
+const norm=t=>String(t||"").toLowerCase().replace(/\bpm\b/g,"pro max").replace(/\s+/g," ").trim();
+async function load(){
+  if(!live()){OS.err="Sign in with a staff account to see the shop stock.";OS.rows=[];OS.loaded=true;return}
+  const out=[];let from=0;
+  for(;;){const{data,error}=await LIVE.sb.from("own_stock").select("*").order("src_row",{ascending:true,nullsFirst:false}).order("id").range(from,from+999);
+    if(error){OS.err="Couldn't load the stock: "+error.message;OS.loaded=true;return}
+    out.push(...data);if(data.length<1000)break;from+=1000}
+  OS.rows=out;OS.err="";OS.loaded=true}
+const money2=n=>n==null?"":"$"+Number(n).toFixed(2).replace(/\.00$/,"");
+function filtered(){const q=norm(OS.q).split(" ").filter(Boolean);
+  return OS.rows.filter(r=>{
+    if(OS.cat&&r.category!=OS.cat)return false;
+    if(OS.dev&&r.device!=OS.dev)return false;
+    if(OS.f=="in"&&!r.in_stock)return false;
+    if(OS.f=="out"&&r.in_stock)return false;
+    if(OS.f=="noprice"&&r.price!=null)return false;
+    if(OS.f=="nophoto"&&r.photo)return false;
+    if(q.length){const hay=norm([r.category,r.name,r.brand,r.variation,r.device].join(" "));if(!q.every(w=>hay.includes(w)))return false}
+    return true})}
+function rowHTML(r){
+  const tags=[r.brand&&`<span>${esc(r.brand)}</span>`,r.device&&`<span>${esc(r.device)}</span>`,`<span>${esc(r.category)}</span>`,
+    r.price==null&&`<span class="miss">No price</span>`,!r.photo&&`<span class="miss">No photo</span>`].filter(Boolean).join("");
+  return `<div class="crow os-row${r.in_stock?"":" out"}" data-oid="${r.id}">
+    <div class="cmain"><b>${esc(r.name)}</b>${r.variation?`<small>${esc(r.variation)}</small>`:""}
+      <small class="${r.in_stock?"os-on":"os-off"}">${r.in_stock?"In stock, ready in-store":"Out of stock"}</small>
+      <div class="os-tags">${tags}</div></div>
+    <div class="os-side">
+      <label>Price $<input type="number" min="0" step="0.01" inputmode="decimal" data-of="price" value="${r.price==null?"":esc(String(r.price))}" placeholder="not set"></label>
+      <label>Qty<input type="number" min="0" step="1" inputmode="numeric" data-of="qty" value="${r.qty==null?"":r.qty}" placeholder="—"></label>
+      <div class="os-acts"><button type="button" class="abtn sm" data-oa="toggle">${r.in_stock?"Mark out of stock":"Mark in stock"}</button><button type="button" class="abtn sm danger" data-oa="del">Delete</button></div>
+    </div></div>`}
+function render(){
+  if(!$("osRows"))return;
+  const R=OS.rows,cnt=f=>R.filter(f).length;
+  $("osStats").innerHTML=OS.err?"":[[R.length,"items"],[cnt(r=>r.in_stock),"in stock"],[cnt(r=>!r.in_stock),"out of stock"],[cnt(r=>r.price==null),"no price yet"],[cnt(r=>!r.photo),"no photo yet"]].map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join("");
+  const cats=[...new Set(R.map(r=>r.category))].sort((a,b)=>cnt(r=>r.category==b)-cnt(r=>r.category==a));
+  $("osCat").innerHTML=[`<button data-oc="" aria-pressed="${!OS.cat}">All ${R.length}</button>`,...cats.map(c=>`<button data-oc="${esc(c)}" aria-pressed="${OS.cat==c}">${esc(c)} ${cnt(r=>r.category==c)}</button>`)].join("");
+  const devs=[...new Set(R.map(r=>r.device).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  $("osDev").innerHTML=`<option value="">All phone models</option>`+devs.map(d=>`<option value="${esc(d)}"${OS.dev==d?" selected":""}>${esc(d)}</option>`).join("");
+  $("osCats").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+  $("osDevs").innerHTML=devs.map(d=>`<option value="${esc(d)}">`).join("");
+  $("osF").innerHTML=[["all","All"],["in","In stock"],["out","Out of stock"],["noprice","No price"],["nophoto","No photo"]].map(([k,l])=>`<button data-of2="${k}" aria-pressed="${OS.f==k}">${l}</button>`).join("");
+  const L=filtered();
+  $("osCount").textContent=OS.err||(!OS.loaded?"Loading…":L.length==R.length?`${R.length} items`:`${L.length} of ${R.length} items`);
+  $("osRows").innerHTML=L.slice(0,OS.limit).map(rowHTML).join("")||(OS.loaded&&!OS.err?`<p class="os-count">Nothing matches.</p>`:"");
+  $("osMore").hidden=L.length<=OS.limit;
+  $("osAddBtn").hidden=!live()}
+async function save(id,patch,msg){
+  if(!live()){toast("Sign in as staff first");return false}
+  const{data,error}=await LIVE.sb.from("own_stock").update(patch).eq("id",id).select().single();
+  if(error){toast("Not saved: "+error.message);return false}
+  const i=OS.rows.findIndex(r=>r.id==id);if(i>=0)OS.rows[i]=data;if(msg)toast(msg);return true}
+$("osQ").addEventListener("input",e=>{OS.q=e.target.value;OS.limit=60;render()});
+$("osDev").addEventListener("change",e=>{OS.dev=e.target.value;OS.limit=60;render()});
+$("osMore").onclick=()=>{OS.limit+=60;render()};
+$("ap-own").addEventListener("click",async e=>{
+  const c=e.target.closest("[data-oc]");if(c){OS.cat=c.dataset.oc;OS.limit=60;render();return}
+  const f=e.target.closest("[data-of2]");if(f){OS.f=f.dataset.of2;OS.limit=60;render();return}
+  const a=e.target.closest("[data-oa]");if(!a)return;
+  const row=a.closest("[data-oid]"),id=+row.dataset.oid,r=OS.rows.find(x=>x.id==id);if(!r)return;
+  if(a.dataset.oa=="toggle"){a.disabled=true;if(await save(id,{in_stock:!r.in_stock},r.in_stock?"Marked out of stock":"Marked in stock"))render();else a.disabled=false;return}
+  if(a.dataset.oa=="del"){
+    if(a.dataset.sure!="1"){a.dataset.sure="1";a.textContent="Tap again to delete";setTimeout(()=>{if(a.isConnected){a.dataset.sure="";a.textContent="Delete"}},4000);return}
+    const{error}=await LIVE.sb.from("own_stock").delete().eq("id",id);
+    if(error){toast("Not deleted: "+error.message);return}
+    OS.rows=OS.rows.filter(x=>x.id!=id);toast("Deleted");render()}});
+$("ap-own").addEventListener("change",async e=>{
+  const inp=e.target.closest("[data-of]");if(!inp)return;
+  const row=inp.closest("[data-oid]"),id=+row.dataset.oid,k=inp.dataset.of,raw=inp.value.trim();
+  let v=null;if(raw!==""){v=k=="qty"?parseInt(raw,10):Math.round(parseFloat(raw)*100)/100;if(!isFinite(v)||v<0){toast("Enter a number of 0 or more");inp.focus();return}}
+  if(await save(id,{[k]:v},k=="qty"?"Quantity saved":"Price saved"))render()});
+$("osAddBtn").onclick=()=>{$("osAdd").hidden=!$("osAdd").hidden;if(!$("osAdd").hidden)$("osaCat").focus()};
+$("osAddX").onclick=()=>{$("osAdd").hidden=true};
+$("osAdd").addEventListener("submit",async e=>{e.preventDefault();
+  if(!live()){toast("Sign in as staff first");return}
+  const val=id=>$(id).value.trim()||null,cat=val("osaCat"),name=val("osaName");
+  if(!cat||!name){toast("Category and name are needed");return}
+  const num=(id,int)=>{const t=$(id).value.trim();if(t==="")return null;const n=int?parseInt(t,10):Math.round(parseFloat(t)*100)/100;return isFinite(n)&&n>=0?n:null};
+  const rec={category:cat,name,brand:val("osaBrand"),variation:val("osaVar"),device:val("osaDev"),price:num("osaPrice"),qty:num("osaQty",1),in_stock:true};
+  const{data,error}=await LIVE.sb.from("own_stock").insert(rec).select().single();
+  if(error){toast("Not added: "+error.message);return}
+  OS.rows.push(data);$("osAdd").reset();$("osAdd").hidden=true;toast("Added to our stock");render()});
+/* hook into the admin page switcher */
+const _rp2=renderPage;renderPage=function(){if(adm.page=="own"){const n=DB.orders.filter(o=>o.status=="new").length;$("navOrders").textContent=n;$("navOrders").hidden=!n;render();return}_rp2()};
+const _go2=go;go=function(p){_go2(p);$("amain").classList.toggle("os-page",p=="own");if(p=="own"){OS.loaded=false;render();load().then(render)}};
 })();
 
 /* ================= v6 motion layer ================= */
