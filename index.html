@@ -10528,7 +10528,11 @@ function gbItems(){
   if(GB.dept)xs=xs.filter(x=>gpDept(x.p)==GB.dept);
   if(words.length)xs=xs.filter(x=>{const s=(x.p.name+" "+x.p.brand+" "+x.p.sub).toLowerCase();return words.every(w=>s.includes(w))});
   // the new phones first, in shop order; then photos first, then the newest
-  const ph=xs.filter(x=>x.p.gph),rest=xs.filter(x=>!x.p.gph);
+  // a new iPhone we can't price yet (iPhone Duo) still shows, in its place, with Contact us instead of Add
+  const have=new Set(giftPhones().map(x=>x.p.m.id)),order=giftNewModels().map(m=>m.id),at=x=>order.indexOf((x.p?x.p.m:x.ask).id);
+  const ask=(!GB.eco||GB.eco=="apple")&&(!GB.dept||GB.dept=="phones")?giftNewModels().filter(m=>/^iphone/i.test(m.name)&&!have.has(m.id))
+    .filter(m=>!words.length||words.every(w=>(m.name+" apple phones").toLowerCase().includes(w))).map(m=>({ask:m})):[];
+  const ph=xs.filter(x=>x.p.gph).concat(ask).sort((a,b)=>at(a)-at(b)),rest=xs.filter(x=>!x.p.gph);
   return ph.concat(rest.sort((a,b)=>(hasImg(b.p.imgs[0])-hasImg(a.p.imgs[0]))||(b.p.c>a.p.c?1:b.p.c<a.p.c?-1:0)))}
 
 function gbRenderChips(){
@@ -12207,6 +12211,10 @@ const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return n
 const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
 const gpPic=p=>p.gph?`<img src="${esc(fitPic(pic(p.m)))}" data-fb="${esc(fitPic(mPic(p.m)))}" alt="" loading="lazy">`:hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
+/* a new phone we have no price for yet (iPhone Duo): shown with the others, asked about on WhatsApp */
+function gpAskCard(m){const cs=(m.colors||[]).map(c=>c[0]),sts=(m.st||[]).map(fmtGB);
+  const msg=`Hello Connectify! I'd like the ${m.name} in a gift box. Can you tell me the price and when it's available?`;
+  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(pic(m)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">Apple</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc([sts.length?sts[0]+(sts.length>1?" to "+sts[sts.length-1]:""):"",cs.join(", ")].filter(Boolean).join(" · "))}</p><div class="gp-row"><span>Price on WhatsApp</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 /* a used phone in the box builder: its photo, condition and price, and a Contact us button that opens WhatsApp about that exact phone */
 function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
   const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
@@ -12245,7 +12253,7 @@ function gpRenderChips(){const all=giftCatalog().filter(x=>!GB.eco||gpIn(x,GB.ec
   const eb=$i("gpEco");if(eb)eb.innerHTML=GP_ECO.map(([e,l])=>`<button type="button" data-act="gp-eco" data-v="${e}" aria-pressed="${GB.eco==e}">${l}</button>`).join("");
   box.innerHTML=[["","All"],["phones","Phones"]].concat(PH.depts.filter(([d])=>d!="phones")).filter(([d])=>!d||n(d)>0).map(([d,l])=>`<button type="button" class="gp-chip" data-act="gp-dept" data-v="${d}" aria-pressed="${GB.dept==d}">${esc(l)}</button>`).join("")}
 function gpRenderGrid(){const g=$i("gpGrid");if(!g)return;const xs=gbItems(),show=xs.slice(0,GB.shown);
-  g.innerHTML=show.length?show.map(x=>x.used?gpUsedCard(x):gpCard(x)).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
+  g.innerHTML=show.length?show.map(x=>x.used?gpUsedCard(x):x.ask?gpAskCard(x.ask):gpCard(x)).join(""):`<p class="gp-none">Nothing matches${GB.q?` “${esc(GB.q)}”`:""} right now. Try another word or department.</p>`;
   const m=$i("gpMore");m.hidden=xs.length<=GB.shown;m.textContent="Show more"}
 function gpRenderCard(){const who=GPF.forWho.trim(),card=GPF.card.trim(),f=$i("gpCardFor"),m=$i("gpCardMsg");if(!f)return;
   f.textContent=who?"For "+who:"For someone special";m.textContent=card||"Your message appears here.";m.classList.toggle("ph",!card)}
