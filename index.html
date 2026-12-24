@@ -2011,8 +2011,6 @@ html:not([data-theme=light]) .lp-trio .lp-acc{background:radial-gradient(70% 55%
 /* trade-in */
 .lp-trade{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(20px,3vw,48px);padding:clamp(36px,4.5vw,72px)}
 .lp-trade .lp-eyebrow{font:600 var(--fz13)/1 var(--lp-font);letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin:0 0 16px}
-.lp-trade .lp-big{color:var(--ice);font:600 var(--fz89)/1 var(--lp-font);letter-spacing:-.03em;margin:6px 0 8px}
-.lp-trade .lp-big small{display:block;font:400 var(--fz21)/1.4 var(--lp-font);letter-spacing:0;color:var(--mist);margin-top:10px}
 .lp-trade .lp-pic{border-radius:16px;overflow:hidden;background:#F6F6F6}
 .lp-trade .lp-pic img{width:100%;height:auto}
 .lp-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
@@ -3297,9 +3295,8 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <div class="lp-card lp-trade">
       <div>
         <p class="lp-eyebrow">Trade-in</p>
-        <h2 class="lp-h2" id="lpTrade" style="font:500 var(--fz34)/1.12 var(--lp-font);letter-spacing:-.015em;margin:0">Your old phone pays for the new one</h2>
-        <p class="lp-big" id="lpTradeTop" hidden></p>   <!-- filled from the trade-in calculator: see tradeTopShow -->
-        <p>Tell us your phone and its condition, get an offer within minutes, and hand it over when we deliver your new one.</p>
+        <h2 class="lp-h2" id="lpTrade" style="font:500 var(--fz34)/1.12 var(--lp-font);letter-spacing:-.015em;margin:0 0 13px">Your old phone pays for the new one</h2>
+        <p>Tell us your phone and its condition, get an estimate, and hand it over when we deliver your new one.</p>
         <div class="lp-row"><a class="lp-btn" id="lpTradeWa" href="https://wa.me/96171062768" target="_blank" rel="noopener">Contact us</a><a class="lp-btn lp-ghost" href="/trade-in">Estimate my phone</a></div>
       </div>
       <div class="lp-pic"><picture><source media="(max-width:760px)" srcset="img/landing/new/trade-1x1.webp" width="1400" height="1400"><img src="img/landing/new/trade-4x5.webp" alt="Two hands holding two iPhones side by side, an old black one and a new burgundy one" width="1280" height="1589" loading="lazy" decoding="async"></picture></div>
@@ -9971,12 +9968,7 @@ function tradeStorage(keepSt){const m=modelById($("tModel").value);if(!m){$("tSt
 const tPick=id=>document.querySelector(`#${id} [aria-pressed=true]`);
 /* one formula for every trade-in figure on the site: what we pay for this phone, storage, condition and battery */
 function tradeQuote(id,st,cd,bat){const v=(((DB.trade||{})[id]||{})[st]||0)*(+cd)*(+bat);return v?{lo:round5(v*.95),hi:round5(v*1.03)}:null}
-/* the most the calculator gives, and the phone it gives it for. Every "up to" on the site reads this */
-function tradeBest(){let b=null;TRADE_MODELS().forEach(m=>m.st.forEach(s=>{const q=tradeQuote(m.id,s,1,1);if(q&&(!b||q.hi>b.p))b={p:q.hi,name:`${m.name} ${fmtGB(s)}`}}));
-  if(b)b.a=(/^[aeiou]/i.test(b.name)?"an ":"a ")+b.name;return b}
-function tradeTopShow(){const e=$("lpTradeTop"),b=tradeBest();if(!e)return;e.hidden=!b;
-  if(b)e.innerHTML=`Up to ${fmt$(b.p)}<small>for ${esc(b.a)} in like-new condition. Yours depends on the model and its condition.</small>`}
-function tradeCalc(){tradeTopShow();
+function tradeCalc(){
   const m=modelById($("tModel").value),ps=tPick("tSt"),pc=tPick("tCd"),pb=tPick("tBat");
   if(!m||!ps||!pc||!pb){$("tOut").textContent="Ask us";return}
   const s=+ps.dataset.v,c=+pc.dataset.v,b=+pb.dataset.v;
@@ -12481,7 +12473,7 @@ function samsungNav(m){const all=models().filter(x=>brandOf(x)=="samsung"&&!x.cu
   return `<nav class="bs-tabs" aria-label="Samsung Galaxy phones"><div class="bp-wrap">
     <label class="bs-ser"><span>Choose series</span><select data-act="series" aria-label="Choose series">${groups.map(([label])=>`<option value="${esc(label)}" ${label==curG[0]?"selected":""}>${esc(label)}</option>`).join("")}</select></label>
     <div class="bs-tg bs-tgp">${curG[1].map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}><span class="ps-pic">${pic(x)?`<img src="${esc(fitPic(pic(x)))}" data-fb="${esc(fitPic(mPic(x)))}" alt="" loading="lazy">`:""}</span>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div></div></nav>`}
-function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeBest();
+function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`);
   const feats=[[m.display.split(",")[0],"Display"],[m.camera.split("+")[0].trim(),"Camera"],[m.chip,"Processor"]];
   const acc=goesWith(m);
   return `
@@ -12489,7 +12481,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
   <div class="bs-bar"><div class="bp-wrap"><div class="bs-name"><h1>${esc(m.name)}</h1>${m.tag&&(m.tag!="New"||sealedNow())?`<span class="bs-badge">${esc(m.tag)}</span>`:""}<p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}</p></div>
     <div class="bs-price"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b>${sp&&!sp.stock?`<small>Reference price</small>`:""}</div>
     <a class="cxb cxb-main" href="#bpSum">Continue</a></div></div>
-  ${top?`<div class="bs-deal"><div class="bp-wrap">Trade in your old phone: up to ${fmt$(top.p)} for ${esc(top.a)}. Delivery anywhere in Lebanon.</div></div>`:""}
+  <div class="bs-deal"><div class="bp-wrap">Trade in your old phone: get an estimate below. Delivery anywhere in Lebanon.</div></div>
   <div class="bp-wrap bs-grid">
     <div class="bs-gal"><div class="bs-galbox"><img src="${esc(fitPic(pic(m,B.color)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(m.name)} in ${esc(B.color)}" decoding="async"></div></div>
     <div class="bs-col">
@@ -12500,7 +12492,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
       <section class="bs-sec"><h2>Connectivity</h2><div class="bs-opts">${m.sims.map(v=>`<button type="button" class="bs-opt" data-act="sim" data-v="${v}" aria-pressed="${v==B.sim}"><b>${esc(SIMS[v].label)}</b><span>${esc(SIMS[v].tip)}</span></button>`).join("")}</div>
         <p class="bs-ship">${inStock?`Get it ${esc(info().beirut.toLowerCase())} in Beirut, ${esc(info().other)} elsewhere.`:"We get this one for you. Confirm it with us on WhatsApp."}</p></section>
       <section class="bs-sec" id="bpTrade"><h2>Trade-in</h2><div class="bs-opts bs-two">
-        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>${top?`Up to ${fmt$(top.p)} for ${esc(top.a)}`:"See what yours is worth"}</span></button>
+        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>Get an estimate</span></button>
         <button type="button" class="bs-opt" data-act="trade-off" aria-pressed="${B.tradeOn===false}"><b>No trade-in</b><span>&nbsp;</span></button></div>
         ${B.tradeOn?tradeHTML(false):""}${B.trade?`<p class="bp-note">Trade-in added: ${esc(B.trade.label)}, estimate ${esc(B.trade.est)}.</p>`:""}</section>
     </div>
