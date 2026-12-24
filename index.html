@@ -3980,9 +3980,12 @@ const COL={
 };
 const ST={a:[64,128,256],b:[128,256,512],c:[128,256,512,1024],d:[64,256,512],e:[256,512],f:[256,512,1024],g:[256,512,1024,2048]};
 const SIMS={psim:{label:"Nano-SIM + eSIM",tip:"Your physical SIM card plus an eSIM"},esim:{label:"eSIM only",tip:"No SIM tray, runs two eSIMs (US version)"},dual:{label:"Dual nano-SIM",tip:"Two physical SIM cards (Hong Kong / China version)"}};
-const CONDS={new:{label:"Brand new",tip:"Sealed in the box"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"}};
+const CONDS={new:{label:"Brand new",tip:"Sealed in the box"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"},ask:{label:"Ask us about condition",tip:"Message us on WhatsApp and we'll tell you its exact condition"}};
 /* the three conditions we sell phones in. The other two names stay readable for anything saved with them before */
-const CK=["new","open","used"],COND_ASK="Ask us about condition";
+const CK=["new","open","used"],COND_ASK=CONDS.ask.label;
+/* "ask" = nobody has told us the condition yet (a stock import row with no condition). Such a phone is never called
+   brand new or used, never gives a price and never goes in the bag. Staff can pick it, or change it, in the admin */
+const condOpts=sel=>[...CK,"ask"].concat(CONDS[sel]&&sel!="ask"&&!CK.includes(sel)?[sel]:[]);
 const fmtGB=g=>g>=1024?(g/1024)+"TB":g+"GB";
 
 const M=(id,name,year,o)=>Object.assign({id,name,year},o);
@@ -9461,7 +9464,7 @@ const cardPill=s=>s.k=="soon"?pill(s):"";   // no customer stock badges; "Coming
 const unitFault=u=>{const s=String(u&&u.note||"").split(/[.;,]/).find(x=>/\b(broken|cracked|shattered|smashed|damaged|faulty)\b/i.test(x)&&!/\b(no|not|never|without|replaced|repaired|fixed)\b/i.test(x));
   return !s?"":/screen|display|lcd/i.test(s)?"Broken screen":"Damaged"};
 const sameUnit=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
-const matchUnits=(m,s)=>sameUnit(m,s).filter(u=>!unitFault(u));
+const matchUnits=(m,s)=>sameUnit(m,s).filter(u=>u.cond!="ask"&&!unitFault(u));
 const faultyUnit=(m,s)=>comboOK(m,s)?null:sameUnit(m,s).find(unitFault)||null;
 /* the phone in this bag row, when it can only be sold on WhatsApp */
 function cartFault(it){if(!it||it.kind!="phone")return null;const u=it.unit&&DB.units.find(x=>x.id==it.unit);if(u)return unitFault(u)?u:null;
@@ -9548,7 +9551,7 @@ $("hints").innerHTML=["18 Pro Max","17 Pro","S26 Ultra","Z Flip8"].map(h=>`<butt
 /* ================= launch cards ================= */
 function renderLaunch(){
   /* only phones you can actually buy: the owner's picks that are in stock, topped up with the newest phones in stock */
-  const ok=m=>m&&status(m).k=="ok",picks=DB.content.launch.map(modelById).filter(ok);
+  const ok=m=>m&&unitsFor(m).some(u=>u.cond!="ask"),picks=DB.content.launch.map(modelById).filter(ok);
   allModels().filter(ok).sort((a,b)=>b.year-a.year||unitsFor(b).length-unitsFor(a).length).forEach(m=>{if(picks.length<4&&!picks.includes(m))picks.push(m)});
   $("lineup").innerHTML=picks.slice(0,4).map(m=>{const s=status(m),pr=unitPrice(DB.units.filter(u=>u.m==m.id)),cin=m.colors.filter(([c])=>colorOK(m,c));
     return `<article class="model" data-id="${m.id}" tabindex="0" aria-label="${esc(m.name)}">
@@ -9579,7 +9582,7 @@ const otherSeries=()=>{const L=new Map(allModels().filter(m=>phoneTab(m)=="other
 const REFCF={new:{new:1,open:.95,likenew:.9,used:.82,refurb:.85},open:{new:1.05,open:1,likenew:.94,used:.86,refurb:.88}};
 function refPrice(m,st,cond,col){const r=(window.CX_MREF||{})[m.id];if(!r||r.p[st]==null)return null;const base=(col&&r.c&&r.c[col]&&r.c[col][st])||r.p[st];return Math.round(base*((REFCF[r.b]||{})[cond]||1))}
 function refFrom(m){const r=(window.CX_MREF||{})[m.id];return r?Math.min(...Object.values(r.p)):null}
-const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
+const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&u.cond!="ask"&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
 /* what the search can offer for one phone model, each with the address that opens exactly that phone at that price:
    brand new (or, when we have none new, the phone's page with "Ask us about condition" and no price), then open box, then used.
    A phone with a fault is never one of them */
@@ -9606,7 +9609,7 @@ $("fitSel").innerHTML=fitOptions("");
 $("fitSel").onchange=e=>{shop.fit=e.target.value;shop.limit=24;renderGrid()};
 $("more").onclick=()=>{shop.limit+=24;renderGrid()};
 function phoneCard(m,i){const s=status(m);
-  const pr=s.k=="ok"?(unitPrice(DB.units.filter(u=>u.m==m.id))||refFrom(m)):null;
+  const pr=unitsFor(m).some(u=>u.cond!="ask")?(unitPrice(DB.units.filter(u=>u.m==m.id))||refFrom(m)):null;
   return `<article class="card pcard ${s.k=="ok"?"":"na"}" data-id="${m.id}" tabindex="0" style="animation-delay:${(i%8)*50}ms" aria-label="${esc(m.name)}">
   <div class="art">${cardPill(s)}${badgeHTML(m.id)}${mSVG(m)}</div>
   <div class="info"><h3>${esc(m.name)}</h3><div class="meta">${m.year}, ${esc(m.chip)}, ${m.size}"</div>
@@ -9768,10 +9771,10 @@ function phoneAskItem(){
   return {kind:"phone",id:m.id,key,unit:unit&&unit.id||""};
 }
 const photoText=parts=>`Hello Connectify! I'd like real photos of: ${joinAsk(parts)}. Could you please send photos of this exact one?`;
-function withCond(parts,cond){const lab=cond&&CONDS[cond]&&CONDS[cond].label;if(!lab)return parts;
+function withCond(parts,cond){const lab=cond&&cond!="ask"&&CONDS[cond]&&CONDS[cond].label;if(!lab)return parts;
   const said=parts.join(" ");if(said.toLowerCase().includes(lab.toLowerCase())||cond=="new"&&/\bnew\b/i.test(said))return parts;return parts.concat(lab)}
 function phoneAskParts(m,s){const parts=[];if(m&&m.name)parts.push(m.name);if(s.color)parts.push(s.color);if(s.st)parts.push(fmtGB(s.st));
-  if(s.cond&&CONDS[s.cond])parts.push(CONDS[s.cond].label);if(s.sim&&SIMS[s.sim])parts.push(SIMS[s.sim].label);return parts}
+  if(s.cond&&s.cond!="ask"&&CONDS[s.cond])parts.push(CONDS[s.cond].label);if(s.sim&&SIMS[s.sim])parts.push(SIMS[s.sim].label);return parts}
 /* exact checked-in unit still in the shop (quantity above zero). A sold or never-stocked combo is not photographable. */
 function showPhoneRealPhotos(m,s){if(!m||!PHOTO_CONDS[s.cond])return false;
   return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0)}
@@ -9807,7 +9810,7 @@ function renderPV(){
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
   </div>
   <div class="pvacts">${phoneActsHTML()}</div>
-  ${infoBlocks(pvs.cond,true,ok||pvs.cond!="new")}
+  ${infoBlocks(pvs.cond,true,ok||pvs.cond!="new"&&pvs.cond!="ask")}
   ${fitsStrip(m)}
   <div class="specs-title">Specs</div>
   <div class="specs">
@@ -10557,7 +10560,7 @@ function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
   if(GB.eco=="used"){   // used phones: one card per phone we have, newest models first; asked about on WhatsApp, never put in the box
     const all=typeof allModelsRaw=="function"?allModelsRaw():[],at=id=>{const i=all.findIndex(m=>m.id==id);return i<0?999:i};
-    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
+    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.cond!="ask"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
       .map(u=>({used:u,m:modelById(u.m)}))
       .filter(x=>!words.length||words.every(w=>(x.m.name+" "+x.used.c+" "+fmtGB(x.used.st)).toLowerCase().includes(w)))
       .sort((a,b)=>at(a.m.id)-at(b.m.id)||(a.used.p||0)-(b.used.p||0))}
@@ -11130,7 +11133,7 @@ function colorBlock(m,c,h){
     ${us.map(u=>`<div class="unit" data-u="${u.id}">
       <div class="ufields">
         <label><span>Storage</span><select data-f="st">${opt(m.st,fmtGB,u.st)}</select></label>
-        <label><span>Condition</span><select data-f="cond">${opt(CK,v=>CONDS[v].label,u.cond)}</select></label>
+        <label><span>Condition</span><select data-f="cond">${opt(condOpts(u.cond),v=>CONDS[v].label,u.cond)}</select></label>
         <label><span>SIM</span><select data-f="sim">${opt(m.sims,v=>SIMS[v].label,u.sim)}</select></label>
         <label><span>Battery</span><span class="tin"><input type="number" min="0" max="100" data-f="bat" value="${u.bat||""}" placeholder="?" aria-label="Battery health">%</span></label>
         <label><span>Price</span><span class="tin">$<input type="number" min="0" step="1" data-f="p" value="${u.p||""}" placeholder="ask" aria-label="Price"></span></label>
@@ -11225,7 +11228,7 @@ function renderAcc(){
       <input type="text" data-af="name" value="${esc(x.name)}" aria-label="Name" maxlength="60">
       <input type="text" data-af="spec" value="${esc(x.spec)}" aria-label="Description" maxlength="80" placeholder="Short description">
       <div class="acrow2"><select data-af="cat" aria-label="Category">${Object.entries(ACC_CATS).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select>
-        <select data-af="cond" aria-label="Condition">${CK.map(k=>`<option value="${k}" ${k==x.cond?"selected":""}>${CONDS[k].label}</option>`).join("")}</select>
+        <select data-af="cond" aria-label="Condition">${condOpts(x.cond).map(k=>`<option value="${k}" ${k==x.cond?"selected":""}>${CONDS[k].label}</option>`).join("")}</select>
         <select data-abadge aria-label="Badge"><option value="">No badge</option>${Object.entries(BADGES).map(([k,l])=>`<option value="${k}" ${badgeOf(x.id)==k?"selected":""}>${l}</option>`).join("")}</select>
         <span class="cstate ${x.qty?"on":"off"}">${x.qty?x.qty+" in stock":"Unavailable"}</span></div>
       ${FIT_CATS.includes(x.cat)?`<details class="fitsed" ${adm.fitOpen==x.id?"open":""}><summary>${esc(fitsLabel(x))} <span>Edit</span></summary>
@@ -11375,7 +11378,10 @@ function parseCSV(t){const rows=[];let row=[],cell="",q=false;t=t.replace(/^﻿/
 async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(await file.text());await loadXLSX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
-const impCond=v=>{v=lc(v);if(!v)return"new";if(/open/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/open/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* the same condition, with the two older names counted as used */
+const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
   if(/charg|cable|power|bank|adapter|plug|magsafe/.test(v))return"power";if(/hold|stand|mount|grip/.test(v))return"holder";if(/ipad|tablet/.test(v))return"ipad";
   if(/watch|airpod|pods|earbud|headphone|buds|max/.test(v))return"wear";return null};
@@ -11410,22 +11416,23 @@ function buildImport(rows){
     }else{
       if(!cat)return why(`Couldn't tell what “${model}” is. Fill the Type column (phone, cover, charger, holder, watch, iPad)`);
       const spec=[get(r,"color"),get(r,"storage")].filter(Boolean).join(", ");
-      const ex=DB.accs.find(a=>lc(a.name)==lc(model)&&lc(a.spec)==lc(spec));if(!ex)out.newAccs++;
+      const ex=DB.accs.find(a=>lc(a.name)==lc(model)&&lc(a.spec)==lc(spec)&&impSame(a.cond,cond));if(!ex)out.newAccs++;
       out.accs.push({cat,name:model,spec,cond,qty,note:get(r,"note"),ex:ex&&ex.id});out.pieces+=qty;
     }});
   return out}
 function renderImport(){const P=$("impPanel"),I=IMP;if(!I){P.hidden=true;return}P.hidden=false;
   if(I.err){P.innerHTML=`<div class="imphead"><h3>Import</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div><p class="imperr">${esc(I.err)}</p>`;return}
-  const pp=I.phones.reduce((s,x)=>s+x.qty,0),ap=I.accs.reduce((s,x)=>s+x.qty,0);
+  const pp=I.phones.reduce((s,x)=>s+x.qty,0),ap=I.accs.reduce((s,x)=>s+x.qty,0),na=[...I.phones,...I.accs].filter(x=>x.cond=="ask").length;
   P.innerHTML=`<div class="imphead"><h3>Ready to import “${esc(I.file)}”</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div>
     <div class="impstats"><div><b>${I.phones.length}</b><span>phone rows, ${pp} pieces</span></div><div><b>${I.accs.length}</b><span>accessory rows, ${ap} pieces${I.newAccs?`, ${I.newAccs} new products`:""}</span></div><div class="${I.probs.length?"warn":""}"><b>${I.probs.length}</b><span>rows need a fix</span></div></div>
     ${I.probs.length?`<details class="impprobs" ${I.probs.length<=8?"open":""}><summary>Rows that will be skipped</summary><ul>${I.probs.map(p=>`<li><b>Row ${p.n}</b> ${esc(p.t)}${p.raw?`<small>${esc(p.raw)}</small>`:""}</li>`).join("")}</ul></details>`:""}
+    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
     <div class="impacts"><button type="button" class="btn btn-main" data-imp="add">Add to current stock</button><button type="button" class="btn btn-ghost" data-imp="replace">Replace all stock with this file</button></div>`}
 function applyImport(mode){const I=IMP;
   if(mode=="replace"){DB.units=[];DB.accs.forEach(a=>a.qty=0)}
   I.phones.forEach(x=>{const same=DB.units.find(u=>u.m==x.m&&u.c==x.c&&u.st==x.st&&u.cond==x.cond&&u.sim==x.sim&&u.bat==x.bat&&(u.note||"")==x.note);
     if(same)same.qty+=x.qty;else DB.units.push({id:newId("u"),m:x.m,c:x.c,st:x.st,cond:x.cond,sim:x.sim,qty:x.qty,bat:x.bat,note:x.note,photos:[],added:now()})});
-  I.accs.forEach(x=>{let a=x.ex&&accById(x.ex)||DB.accs.find(y=>lc(y.name)==lc(x.name)&&lc(y.spec)==lc(x.spec));
+  I.accs.forEach(x=>{let a=x.ex&&accById(x.ex)||DB.accs.find(y=>lc(y.name)==lc(x.name)&&lc(y.spec)==lc(x.spec)&&impSame(y.cond,x.cond));
     if(a){a.qty+=x.qty;if(x.note)a.note=x.note}
     else DB.accs.push({id:newId("x"),cat:x.cat,name:x.name,spec:x.spec,cond:x.cond,note:x.note,art:DEFAULT_SHAPE[x.cat],c:"#2D2E33",qty:x.qty,photos:[],fits:FIT_CATS.includes(x.cat)?guessFits(x.name+" "+x.spec):[],custom:true})});
   const msg=`Imported ${I.pieces} pieces${mode=="replace"?", old stock replaced":""}`;IMP=null;commit(msg);renderImport()}
@@ -12549,7 +12556,7 @@ page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if
 
 /* ===================== used phones ===================== */
 const U={apple:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()}};
-const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
+const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
 const sorter=k=>k=="high"?(a,b)=>(b.p||0)-(a.p||0):k=="new"?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>(a.p||1e9)-(b.p||1e9);
 const unitKey=u=>`${u.m}|${u.c}|${u.st}|${u.cond}|${u.sim}`;
