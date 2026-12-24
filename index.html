@@ -12367,7 +12367,7 @@ function tradeHTML(apple){const t=B.tr||(B.tr={m:"",st:"",cd:"1",bat:"1"});
 function renderBuy(){if(!B||cur.k!="buy")return;page.className="cxpage cxp "+(B.apple?"bp-a":"bp-s");page.innerHTML=B.apple?appleHTML():samsungHTML();wireSticky()}
 
 /* ---------- Apple-style buy page ---------- */
-function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null,top=tradeTop(),famName=fam[0].name+(fam.length>1?` and ${fam[fam.length-1].name}`:"");
+function appleHTML(){const m=B.m,fam=B.fam,fp=fromPrice(m);   // the page carries the name and price of the model that is picked
   const step=(on,html)=>`<div class="bp-step">${html}</div>`;
   const sp=summaryPrice(),inStock=allPicked()&&comboOK(m,sel()),inCart=allPicked()&&cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`);
   const colorOn=B.picked.model,stOn=colorOn&&B.picked.color,simOn=stOn&&B.picked.st,restOn=simOn&&B.picked.sim;
@@ -12376,7 +12376,7 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
   <div class="bp-bar" aria-hidden="true"><div class="bp-wrap"><b>${esc(B.picked.model?m.name:fam[0].name)}</b><span>${sp&&allPicked()?fmt$(sp.p):fp?`From ${fmt$(fp.p)}`:""}</span></div></div>
   <div class="bp-wrap">
     <header class="bp-head">
-      <div>${isNew?`<p class="bp-new">New</p>`:""}<h1>Buy ${esc(fam[0].name)}</h1>
+      <div>${isNew?`<p class="bp-new">New</p>`:""}<h1>Buy ${esc(m.name)}</h1>
         <p class="bp-from">${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?` <span class="bp-ref">reference price</span>`:""}</p>
         <p class="bp-sub">New and sealed in the box. Delivered anywhere in Lebanon.</p></div>
       <div class="bp-pills"></div>
