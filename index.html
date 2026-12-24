@@ -9726,7 +9726,7 @@ function availInquiry(parts, item){
   const text=availText(parts);
   let url="";
   try{if(typeof cxProductURL==="function")url=cxProductURL(item)||""}catch(e){url=""}
-  if(!/^https:\/\/connectifystore\.vercel\.app\/\?p=(?:phone|ph|acc)&/.test(url)||/\s/.test(url))return text;
+  if(!/^https:\/\/www\.connectifylb\.com\/\?p=(?:phone|ph|acc)&/.test(url)||/\s/.test(url))return text;
   return text+"\n\nProduct link: "+url;
 }
 function phoneAskItem(){
@@ -13321,7 +13321,7 @@ function cxProductURL(item){
     if(!id) return "";
     add("p","acc");add("id",id);
   }else return "";
-  return out.length?"https://connectifystore.vercel.app/?"+out.join("&"):"";
+  return out.length?"https://www.connectifylb.com/?"+out.join("&"):"";
 }
 function cxOrderMessage(p,money,waShow){
   const cart=(p.cart&&p.cart.length)?p.cart:(p.items||[]);
