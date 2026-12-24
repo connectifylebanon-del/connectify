@@ -3292,7 +3292,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
       <div>
         <p class="lp-eyebrow">Trade-in</p>
         <h2 class="lp-h2" id="lpTrade" style="font:500 var(--fz34)/1.12 var(--lp-font);letter-spacing:-.015em;margin:0">Your old phone pays for the new one</h2>
-        <p class="lp-big">Up to $900<small>off your new phone, depending on the model and its condition.</small></p>
+        <p class="lp-big" id="lpTradeTop" hidden></p>   <!-- filled from the trade-in calculator: see tradeTopShow -->
         <p>Tell us your phone and its condition, get an offer within minutes, and hand it over when we deliver your new one.</p>
         <div class="lp-row"><a class="lp-btn" id="lpTradeWa" href="https://wa.me/96171062768" target="_blank" rel="noopener">Contact us</a><a class="lp-btn lp-ghost" href="/trade-in">Estimate my phone</a></div>
       </div>
@@ -9935,12 +9935,19 @@ function tradeStorage(keepSt){const m=modelById($("tModel").value);if(!m){$("tSt
   $("tSt").innerHTML=m.st.map(s=>`<button type="button" data-v="${s}" aria-pressed="${s==k}">${fmtGB(s)}</button>`).join("");
   $("tSt").style.gridTemplateColumns=`repeat(${m.st.length},1fr)`;tradeCalc()}
 const tPick=id=>document.querySelector(`#${id} [aria-pressed=true]`);
-function tradeCalc(){
+/* one formula for every trade-in figure on the site: what we pay for this phone, storage, condition and battery */
+function tradeQuote(id,st,cd,bat){const v=(((DB.trade||{})[id]||{})[st]||0)*(+cd)*(+bat);return v?{lo:round5(v*.95),hi:round5(v*1.03)}:null}
+/* the most the calculator gives, and the phone it gives it for. Every "up to" on the site reads this */
+function tradeBest(){let b=null;TRADE_MODELS().forEach(m=>m.st.forEach(s=>{const q=tradeQuote(m.id,s,1,1);if(q&&(!b||q.hi>b.p))b={p:q.hi,name:`${m.name} ${fmtGB(s)}`}}));
+  if(b)b.a=(/^[aeiou]/i.test(b.name)?"an ":"a ")+b.name;return b}
+function tradeTopShow(){const e=$("lpTradeTop"),b=tradeBest();if(!e)return;e.hidden=!b;
+  if(b)e.innerHTML=`Up to ${fmt$(b.p)}<small>for ${esc(b.a)} in like-new condition. Yours depends on the model and its condition.</small>`}
+function tradeCalc(){tradeTopShow();
   const m=modelById($("tModel").value),ps=tPick("tSt"),pc=tPick("tCd"),pb=tPick("tBat");
   if(!m||!ps||!pc||!pb){$("tOut").textContent="Ask us";return}
   const s=+ps.dataset.v,c=+pc.dataset.v,b=+pb.dataset.v;
-  const base=(DB.trade[m.id]||{})[s]||0,v=base*c*b;
-  $("tOut").textContent=v?`${fmt$(round5(v*.95))} – ${fmt$(round5(v*1.03))}`:"Ask us";
+  const q=tradeQuote(m.id,s,c,b);
+  $("tOut").textContent=q?`${fmt$(q.lo)} – ${fmt$(q.hi)}`:"Ask us";
 }
 $("tModel").onchange=()=>{TRADE_PICK.m=$("tModel").value;TRADE_PICK.st="";tradeStorage()};
 $("tSt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)TRADE_PICK.st=b.dataset.v});
@@ -12317,9 +12324,7 @@ const familyOf=m=>{const base=m.name.replace(/\s+(Max|Plus)$/,"");return models(
 const lineOf=m=>{const n=m.name;let key=/Z (Fold|Flip)/.test(n)?"Z"+m.year:(n.match(/Galaxy S(\d+)/)||[])[1]?"S"+n.match(/Galaxy S(\d+)/)[1]:m.id;
   return models().filter(x=>brandOf(x)=="samsung"&&!x.custom&&(/Z (Fold|Flip)/.test(x.name)?"Z"+x.year:(x.name.match(/Galaxy S(\d+)/)||[])[1]?"S"+x.name.match(/Galaxy S(\d+)/)[1]:x.id)==key)};
 const TRADE_CD=[["1","Like new"],[".85","Light scratches"],[".6","Cracked screen"]],TRADE_BAT=[["1","90% or more"],[".93","80 to 89%"],[".84","Under 80%"]];
-function tradeTop(){let top=0;Object.values(DB.trade||{}).forEach(o=>Object.values(o||{}).forEach(v=>{if(v>top)top=v}));return top?round5(top*1.03):0}
-function tradeEstimate(t){const m=modelById(t.m);if(!m)return null;const base=(DB.trade[m.id]||{})[t.st]||0,v=base*(+t.cd)*(+t.bat);
-  return v?{lo:round5(v*.95),hi:round5(v*1.03)}:null}
+function tradeEstimate(t){return modelById(t.m)?tradeQuote(t.m,t.st,t.cd,t.bat):null}
 const info=()=>DB.content.info;
 
 /* ===================== buy pages ===================== */
@@ -12425,7 +12430,7 @@ function samsungNav(m){const all=models().filter(x=>brandOf(x)=="samsung"&&!x.cu
   return `<nav class="bs-tabs" aria-label="Samsung Galaxy phones"><div class="bp-wrap">
     <label class="bs-ser"><span>Choose series</span><select data-act="series" aria-label="Choose series">${groups.map(([label])=>`<option value="${esc(label)}" ${label==curG[0]?"selected":""}>${esc(label)}</option>`).join("")}</select></label>
     <div class="bs-tg bs-tgp">${curG[1].map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}><span class="ps-pic">${pic(x)?`<img src="${esc(fitPic(pic(x)))}" data-fb="${esc(fitPic(mPic(x)))}" alt="" loading="lazy">`:""}</span>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div></div></nav>`}
-function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeTop();
+function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeBest();
   const feats=[[m.display.split(",")[0],"Display"],[m.camera.split("+")[0].trim(),"Camera"],[m.chip,"Processor"]];
   const acc=goesWith(m);
   return `
@@ -12433,7 +12438,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
   <div class="bs-bar"><div class="bp-wrap"><div class="bs-name"><h1>${esc(m.name)}</h1>${m.tag?`<span class="bs-badge">${esc(m.tag)}</span>`:""}<p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}</p></div>
     <div class="bs-price"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b>${sp&&!sp.stock?`<small>Reference price</small>`:""}</div>
     <a class="cxb cxb-main" href="#bpSum">Continue</a></div></div>
-  ${top?`<div class="bs-deal"><div class="bp-wrap">Trade in your old phone and get up to ${fmt$(top)} off. Delivery anywhere in Lebanon.</div></div>`:""}
+  ${top?`<div class="bs-deal"><div class="bp-wrap">Trade in your old phone: up to ${fmt$(top.p)} for ${esc(top.a)}. Delivery anywhere in Lebanon.</div></div>`:""}
   <div class="bp-wrap bs-grid">
     <div class="bs-gal"><div class="bs-galbox"><img src="${esc(fitPic(pic(m,B.color)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(m.name)} in ${esc(B.color)}" decoding="async"></div></div>
     <div class="bs-col">
@@ -12443,7 +12448,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
       <section class="bs-sec"><h2>Connectivity</h2><div class="bs-opts">${m.sims.map(v=>`<button type="button" class="bs-opt" data-act="sim" data-v="${v}" aria-pressed="${v==B.sim}"><b>${esc(SIMS[v].label)}</b><span>${esc(SIMS[v].tip)}</span></button>`).join("")}</div>
         <p class="bs-ship">${inStock?`Get it ${esc(info().beirut.toLowerCase())} in Beirut, ${esc(info().other)} elsewhere.`:"We get this one for you. Confirm it with us on WhatsApp."}</p></section>
       <section class="bs-sec" id="bpTrade"><h2>Trade-in</h2><div class="bs-opts bs-two">
-        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>${top?`Up to ${fmt$(top)} credit`:"Get credit"}</span></button>
+        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>${top?`Up to ${fmt$(top.p)} for ${esc(top.a)}`:"See what yours is worth"}</span></button>
         <button type="button" class="bs-opt" data-act="trade-off" aria-pressed="${B.tradeOn===false}"><b>No trade-in</b><span>&nbsp;</span></button></div>
         ${B.tradeOn?tradeHTML(false):""}${B.trade?`<p class="bp-note">Trade-in added: ${esc(B.trade.label)}, estimate ${esc(B.trade.est)}.</p>`:""}</section>
     </div>
