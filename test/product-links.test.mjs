@@ -184,7 +184,8 @@ test("order message is a receipt with one exact link under every item", () => {
     "",
     "*ORDER SUMMARY*",
     "Subtotal: $4888 + delivery",
-    "Delivery to Beirut, cash on delivery",
+    "Delivery to Beirut",
+    "Payment confirmed on WhatsApp",
     "",
     "Please confirm the order details and prices. Please send real photos of: item 4, Silicone Case, iPhone 16; item 5, Silicone Case, Galaxy S24 Ultra; item 6, Galaxy Tab A11, Gray, 8GB/128GB, New; item 7, Galaxy Tab A11, Silver, 8GB/128GB, New; item 8, Tempered Glass Screen Protector, iPhone 12 Pro Max; item 9, Samsung Adapter 25W, Black 25W; item 10, Karl Lagerfeld silicone cover, iPhone 16 Pro Max, pink or black."
   ].join("\n");
@@ -242,7 +243,7 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(sparse.includes("Subtotal:"), false);
   assert.equal(sparse.includes("Price:"), false);
   assert.match(sparse, /\*1\. Karl Lagerfeld silicone cover\*\nhttps:\/\/www\.connectifylb\.com\/\?p=acc&id=a18\n/);
-  assert.match(sparse, /\*ORDER SUMMARY\*\nCash on delivery\n\nCan you confirm the prices and send me real photos\?/);
+  assert.match(sparse, /\*ORDER SUMMARY\*\nPayment confirmed on WhatsApp\n\nCan you confirm the prices and send me real photos\?/);
   const counted = cx.cxOrderMessage({
     id: "C-dddddddddddddddddd",
     cart: [
@@ -406,7 +407,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(bubble, /Area: Beirut/);
   assert.match(bubble, /Address: Hamra street building 4/);
   assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut, cash on delivery/);
+  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Samsung Adapter 25W/);
@@ -422,7 +423,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.equal(posted.name, "Karim");
   assert.equal(posted.area, "Beirut");
   assert.equal(posted.address, "Hamra street building 4");
-  assert.equal(posted.pay, "Cash on delivery");
+  assert.equal(posted.pay, "Payment confirmed on WhatsApp");
   assert.equal(posted.items.length, 5);
   const href = await page.evaluate(() => document.querySelector("#waGo").getAttribute("href"));
   assert.equal(new URL(href).searchParams.get("text"), bubble);
@@ -782,7 +783,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.match(bubble, /Address: Hamra street building 4/);
   assert.match(bubble, /\*ORDER SUMMARY\*/);
   assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut, cash on delivery/);
+  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Apple Adapter 25W/);

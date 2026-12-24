@@ -109,7 +109,7 @@ test("1. successful checkout confirms once, opens WhatsApp, then clears the cart
   assert.equal(h.inserts[0].phone, "70 123 456");
   assert.equal(h.inserts[0].area, "Beirut");
   assert.equal(h.inserts[0].address, "Hamra street building 4");
-  assert.equal(h.inserts[0].pay, "Cash on delivery");
+  assert.equal(h.inserts[0].pay, "Payment confirmed on WhatsApp");
   assert.equal(h.wa.length, 1);
   assert.match(h.wa[0].title, savedTitle);
   assert.match(h.wa[0].title, new RegExp(result.id));
@@ -498,7 +498,7 @@ test("11. admin order mapping still reads code, items, address, and trade", asyn
   assert.equal(mapped.phone, "70 123 456");
   assert.equal(mapped.area, "Beirut");
   assert.equal(mapped.address, "Hamra street building 4");
-  assert.equal(mapped.pay, "Cash on delivery");
+  assert.equal(mapped.pay, "Payment confirmed on WhatsApp");
   assert.equal(mapped.status, "new");
   assert.equal(mapped.stockApplied, 0);
   assert.equal(mapped.items[0].title, "iPhone 14 Pro");

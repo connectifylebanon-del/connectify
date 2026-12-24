@@ -9900,7 +9900,7 @@ function cxRunLive(kind){
 }
 onSubmit("dfoot",e=>{e.preventDefault();
   if(cxRunLive("order"))return;
-  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Cash on delivery",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
+  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
   fieldErr("oName",name?"":"Add your name so we know who to call");
   fieldErr("oPhone",phone.length>=7?"":"Add a Lebanese number, like 70 123 456");
   fieldErr("oArea",area?"":"Pick your area so we can plan delivery");
@@ -9976,7 +9976,7 @@ function fitsStrip(m){
 const BYPHONE=["18promax","18pro","17promax","17pro","air","17","16promax","16pro","16","15promax","15pro","15","s26ultra","s25ultra"];
 function renderInfo(){const I=DB.content.info;
   if($("dInfo"))$("dInfo").innerHTML=`
-    <div class="dcard">${IC.truck}<h3>Delivery all over Lebanon</h3><ul><li><span>Beirut</span><b>${esc(I.beirut)}</b></li><li><span>Other areas</span><b>${esc(I.other)}</b></li><li><span>Delivery fee</span><b>${esc(I.fee)}</b></li><li><span>Days</span><b>7 days a week</b></li></ul></div>
+    <div class="dcard">${IC.truck}<h3>Delivery all over Lebanon</h3><ul><li><span>Beirut</span><b>${esc(I.beirut)}</b></li><li><span>Other areas</span><b>${esc(I.other)}</b></li><li><span>Delivery fee</span><b>${esc(I.fee)}</b></li><li><span>Days</span><b>7 days a week</b></li><li><span>Payment</span><b>Confirmed on WhatsApp</b></li></ul></div>
     ${payList().length?`<div class="dcard">${IC.card}<h3>Pay your way</h3><div class="paychips">${payList().map(p=>`<span>${esc(p)}</span>`).join("")}</div><p>No account needed to order.</p></div>`:""}`;
   const br=I.brands.split(",").map(x=>x.trim()).filter(Boolean);
   if($("brands"))$("brands").innerHTML=br.map(b=>`<span>${esc(b)}</span>`).join("");
@@ -13341,7 +13341,8 @@ function cxOrderMessage(p,money,waShow){
   const priced=cart.filter(i=>i.price!=null);
   const summary=[];
   if(priced.length)summary.push("Subtotal: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0))+" + delivery");
-  summary.push(area?"Delivery to "+area+", cash on delivery":"Cash on delivery");
+  if(area)summary.push("Delivery to "+area);
+  summary.push("Payment confirmed on WhatsApp");
   const customer=[];
   if(name)customer.push("Name: "+name);
   if(area)customer.push("Area: "+area);
@@ -13385,7 +13386,7 @@ function cxDbOrder(p){
   const f=p.form||{};
   const o={id:p.id,type:p.type,t:p.t||p.updated,name:f.name||p.name||"",phone:f.phoneRaw||p.phone||"",area:p.type==="tradein"?"":(f.area||p.area||""),status:"new",sent:1,checkout:1};
   if(p.type==="tradein") o.trade=p.trade||{id:f.modelId,title:f.modelName,detail:f.detail,est:f.est};
-  else{o.address=f.address||p.address||"";o.pay="Cash on delivery";o.items=p.items||cxItems(p.cart||[]);}
+  else{o.address=f.address||p.address||"";o.pay="Payment confirmed on WhatsApp";o.items=p.items||cxItems(p.cart||[]);}
   return o;
 }
 function cxCreateController(env){
@@ -13429,7 +13430,7 @@ function cxCreateController(env){
       items:type==="order"?cxItems(cart):[],
       trade:type==="tradein"?{id:form.modelId,title:form.modelName,detail:form.detail,est:form.est}:null,
       name:form.name,phone:form.phoneRaw||form.phone,area:type==="order"?(form.area||""):"",
-      address:type==="order"?(form.address||""):"",pay:type==="order"?"Cash on delivery":"",
+      address:type==="order"?(form.address||""):"",pay:type==="order"?"Payment confirmed on WhatsApp":"",
       t:env.now(),updated:env.now(),attempted:0,uncertain:0,stuck:0,state:"saving",uiShown:0,replaced:[],flight:0
     };
   }
