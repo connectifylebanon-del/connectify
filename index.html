@@ -2398,6 +2398,9 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .ck-main .frow textarea{height:auto;min-height:110px;padding:14px 16px;resize:vertical;line-height:1.45}
 .ck-main .frow input:focus,.ck-main .frow select:focus,.ck-main .frow textarea:focus{outline:2px solid #0071E3;outline-offset:0;border-color:transparent}
 .ck-main .frow [aria-invalid=true]{border-color:#E30000}
+.ck-stop{color:var(--c-ink);font-size:var(--fz13);line-height:1.5}.ck-stop a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ck-sum>.ck-stop{margin-bottom:16px!important}
+#checkout:disabled:not([aria-busy=true]){cursor:not-allowed}
 .ck-main .ferr{color:#E30000;font-weight:400;font-size:var(--fz13)}
 .ck-main .payinfo{margin-top:8px;padding:20px;border-radius:18px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-mute);font-size:var(--fz21);gap:16px}
 .ck-main .payinfo svg{color:var(--c-ink);width:26px;height:26px}
@@ -3543,7 +3546,8 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <p class="totnote" id="pendNote" hidden></p>
     <button type="button" class="btn btn-ghost" id="pendUse" hidden>Use saved order</button>
     <button type="button" class="linkbtn" id="pendDiscard" hidden>Discard unfinished order</button>
-    <button class="btn btn-main" type="submit" id="checkout">Place order</button>
+    <p class="ck-stop" id="ckStop" role="status" hidden></p>
+    <button class="btn btn-main" type="submit" id="checkout" aria-describedby="ckStop">Place order</button>
   </form>
 </aside>
 
@@ -12891,7 +12895,17 @@ function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span
       if(i!=null&&hasImg(i))return`<img onload="this.style.visibility=''" src="${phImg(i,w)}" alt="" loading="lazy">`;if(isMix(p))return`<span class="ck-emoji">${DEPT_ICON[p.dept]||"✨"}</span>`}
     return it.img?`<img src="${it.img}" alt="">`:`<span class="ck-emoji">${DEPT_ICON[it.dept]||"✨"}</span>`}
   const a=typeof accById=="function"&&accById(it.id);return a?art(a):""}
-const ckPrice=it=>it.kind=="gift"?`<span class="ck-free">Free gift wrapping</span>`:it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
+/* the gift box needs $79 of products inside: how much is missing (0 = fine, or no gift box in the bag) */
+const ckGiftShort=()=>cart.some(i=>i.kind=="gift")?Math.max(0,Math.round((GIFT_MIN-cart.filter(i=>i.gift).reduce((s,i)=>s+(Number(i.price)||0),0))*100)/100):0;
+/* why this bag can't be ordered yet, or "" */
+function ckStopHTML(){const short=ckGiftShort();
+  if(short)return `Add ${money(short)} more to your gift box to reach the $${GIFT_MIN} minimum. <a href="/gift-box">Add items</a>`;
+  return""}
+/* Place order is off for as long as there is a reason, and the reason shows above it */
+function ckGate(){const b=$i("checkout"),n=$i("ckStop"),why=cart.length?ckStopHTML():"";if(!b||!n)return;
+  n.hidden=!why;if(n.innerHTML!==why)n.innerHTML=why;if(b.getAttribute("aria-busy")!="true")b.disabled=!!why}
+window.ckGate=ckGate;
+const ckPrice=it=>it.kind=="gift"?(ckGiftShort()?`<span class="ck-q">Add ${money(ckGiftShort())} more</span>`:`<span class="ck-free">Free gift wrapping</span>`):it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
 /* the same product added more than once shows as one line with a quantity: the bag keeps one entry per unit,
    so totals, the saved order and the WhatsApp message stay exactly as before */
 function ckGroups(){const g=[],at=new Map();cart.forEach((it,i)=>{const k=it.key||("#"+i);if(at.has(k))g[at.get(k)].idx.push(i);else{at.set(k,g.length);g.push({it,idx:[i]})}});return g}
@@ -12922,7 +12936,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
         <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
-  <section class="ck-sum">${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
+  <section class="ck-sum">${ckStopHTML()?`<p class="ck-stop">${ckStopHTML()}</p>`:""}${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
 /* what the shopper must still see in the order summary, where the long description is cut short */
 function ckNotes(it){const out=[],q=String(it.detail||"").match(/estimate \$[\d,]+ – \$([\d,]+)/);
@@ -12942,7 +12956,7 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
   <header class="ck-head ck-left"><h1>Checkout</h1><p>We confirm everything with you on WhatsApp first.</p></header>
   <div class="ck2"><section class="ck-main"><h2 class="ck-step">Where should we deliver your order?</h2><div id="ckFormSlot"></div></section>
     <aside class="ck-side" id="ckSide">${ckSide()}</aside></div></div>`;
-  const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}}
+  const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}ckGate()}
 function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
   const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
 page.addEventListener("click",e=>{
@@ -12983,7 +12997,7 @@ function ckLoad(){if(cart.length)return;
     if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
     if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
-{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();return r}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();ckGate();return r}}
 setTimeout(ckLoad,0);
 /* the gift box's "Continue to checkout" goes straight to the checkout page */
 let ckQuiet=false;
@@ -13965,7 +13979,7 @@ try{CX=cxCreateController({
     if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea||"");fieldErr("oAddr",errs.oAddr||"")}
     else{fieldErr("tName",errs.tName||"");fieldErr("tPhone",errs.tPhone||"")}
   },
-  setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order"},
+  setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order";if(!busy&&window.ckGate)ckGate()},
   setTradeButton:busy=>{const b=$("tReq").querySelector("[data-submit]");if(!b)return;b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving request…":"Send trade-in request"},
   setNote:(type,text)=>{const el=$(type==="order"?"pendNote":"tPendNote");if(!el)return;el.hidden=!text;el.textContent=text||""},
   setActions:(type,on)=>{const u=$(type==="order"?"pendUse":"tPendUse"),d=$(type==="order"?"pendDiscard":"tPendDiscard");if(u)u.hidden=!on;if(d)d.hidden=!on},
