@@ -12310,7 +12310,8 @@ const unitsNew=(m,f)=>(DB.units||[]).filter(u=>u.m==m.id&&u.qty>0&&u.cond=="new"
 function priceFor(m,st,color){const us=unitsNew(m,u=>u.st==st&&(!color||u.c==color)&&u.p>0);
   if(us.length)return{p:Math.min(...us.map(u=>u.p)),stock:true};
   const r=refPrice(m,st,"new",color);return r?{p:r,stock:false}:null}
-function fromPrice(m,color){let best=null;m.st.forEach(st=>{const x=priceFor(m,st,color);if(x&&(!best||x.p<best.p))best=x});return best}
+/* the lowest price of the phone: every storage in every colour, unless one colour is asked for */
+function fromPrice(m,color){let best=null;(color?[color]:m.colors.map(c=>c[0])).forEach(c=>m.st.forEach(st=>{const x=priceFor(m,st,c);if(x&&(!best||x.p<best.p))best=x}));return best}
 const pic=(m,c)=>{const cp=colourPic(m,c||showColor(m)[0]);return cp?cp.u:mPic(m)};
 const familyOf=m=>{const base=m.name.replace(/\s+(Max|Plus)$/,"");return models().filter(x=>brandOf(x)==brandOf(m)&&!x.custom&&x.name.replace(/\s+(Max|Plus)$/,"")==base).sort((a,b)=>parseFloat(a.size)-parseFloat(b.size))};
 const lineOf=m=>{const n=m.name;let key=/Z (Fold|Flip)/.test(n)?"Z"+m.year:(n.match(/Galaxy S(\d+)/)||[])[1]?"S"+n.match(/Galaxy S(\d+)/)[1]:m.id;
