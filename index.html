@@ -2533,6 +2533,7 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 .us-meta{font-size:var(--fz13)}
 .us-facts{font-size:var(--fz13);color:var(--c-mute)}.us-note{font-size:var(--fz13);color:var(--c-acc)}
 .us-price{font-size:var(--fz21);font-weight:700;margin-top:6px!important}
+.us-fault{color:#B3261E;font-size:var(--fz13);font-weight:600;white-space:nowrap}html:not([data-theme=light]) .us-fault{color:#FF9C9C}.us-price .us-fault{margin-left:6px}
 .us-acts{display:grid;gap:8px;margin-top:12px}
 .us-acts .cxb{min-height:42px;font-size:var(--fz13)}
 @media (max-width:1100px){.us-grid{grid-template-columns:repeat(3,1fr)}}
@@ -9455,7 +9456,20 @@ const qtyOf=m=>unitsFor(m).reduce((s,u)=>s+u.qty,0);
 function status(m){const n=stockColors(m).length;return n?{k:"ok",t:"In stock",n}:m.avail?{k:"soon",avail:true,t:"Available now",n:0}:m.soon?{k:"soon",t:"Coming soon",n:0}:{k:"na",t:"Unavailable",n:0}}
 const pill=s=>`<span class="spill ${s.k}${s.avail?" avail":""}">${s.t}</span>`;   // "avail": on sale now with no units listed yet (shown green)
 const cardPill=s=>s.k=="soon"?pill(s):"";   // no customer stock badges; "Coming soon" is a launch note, not a quantity
-const matchUnits=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
+/* a phone whose note says something is broken now ("Screen is broken"). A part that was replaced is not a fault.
+   These are sold on WhatsApp only: never in the bag, never in a "from" price */
+const unitFault=u=>{const s=String(u&&u.note||"").split(/[.;,]/).find(x=>/\b(broken|cracked|shattered|smashed|damaged|faulty)\b/i.test(x)&&!/\b(no|not|never|without|replaced|repaired|fixed)\b/i.test(x));
+  return !s?"":/screen|display|lcd/i.test(s)?"Broken screen":"Damaged"};
+const sameUnit=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
+const matchUnits=(m,s)=>sameUnit(m,s).filter(u=>!unitFault(u));
+const faultyUnit=(m,s)=>comboOK(m,s)?null:sameUnit(m,s).find(unitFault)||null;
+/* the phone in this bag row, when it can only be sold on WhatsApp */
+function cartFault(it){if(!it||it.kind!="phone")return null;const u=it.unit&&DB.units.find(x=>x.id==it.unit);if(u)return unitFault(u)?u:null;
+  const k=String(it.key||"").split("|"),m=k.length>=5&&modelById(k[0]);return m?faultyUnit(m,{color:k[1],st:k[2],cond:k[3],sim:k[4]}):null}
+/* the WhatsApp message about one exact phone with a fault */
+function faultAsk(m,u){const url="https://www.connectifylb.com/?"+Object.entries({p:"phone",id:m.id,unit:u.id,color:u.c,st:u.st,cond:u.cond,sim:u.sim}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+  return `Hello Connectify! I'd like to ask about this exact phone: ${joinAsk(phoneAskParts(m,{color:u.c,st:u.st,cond:u.cond,sim:u.sim}))}.\nCondition: ${unitFault(u)}.${u.p>0?`\nPrice on your site: ${fmt$(u.p)}.`:""}\n\nProduct link: ${url}`}
+const faultTag=u=>unitFault(u)?` <span class="us-fault">${unitFault(u)}</span>`:"";
 const comboOK=(m,s)=>matchUnits(m,s).length>0;
 const bestUnit=(m,s)=>matchUnits(m,s).sort((a,b)=>b.photos.length-a.photos.length||b.bat-a.bat)[0];
 const showColor=m=>(stockColors(m)[0]||m.colors[0]);
@@ -9565,7 +9579,7 @@ const otherSeries=()=>{const L=new Map(allModels().filter(m=>phoneTab(m)=="other
 const REFCF={new:{new:1,open:.95,likenew:.9,used:.82,refurb:.85},open:{new:1.05,open:1,likenew:.94,used:.86,refurb:.88}};
 function refPrice(m,st,cond,col){const r=(window.CX_MREF||{})[m.id];if(!r||r.p[st]==null)return null;const base=(col&&r.c&&r.c[col]&&r.c[col][st])||r.p[st];return Math.round(base*((REFCF[r.b]||{})[cond]||1))}
 function refFrom(m){const r=(window.CX_MREF||{})[m.id];return r?Math.min(...Object.values(r.p)):null}
-const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0).map(u=>u.p);return ps.length?Math.min(...ps):null};
+const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
 function renderSeries(){$("series").innerHTML=(shop.cat=="other"?otherSeries():shop.cat=="samsung"?SSERIES:SERIES).map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==shop.series}">${l}</button>`).join("")}
 renderSeries();
 $("series").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("series").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));shop.series=b.dataset.v;renderGrid()});
@@ -9750,8 +9764,8 @@ function phoneAskParts(m,s){const parts=[];if(m&&m.name)parts.push(m.name);if(s.
 function showPhoneRealPhotos(m,s){if(!m||!PHOTO_CONDS[s.cond])return false;
   return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0)}
 function phoneActsHTML(){const m=pvs.m;if(!m)return"";
-  const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs);
-  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
+  const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs),bad=faultyUnit(m,pvs);
+  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${bad?waURL(faultAsk(m,bad)):waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}${bad?"Ask about this phone":"Ask for availability"}</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
 function bindPhoneAdd(){const a=$("pvAdd");if(!a)return;a.onclick=()=>{
   const m=pvs.m;if(!m||!comboOK(m,pvs)){renderPV();return}
   const unit=bestUnit(m,pvs);if(!unit||!(unit.qty>0)){renderPV();return}
@@ -9763,7 +9777,7 @@ function bindPhoneAdd(){const a=$("pvAdd");if(!a)return;a.onclick=()=>{
   renderCart();closeModals();openCart(true)}}
 function refreshPhoneCTA(){const box=document.querySelector("#pvBody .pvacts");if(!box||!pvs.m||PV_KIND!="phone")return;box.innerHTML=phoneActsHTML();bindPhoneAdd()}
 function renderPV(){
-  const m=pvs.m,ok=comboOK(m,pvs),s=status(m),u=ok?bestUnit(m,pvs):null;
+  const m=pvs.m,bad=faultyUnit(m,pvs),ok=comboOK(m,pvs),s=status(m),u=ok?bestUnit(m,pvs):bad;
   const test=(k,v)=>comboOK(m,Object.assign({},pvs,{[k]:v}));
   const desc=`${m.name}, ${fmtGB(pvs.st)}, ${pvs.color}, ${CONDS[pvs.cond].label}, ${SIMS[pvs.sim].label}`;
   $("pvBody").innerHTML=`
@@ -9775,7 +9789,7 @@ function renderPV(){
   <div class="opt"><h4>Condition</h4><div class="chips2">${chipsHTML("cond",CK,v=>CONDS[v].label,v=>test("cond",v))}</div><div class="tip">${CONDS[pvs.cond].tip}</div></div>
   <div class="opt"><h4>SIM</h4><div class="chips2">${chipsHTML("sim",m.sims,v=>SIMS[v].label,v=>test("sim",v))}</div><div class="tip">${SIMS[pvs.sim].tip}</div></div>
   <div class="verdict" aria-live="polite">
-    ${ok&&u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
+    ${u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${faultTag(u)}${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
     ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>$${refPrice(m,pvs.st,pvs.cond,pvs.color)}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
@@ -10510,7 +10524,7 @@ function giftNewModels(){
   const apple=(window.CX_NEW_IPHONES||[]).map(id=>all.find(m=>m.id==id)).filter(Boolean);
   const gal=all.filter(m=>/^galaxy/i.test(m.name)&&!m.custom),yr=Math.max(0,...gal.map(m=>m.year||0));
   return apple.concat(gal.filter(m=>m.year==yr))}
-function giftNewPrice(m,st,c){const us=(typeof DB!="undefined"&&DB.units||[]).filter(u=>u.m==m.id&&u.cond=="new"&&u.qty>0&&u.st==st&&u.c==c&&u.p>0);   // same rule as the phone pages
+function giftNewPrice(m,st,c){const us=(typeof DB!="undefined"&&DB.units||[]).filter(u=>u.m==m.id&&u.cond=="new"&&u.qty>0&&!unitFault(u)&&u.st==st&&u.c==c&&u.p>0);   // same rule as the phone pages
   if(us.length)return{p:Math.min(...us.map(u=>u.p)),stock:true};const r=typeof refPrice=="function"?refPrice(m,st,"new",c):null;return r?{p:r,stock:false}:null}
 function giftPhones(){
   const ms=giftNewModels();
@@ -12231,8 +12245,8 @@ function gpAskCard(m){const cs=(m.colors||[]).map(c=>c[0]),sts=(m.st||[]).map(fm
   return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(pic(m)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">Apple</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc([sts.length?sts[0]+(sts.length>1?" to "+sts[sts.length-1]:""):"",cs.join(", ")].filter(Boolean).join(" · "))}</p><div class="gp-row"><span>Price on WhatsApp</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 /* a used phone in the box builder: its photo, condition and price, and a Contact us button that opens WhatsApp about that exact phone */
 function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
-  const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
-  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
+  const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${unitFault(u)?", "+unitFault(u):""}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
+  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}${faultTag(u)}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
   return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
@@ -12318,7 +12332,7 @@ addEventListener("resize",sizeVars);
 
 /* ---------- shared helpers ---------- */
 const MONEY=n=>n==null?"":fmt$(n);
-const unitsNew=(m,f)=>(DB.units||[]).filter(u=>u.m==m.id&&u.qty>0&&u.cond=="new"&&(!f||f(u)));
+const unitsNew=(m,f)=>(DB.units||[]).filter(u=>u.m==m.id&&u.qty>0&&u.cond=="new"&&!unitFault(u)&&(!f||f(u)));
 function priceFor(m,st,color){const us=unitsNew(m,u=>u.st==st&&(!color||u.c==color)&&u.p>0);
   if(us.length)return{p:Math.min(...us.map(u=>u.p)),stock:true};
   const r=refPrice(m,st,"new",color);return r?{p:r,stock:false}:null}
@@ -12544,9 +12558,9 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
       <div class="us-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
       <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
-      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
-      <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
-      <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note&&!(unitFault(u)&&!/[.;,]\s*\S/.test(u.note))?`<p class="us-note">${esc(u.note)}</p>`:""}
+      <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}${faultTag(u)}</p>
+      <div class="us-acts">${unitFault(u)?`<a class="cxb cxb-main" href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:`<button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`}<button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used ${who} ${filtered?"matches":"phones"} right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="${b}">Message us</button></div>`}</div>
   </div></div>`}
 function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
@@ -12600,7 +12614,7 @@ function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
   else if(a=="ftog"){st.open=!st.open}
   else if(a=="sline"){ss.line=b.dataset.v}
   else if(a=="sreset"){ss.line="all";ss.cond="";ss.st="";ss.models.clear()}
-  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
+  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0)||unitFault(u))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
   else if(a=="uphotos"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!m)return;
@@ -12898,7 +12912,8 @@ function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span
 /* the gift box needs $79 of products inside: how much is missing (0 = fine, or no gift box in the bag) */
 const ckGiftShort=()=>cart.some(i=>i.kind=="gift")?Math.max(0,Math.round((GIFT_MIN-cart.filter(i=>i.gift).reduce((s,i)=>s+(Number(i.price)||0),0))*100)/100):0;
 /* why this bag can't be ordered yet, or "" */
-function ckStopHTML(){const short=ckGiftShort();
+function ckStopHTML(){const short=ckGiftShort(),it=cart.find(cartFault);
+  if(it){const u=cartFault(it),m=modelById(u.m);return `The ${esc(m.name)} with ${unitFault(u)=="Damaged"?"damage":"a "+unitFault(u).toLowerCase()} is sold on WhatsApp only. <a href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask about it on WhatsApp</a>, and remove it from your bag to order the rest.`}
   if(short)return `Add ${money(short)} more to your gift box to reach the $${GIFT_MIN} minimum. <a href="/gift-box">Add items</a>`;
   return""}
 /* Place order is off for as long as there is a reason, and the reason shows above it */
@@ -12933,6 +12948,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     return `<li class="ck-line"><${u?`a href="${u}"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
+        ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
         <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
@@ -12940,6 +12956,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
 /* what the shopper must still see in the order summary, where the long description is cut short */
 function ckNotes(it){const out=[],q=String(it.detail||"").match(/estimate \$[\d,]+ – \$([\d,]+)/);
+  if(cartFault(it))out.push(unitFault(cartFault(it))+". Sold on WhatsApp only.");
   if(q&&tradeOver(+q[1].replace(/,/g,""),it.price))out.push(TRADE_OVER);
   return out}
 function ckSide(){return `<h2>Order summary</h2>
@@ -13236,6 +13253,7 @@ function cxValidateOrder(form,cart){
   if(!form||!form.area) errs.oArea="Pick your area so we can plan delivery";
   if(!form||String(form.address||"").trim().length<4) errs.oAddr="Add your address so the driver finds you";
   if(!cart||!cart.length) errs.cart="Your cart is empty";
+  else if(cart.some(i=>i&&i.waOnly)) errs.cart="A phone in your bag is sold on WhatsApp only. Remove it to place your order.";
   else if(cart.some(i=>i&&i.kind==="gift")){
     // a gift box needs at least $79 of products inside it
     const min=typeof GIFT_MIN!=="undefined"?GIFT_MIN:79;
@@ -13958,7 +13976,7 @@ try{CX=cxCreateController({
   storage:localStorage,now,timeoutMs:20000,money,waShow:WA_SHOW,
   insert:row=>cxInsertWithFallback(r=>sb.from("orders").insert(r).then(({error})=>({error:error||null})),row),
   toast,confirm:m=>window.confirm(m),
-  getCart:()=>cart.map(i=>Object.assign({},i)),
+  getCart:()=>cart.map(i=>Object.assign({},i,typeof cartFault=="function"&&cartFault(i)?{waOnly:1}:{})),
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
