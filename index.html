@@ -3871,7 +3871,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=35dfeed98e"></script>
+<script src="js/catalog.js?v=c073bcc961"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -12693,7 +12693,7 @@ function accSSRank(label){const m=models().filter(x=>accFam(x)==label),n=+((labe
 const accPic=p=>{const l=p.imgs.filter(phAvail);return l.length?l[0]:p.imgs[0]};
 const prodSlug=p=>"p-"+accSlug(p.h||p.name)+(p.h?"":"-"+String(p.id).toLowerCase());
 let PSLUG=null;
-function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)}
+function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)||PSLUG.get(s.replace("phonehub","connectify"))}   // links shared before the address changed still work
 const prodUrl=p=>"/"+prodSlug(p);
 const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};
 
