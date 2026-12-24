@@ -2385,6 +2385,7 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .ck-pop .ck-pic.sm{background:var(--c-alt)}
 .ck-mini b,.ck-pop-i b{display:block;font-size:var(--fz13);font-weight:600;color:var(--c-ink);line-height:1.3}
 .ck-mini small,.ck-pop-i small{display:block;font-size:var(--fz13);color:var(--c-mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-mini .ck-note{white-space:normal;overflow:visible;color:var(--c-ink)}
 .ck-mini em{font-style:normal;font-size:var(--fz13);font-weight:600;color:var(--c-ink);white-space:nowrap}.ck-mini em .ck-q,.ck-mini em .ck-free{font-size:var(--fz13)}
 .ck-side .ck-rows>div{font-size:var(--fz21)}.ck-side .ck-rows .ck-total{font-size:var(--fz21)}
 .ck-edit{margin-top:18px;font-size:var(--fz13)}
@@ -12324,6 +12325,10 @@ const familyOf=m=>{const base=m.name.replace(/\s+(Max|Plus)$/,"");return models(
 const lineOf=m=>{const n=m.name;let key=/Z (Fold|Flip)/.test(n)?"Z"+m.year:(n.match(/Galaxy S(\d+)/)||[])[1]?"S"+n.match(/Galaxy S(\d+)/)[1]:m.id;
   return models().filter(x=>brandOf(x)=="samsung"&&!x.custom&&(/Z (Fold|Flip)/.test(x.name)?"Z"+x.year:(x.name.match(/Galaxy S(\d+)/)||[])[1]?"S"+x.name.match(/Galaxy S(\d+)/)[1]:x.id)==key)};
 const TRADE_CD=[["1","Like new"],[".85","Light scratches"],[".6","Cracked screen"]],TRADE_BAT=[["1","90% or more"],[".93","80 to 89%"],[".84","Under 80%"]];
+/* a trade-in that can be worth more than the new phone: we never promise what happens to the rest */
+const TRADE_OVER="We'll confirm the difference on WhatsApp.";
+const tradeOver=(hi,p)=>hi>0&&p>0&&hi>p;
+const tradeOverNow=()=>{const x=B&&B.trade&&summaryPrice();return !!(x&&tradeOver(B.trade.hi,x.p))};
 function tradeEstimate(t){return modelById(t.m)?tradeQuote(t.m,t.st,t.cd,t.bat):null}
 const info=()=>DB.content.info;
 
@@ -12348,24 +12353,24 @@ function addToBag(){const m=B.m,s=sel();if(!allPicked())return;
   const unit=bestUnit(m,s);if(!unit||!(unit.qty>0)){orderOnWA();return}
   const key=`${m.id}|${s.color}|${s.st}|${s.cond}|${s.sim}`;if(cartHas(key)){openCart(true);return}
   let detail=`${fmtGB(s.st)}, ${s.color}, ${CONDS.new.label}, ${SIMS[s.sim].label}`;
-  if(B.trade)detail+=`. Trade-in: ${B.trade.label}, estimate ${B.trade.est}`;
+  if(B.trade)detail+=`. Trade-in: ${B.trade.label}, estimate ${B.trade.est}${tradeOverNow()?". "+TRADE_OVER:""}`;
   cart.push({key,kind:"phone",id:m.id,unit:unit.id,price:unit.p>0?unit.p:null,title:m.name,hex:hexOf(m,s.color),detail,cond:"new"});
   renderCart();openCart(true);renderBuy()}
 function orderOnWA(){const m=B.m,s=sel(),parts=phoneAskParts(m,s),x=summaryPrice();
-  const msg=`Hello Connectify! I'd like to order: ${parts.join(", ")}.${B.trade?`\nTrade-in: ${B.trade.label}, your estimate ${B.trade.est}.`:""}${x?`\nReference price on your site: ${fmt$(x.p)}.`:""}\nCould you confirm the price and when you can deliver it?`;
+  const msg=`Hello Connectify! I'd like to order: ${parts.join(", ")}.${B.trade?`\nTrade-in: ${B.trade.label}, your estimate ${B.trade.est}.${tradeOverNow()?" "+TRADE_OVER:""}`:""}${x?`\nReference price on your site: ${fmt$(x.p)}.`:""}\nCould you confirm the price and when you can deliver it?`;
   showWA(msg,"Order this phone on WhatsApp",`We confirm this one with you first. This opens WhatsApp with your choice ready to send to Connectify (${WA_SHOW}).`)}
 
 /* trade-in, shared by both buy pages */
 function tradeHTML(apple){const t=B.tr||(B.tr={m:"",st:"",cd:"1",bat:"1"});
   const ms=TRADE_MODELS();const grp=b=>ms.filter(m=>brandOf(m)==b).sort((x,y)=>y.year-x.year||y.name.localeCompare(x.name)).map(m=>`<option value="${m.id}" ${m.id==t.m?"selected":""}>${esc(m.name)}</option>`).join("");
   const tm=t.m&&modelById(t.m);if(tm&&!tm.st.includes(+t.st))t.st=String(tm.st[0]);
-  const est=tm&&tradeEstimate(t);
+  const est=tm&&tradeEstimate(t),now=summaryPrice(),over=!!(est&&now&&tradeOver(est.hi,now.p));
   return `<div class="tq">
     <label class="tq-f"><span>Your phone</span><select data-tr="m"><option value="">Choose your phone</option><optgroup label="iPhone">${grp("apple")}</optgroup><optgroup label="Samsung Galaxy">${grp("samsung")}</optgroup></select></label>
     ${tm?`<div class="tq-f"><span>Storage</span><div class="tq-seg">${tm.st.map(s=>`<button type="button" data-tr="st" data-v="${s}" aria-pressed="${String(s)==t.st}">${fmtGB(s)}</button>`).join("")}</div></div>
     <div class="tq-f"><span>Condition</span><div class="tq-seg">${TRADE_CD.map(([v,l])=>`<button type="button" data-tr="cd" data-v="${v}" aria-pressed="${v==t.cd}">${l}</button>`).join("")}</div></div>
     <div class="tq-f"><span>Battery health</span><div class="tq-seg">${TRADE_BAT.map(([v,l])=>`<button type="button" data-tr="bat" data-v="${v}" aria-pressed="${v==t.bat}">${l}</button>`).join("")}</div></div>
-    <div class="tq-out" aria-live="polite"><small>Estimated credit</small><b>${est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"We quote it on WhatsApp"}</b><small>Confirmed after a quick check when we deliver your new phone.</small></div>
+    <div class="tq-out" aria-live="polite"><small>Estimated credit</small><b>${est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"We quote it on WhatsApp"}</b><small>Confirmed after a quick check when we deliver your new phone.${over?` ${TRADE_OVER}`:""}</small></div>
     <div class="tq-acts"><button type="button" class="cxb cxb-main" data-act="trade-use">${B.trade?"Update trade-in":"Use this trade-in"}</button>${B.trade?`<button type="button" class="cxb cxb-link" data-act="trade-clear">Remove trade-in</button>`:""}</div>`:""}
   </div>`}
 
@@ -12409,7 +12414,7 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fromPrice(m);   // the page carrie
     <section class="bp-sum${allPicked()?"":" dim"}" id="bpSum">
       <div><h2>Your new ${esc(B.picked.model?m.name:fam[0].name)}. Make it yours.</h2>
         <p class="bp-sumline">${allPicked()?esc(`${fmtGB(B.st)}, ${B.color}, ${SIMS[B.sim].label}`):"Choose your model, finish, storage and SIM above."}</p>
-        ${B.trade?`<p class="bp-sumline">Trade-in estimate: ${esc(B.trade.est)}, taken off when we collect your ${esc(B.trade.short)}.</p>`:""}</div>
+        ${B.trade?`<p class="bp-sumline">Trade-in estimate: ${esc(B.trade.est)}, ${tradeOverNow()?`checked when we collect your ${esc(B.trade.short)}. ${TRADE_OVER}`:`taken off when we collect your ${esc(B.trade.short)}.`}</p>`:""}</div>
       <div class="bp-sumr"><p class="bp-total">${sp&&allPicked()?fmt$(sp.p):fp?`From ${fmt$(fp.p)}`:""}</p>
         ${allPicked()?(inStock?`<p class="bp-stock">Delivered ${esc(info().beirut.toLowerCase())} in Beirut.</p>`:`<p class="bp-stock">${sp?"Reference price, confirmed on WhatsApp.":"We confirm the price with you on WhatsApp."}</p>`):""}
         <button type="button" class="cxb cxb-main cxb-lg" data-act="${inStock?"add":"wa"}" ${allPicked()?"":"disabled"} ${inCart?"disabled":""}>${inCart?"In your bag":inStock?"Add to bag":"Confirm on WhatsApp"}</button></div>
@@ -12456,7 +12461,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
   <div class="bp-wrap">
     ${acc?`<section class="bs-wide"><h2>Goes great with your ${esc(m.name)}</h2>${acc}</section>`:""}
     <section class="bs-wide"><h2>Your purchase will also include:</h2><div class="bs-incl"><div><b>In the box</b><small>${esc(info().box.new)}.</small></div><div><b>Delivery, 7 days a week</b><small>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}.</small></div></div></section>
-    <section class="bs-sum" id="bpSum"><div><p class="bs-sumname">${esc(m.name)}</p><p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}${B.trade?` | Trade-in estimate ${esc(B.trade.est)}`:""}</p></div>
+    <section class="bs-sum" id="bpSum"><div><p class="bs-sumname">${esc(m.name)}</p><p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}${B.trade?` | Trade-in estimate ${esc(B.trade.est)}`:""}</p>${tradeOverNow()?`<p>${TRADE_OVER}</p>`:""}</div>
       <div class="bs-sumr"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b><button type="button" class="cxb cxb-main cxb-lg" data-act="${inStock?"add":"wa"}" ${inCart?"disabled":""}>${inCart?"In your cart":inStock?"Add to cart":"Confirm on WhatsApp"}</button></div></section>
   </div>`}
 function goesWith(m){if(typeof PHI=="undefined"||typeof phOK!="function")return"";
@@ -12486,7 +12491,7 @@ page.addEventListener("click",e=>{
   else if(a=="trade-on"){B.tradeOn=true}
   else if(a=="trade-off"){B.tradeOn=false;B.trade=null}
   else if(a=="trade-use"){const t=B.tr,tm=t&&modelById(t.m);if(!tm)return;const est=tradeEstimate(t);
-    B.trade={label:`${tm.name} ${fmtGB(+t.st)}, ${TRADE_CD.find(x=>x[0]==t.cd)[1].toLowerCase()}, battery ${TRADE_BAT.find(x=>x[0]==t.bat)[1]}`,short:tm.name,est:est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"quoted on WhatsApp"}}
+    B.trade={label:`${tm.name} ${fmtGB(+t.st)}, ${TRADE_CD.find(x=>x[0]==t.cd)[1].toLowerCase()}, battery ${TRADE_BAT.find(x=>x[0]==t.bat)[1]}`,short:tm.name,hi:est?est.hi:0,est:est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"quoted on WhatsApp"}}
   else if(a=="trade-clear"){B.trade=null}
   else if(a=="add"){addToBag();return}
   else if(a=="wa"){orderOnWA();return}
@@ -12919,8 +12924,12 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
   <section class="ck-sum">${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
+/* what the shopper must still see in the order summary, where the long description is cut short */
+function ckNotes(it){const out=[],q=String(it.detail||"").match(/estimate \$[\d,]+ – \$([\d,]+)/);
+  if(q&&tradeOver(+q[1].replace(/,/g,""),it.price))out.push(TRADE_OVER);
+  return out}
 function ckSide(){return `<h2>Order summary</h2>
-  <ul class="ck-mini">${ckGroups().map(g=>{const it=g.it,n=g.idx.length;return `<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${n>1?`${n} × `:""}${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div><em>${it.price!=null&&n>1&&it.kind!="gift"?money(it.price*n):ckPrice(it)}</em></li>`}).join("")}</ul>
+  <ul class="ck-mini">${ckGroups().map(g=>{const it=g.it,n=g.idx.length;return `<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${n>1?`${n} × `:""}${esc(it.title)}</b><small>${esc(it.detail||"")}</small>${ckNotes(it).map(t=>`<small class="ck-note">${esc(t)}</small>`).join("")}</div><em>${it.price!=null&&n>1&&it.kind!="gift"?money(it.price*n):ckPrice(it)}</em></li>`}).join("")}</ul>
   ${ckTotals()}<a class="cxb cxb-link ck-edit" href="/bag">Edit bag</a>`}
 let ckDone=false;
 function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
