@@ -10755,7 +10755,7 @@ bar.addEventListener("mouseleave",()=>{suppress=false;hideT=setTimeout(closeMega
 mega.addEventListener("mouseleave",()=>{suppress=false});
 addEventListener("scrollend",()=>{if(!bar.matches(":hover"))suppress=false});
 mega.addEventListener("mouseenter",()=>clearTimeout(hideT));mega.addEventListener("mouseleave",()=>{hideT=setTimeout(closeMega,220)});
-bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx===i)closeMega();else openMega(i,b);return}
+bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx!==i)openMega(i,b);else if(!e.detail)closeMega();else clearTimeout(hideT);return}   // a click never closes the menu the mouse just opened; from the keyboard, Enter still opens and closes it
   const f=e.target.closest("[data-fi]");if(f)flat(FLAT[+f.dataset.fi])});
 function flat(x){if(x.href){closeMega();closeDrawer();const el=document.querySelector(x.href);if(el)el.scrollIntoView({behavior:"smooth"});return}go(x.cat,null,x.sort)}
 mega.addEventListener("click",e=>{const k=e.target.closest("[data-pick]");if(k){pickAcc(k.dataset.pick);return}
