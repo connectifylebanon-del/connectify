@@ -12869,8 +12869,14 @@ const ckSum=()=>{const priced=cart.filter(i=>i.price!=null);return{sum:priced.re
 const ckInfo=()=>{try{return DB.content.info}catch(e){return{}}};
 function ckLink(it){if(it.kind=="ph"){const p=PHmap.get(it.id);if(p&&!phHidden(p))return prodUrl(p)}
   if(it.kind=="phone"){const m=modelById(it.id);if(m&&!m.custom)return"/"+buySlug(m)}return""}
+/* a phone in the bag: its own photo if it has one, else the photo of the colour that was chosen */
+function phonePic(it){const m=modelById(it.id);if(!m)return"";
+  const u=it.unit&&(DB.units||[]).find(x=>x.id==it.unit),key=String(it.key||"").split("|"),c=u?u.c:key.length>=5&&m.colors.some(k=>k[0]==key[1])?key[1]:"";
+  if(!c)return mSVG(m,it.hex);
+  return`<img class="mpic" src="${esc(u?unitPic(m,u):pic(m,c))}" data-fb="${esc(mPic(m))}" alt="${esc(m.name)} in ${esc(c)}" loading="lazy" decoding="async">`}
+window.cxCartPic=phonePic;
 function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span>`;
-  if(it.kind=="phone"){const m=modelById(it.id);return m?mSVG(m,it.hex):""}
+  if(it.kind=="phone")return phonePic(it);
   if(it.kind=="ph"){const p=PHmap.get(it.id);if(p){const v=phV(p,it.vi),i=isMix(p)?famPics(p,optFam(v.t),v.t)[0]:hasImg(v.img)&&phAvail(v.img)?v.img:accPic(p);
       if(i!=null&&hasImg(i))return`<img onload="this.style.visibility=''" src="${phImg(i,w)}" alt="" loading="lazy">`;if(isMix(p))return`<span class="ck-emoji">${DEPT_ICON[p.dept]||"✨"}</span>`}
     return it.img?`<img src="${it.img}" alt="">`:`<span class="ck-emoji">${DEPT_ICON[it.dept]||"✨"}</span>`}
@@ -12949,6 +12955,7 @@ function ckShowAdded(){const it=cart[cart.length-1];if(!it||ckQuiet||cur.k=="bag
     <button type="button" class="ck-pop-x" aria-label="Close">✕</button>`;
   ckPop.hidden=false;requestAnimationFrame(()=>ckPop.classList.add("on"));clearTimeout(ckPopT);ckPopT=setTimeout(ckHideAdded,7000)}
 function ckHideAdded(){ckPop.classList.remove("on");clearTimeout(ckPopT);ckPopT=setTimeout(()=>{if(!ckPop.classList.contains("on"))ckPop.hidden=true},300)}
+ckPop.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.style.visibility="";im.src=im.dataset.fb}},true);   // same stand-in photo as on the pages
 ckPop.addEventListener("click",e=>{if(e.target.closest(".ck-pop-x")||e.target.closest("a"))ckHideAdded()});
 ckPop.addEventListener("mouseenter",()=>clearTimeout(ckPopT));ckPop.addEventListener("mouseleave",()=>{ckPopT=setTimeout(ckHideAdded,3000)});
 if(typeof openCart=="function"){openCart=function(o){if(o)ckShowAdded();else ckHideAdded()}}
