@@ -2770,6 +2770,15 @@ html:not([data-theme=light]) .pp-stock.ok{color:#6FD08C}
 .pp-acts .cxb{width:100%;min-height:52px;font-size:var(--fz21)}
 .pp-sec{margin-top:30px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--c-line) 60%,transparent)}
 .pp-sec p{margin:0;font:300 var(--fz21)/1.7 var(--lp-font);color:var(--c-mute)}
+/* a product description: its own headings, lists and facts (descHTML) */
+.pd>*+*{margin-top:14px!important}
+.pd h3{margin:26px 0 0!important;font:500 var(--fz21)/1.4 var(--lp-font);color:var(--c-ink,var(--ice));letter-spacing:0}
+.pd h3+*{margin-top:8px!important}
+.pd ul{margin:0;padding-left:21px;display:grid;gap:8px;font:300 var(--fz21)/1.55 var(--lp-font);color:var(--c-mute,var(--mist))}
+.pd dl{margin:0;display:grid;font:300 var(--fz21)/1.45 var(--lp-font)}
+.pd dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--c-line,var(--line)) 60%,transparent)}
+.pd dl>div:last-child{border-bottom:0}
+.pd dt{color:var(--c-ink,var(--ice))}.pd dd{margin:0;color:var(--c-mute,var(--mist));overflow-wrap:anywhere}
 .pp-more{margin-top:clamp(48px,6vw,88px)}
 .pp-more h2{margin:0 0 20px;font:500 var(--fz34)/1.2 var(--lp-font);letter-spacing:-.015em}
 .pp-more h2 b{font-weight:500;color:var(--c-ink)}
@@ -3868,7 +3877,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=71a5fad697"></script>
+<script src="js/catalog.js?v=7d014d7140"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -10224,6 +10233,24 @@ const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
 PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice();p.imgs=[l[k]].concat(l.filter((_,j)=>j!=k))}});
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
+/* a description is written line by line: short lines are headings, "•" starts a list item, and "Specifications" is a label and its value on
+   two lines. Shown that way, with every word kept */
+const DESC_HEAD=/^((key )?features|specifications?|(what's )?in the box|who it's (not )?for|good to know|buy in lebanon|why (buy|you).*|what it's .*|what to use it for)$/i;
+function descHTML(text){const L=String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean),out=[];let list=null,i=0;
+  const flush=()=>{if(list){out.push(`<ul>${list.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`);list=null}};
+  const dot=l=>/^•/.test(l),head=k=>{const l=L[k],n=L[k+1];if(!l||dot(l)||k==0&&L.length<2)return false;if(DESC_HEAD.test(l))return true;return k>0&&l.length<=45&&!/[.!,:;]$/.test(l)&&!!n&&(dot(n)||n.length>60)};
+  while(i<L.length){const l=L[i];
+    if(l=="•"){(list=list||[]).push(L[i+1]||"");if(!L[i+1])list.pop();i+=2;continue}
+    if(dot(l)){(list=list||[]).push(l.replace(/^•\s*/,""));i++;continue}
+    flush();
+    if(!head(i)){out.push(`<p>${esc(l)}</p>`);i++;continue}
+    out.push(`<h3>${esc(l)}</h3>`);i++;
+    if(/^specifications?$/i.test(l)&&L[i]&&!dot(L[i])){let e=i;while(e<L.length&&!DESC_HEAD.test(L[e])&&!dot(L[e])&&!(dot(L[e+1]||"")))e++;
+      let rows=L.slice(i,e),tail=null;if(rows.length%2&&/[.!]$/.test(rows[rows.length-1])&&rows[rows.length-1].length>40)tail=rows.pop();
+      if(rows.length&&rows.length%2==0){const d=[];for(let k=0;k<rows.length;k+=2)d.push(`<div><dt>${esc(rows[k])}</dt><dd>${esc(rows[k+1])}</dd></div>`);out.push(`<dl>${d.join("")}</dl>`)}
+      else rows.forEach(t=>out.push(`<p>${esc(t)}</p>`));
+      if(tail)out.push(`<p>${esc(tail)}</p>`);i=e}}
+  flush();return out.join("")}
 const DEPT_LABEL=Object.fromEntries(PH.depts);
 const DEPT_ICON={cases:"🛡️",power:"⚡",audio:"🎧",wear:"⌚",car:"🚗",creator:"🎬",holders:"📱",computing:"💻",gaming:"🎮",home:"🏠",more:"✨"};
 const money=n=>n==null||isNaN(n)?"Price on WhatsApp":fmt$(n);
@@ -10499,7 +10526,7 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
   ${ok&&(window.PH_COLORASK||[]).includes(p.id.slice(2))?`<p class="tip">Colors change fast: confirm yours on WhatsApp.</p>`:""}
   <div class="pvacts">${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${cartHas(key)?"disabled":""}>${cartHas(key)?"In your cart":(v.p==null?"Add to cart":`Add to cart · ${money(v.p)}`)}</button>`:`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,{kind:"ph",id:p.id,vi,key}))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}</div>
   ${p.fits.length?`<div class="specs"><div><span>Fits</span><b>${esc(p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean).join(", "))}</b></div></div>`:""}
-  ${(()=>{const d=(phO(p.id)||{}).desc??p.desc;return d?`<div class="specs-title">About this product</div><p class="pdesc">${esc(d)}${d===p.desc&&d.length>=318?"…":""}</p>`:""})()}
+  ${(()=>{const d=(phO(p.id)||{}).desc??p.desc;return d?`<div class="specs-title">About this product</div><div class="pdesc pd">${descHTML(d)}</div>`:""})()}
   ${infoBlocks("new",false)}`;
   $("pvClose").onclick=closeModals;
   const a=$("pvAdd");if(a)a.onclick=()=>{const now=phV(p,vi);if(!now.ok||phHidden(p)){renderPH(false);return}addPH(p,vi);closeModals()};
@@ -12897,7 +12924,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
           :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
-        ${desc?`<div class="pp-sec"><h2>About this product</h2><p>${esc(desc)}${desc===p.desc&&desc.length>=318?"…":""}</p></div>`:""}
+        ${desc?`<div class="pp-sec"><h2>About this product</h2><div class="pd">${descHTML(desc)}</div></div>`:""}
       </div></div>
     ${more.length?`<section class="pp-more"><h2><b>More ${esc(dv?DEV[dv].name:p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(x=>accCard(x,dv?"dev":"")).join("")}</div></section>`:""}</div>`}
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
