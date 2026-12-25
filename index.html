@@ -3537,7 +3537,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <div class="totnote">Prices and real photos are confirmed on WhatsApp before anything is delivered.</div>
     <div class="frow"><label for="oName">Your name</label><input id="oName" autocomplete="name" placeholder="e.g. Karim"><small class="ferr" id="oNameErr"></small></div>
     <div class="frow two"><div><label for="oPhone">Phone</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 123 456"><small class="ferr" id="oPhoneErr"></small></div>
-      <div><label for="oArea">Area</label><select id="oArea"></select><small class="ferr" id="oAreaErr"></small></div></div>
+      <div><label for="oArea">Area</label><select id="oArea"></select><input id="oAreaOther" maxlength="60" autocomplete="address-level2" aria-label="Your town or area" placeholder="Your town or area" aria-describedby="oAreaErr" hidden><small class="ferr" id="oAreaErr"></small></div></div>
     <div class="frow"><label for="oAddr">Delivery address</label><textarea id="oAddr" rows="3" maxlength="300" autocomplete="street-address" placeholder="Town, street, building, floor, and a landmark near you"></textarea><small class="ferr" id="oAddrErr"></small></div>
     <div class="payinfo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b>Delivery all over Lebanon</b>7 days a week, Sundays too.</span></div>
     <p class="totnote" id="pendNote" hidden></p>
@@ -9897,7 +9897,14 @@ function openCart(o){const was=$("drawer").classList.contains("on");if(o&&!was)l
 $("items").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);renderCart();renderGrid()}});
 $("openCart").onclick=()=>openCart(true);
 $("closeCart").onclick=$("scrim").onclick=()=>openCart(false);
-$("oArea").innerHTML=`<option value="">Choose your area</option>`+AREAS.map(a=>`<option>${a}</option>`).join("");
+$("oArea").innerHTML=`<option value="">Choose your area</option>`+AREAS.concat("Other").map(a=>`<option>${a}</option>`).join("");
+/* an area that isn't on the list is written by hand, and that is what the order carries */
+function areaShow(){$("oAreaOther").hidden=$("oArea").value!="Other"}
+function orderArea(){const a=$("oArea").value;return a=="Other"?$("oAreaOther").value.trim().replace(/\s+/g," ").slice(0,60):a}
+function setArea(a){const listed=!a||AREAS.includes(a);$("oArea").value=listed?a||"":"Other";$("oAreaOther").value=listed?"":a;areaShow()}
+const areaMsg=()=>$("oArea").value=="Other"?"Write your town or area so we can plan delivery":"Pick your area so we can plan delivery";
+$("oArea").addEventListener("change",()=>{areaShow();if($("oArea").value=="Other")$("oAreaOther").focus()});
+$("dfoot").addEventListener("reset",()=>setTimeout(areaShow));
 function fieldErr(id,msg){const f=$(id);f.setAttribute("aria-invalid",msg?"true":"false");const e=$(id+"Err");if(e)e.textContent=msg||""}
 /* live page: a missing or unparsed database script must not pretend the order was saved. Demo stays available only when this page is not marked as the live store. */
 function cxPageIsLive(){
@@ -9932,10 +9939,10 @@ function cxRunLive(kind){
 }
 onSubmit("dfoot",e=>{e.preventDefault();
   if(cxRunLive("order"))return;
-  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
+  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=orderArea(),pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
   fieldErr("oName",name?"":"Add your name so we know who to call");
   fieldErr("oPhone",phone.length>=7?"":"Add a Lebanese number, like 70 123 456");
-  fieldErr("oArea",area?"":"Pick your area so we can plan delivery");
+  fieldErr("oArea",area?"":areaMsg());
   fieldErr("oAddr",address.length>=4?"":"Add your address so the driver finds you");
   if(!name||phone.length<7||!area||address.length<4){toast("A few details are missing");return}
   if(typeof window.cxOrderMessage!=="function"){toast("Checkout is temporarily unavailable. Your cart and details are still here. Please try again in a moment.");return}
@@ -14011,8 +14018,8 @@ try{CX=cxCreateController({
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
-  getOrderForm:()=>({name:$("oName").value.trim(),phone:$("oPhone").value.replace(/[^\d]/g,""),phoneRaw:$("oPhone").value.trim(),area:$("oArea").value,address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
-  setOrderForm:f=>{$("oName").value=f.name||"";$("oPhone").value=f.phoneRaw||f.phone||"";if(f.area)$("oArea").value=f.area;$("oAddr").value=f.address||""},
+  getOrderForm:()=>({name:$("oName").value.trim(),phone:$("oPhone").value.replace(/[^\d]/g,""),phoneRaw:$("oPhone").value.trim(),area:orderArea(),address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
+  setOrderForm:f=>{$("oName").value=f.name||"";$("oPhone").value=f.phoneRaw||f.phone||"";if(f.area)setArea(f.area);$("oAddr").value=f.address||""},
   getTradeForm:()=>{const m=modelById($("tModel").value),st=tPick("tSt"),cd=tPick("tCd"),bat=tPick("tBat"),phone=$("tPhone").value.trim();
     return {name:$("tName").value.trim(),phone,phoneRaw:phone,modelId:m?m.id:"",modelName:m?m.name:"",st:st?st.dataset.v:"",cd:cd?cd.dataset.v:"",bat:bat?bat.dataset.v:"",detail:m&&st&&cd&&bat?`${st.textContent}, ${cd.textContent}, battery ${bat.textContent}`:"",est:$("tOut").textContent}},
   setTradeForm:f=>{
@@ -14025,7 +14032,7 @@ try{CX=cxCreateController({
   openTrade:()=>{$("tReq").hidden=false;$("tReqOpen").hidden=true},
   resetTrade:()=>{$("tReq").reset();$("tReq").hidden=true;$("tReqOpen").hidden=false},
   showErrors:(type,errs)=>{
-    if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea||"");fieldErr("oAddr",errs.oAddr||"")}
+    if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea?areaMsg():"");fieldErr("oAddr",errs.oAddr||"")}
     else{fieldErr("tName",errs.tName||"");fieldErr("tPhone",errs.tPhone||"")}
   },
   setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order";if(!busy&&window.ckGate)ckGate()},

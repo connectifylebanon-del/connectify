@@ -243,7 +243,7 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(sparse.includes("Items total:"), false);
   assert.equal(sparse.includes("Price:"), false);
   assert.match(sparse, /\*1\. Karl Lagerfeld silicone cover\*\nhttps:\/\/www\.connectifylb\.com\/\?p=acc&id=a18\n/);
-  assert.match(sparse, /\*ORDER SUMMARY\*\nPayment confirmed on WhatsApp\n\nCan you confirm the prices and send me real photos\?/);
+  assert.match(sparse, /\*ORDER SUMMARY\*\nDelivery: confirmed on WhatsApp\nPayment confirmed on WhatsApp\n\nCan you confirm the prices and send me real photos\?/);
   const counted = cx.cxOrderMessage({
     id: "C-dddddddddddddddddd",
     cart: [
