@@ -9507,6 +9507,13 @@ function renderContent(){
 const normQ=s=>String(s).toLowerCase().replace(/\+/g," plus ").replace(/promax/g,"pro max").replace(/(\d)\s*pm\b/g,"$1 pro max").replace(/(\d)\s*p\b/g,"$1 pro").replace(/[()]/g," ")
   .replace(/iphone|galaxy|samsung|apple/g," ").replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/\s+/g," ").trim();
 const compact=s=>s.replace(/\s/g,"");
+/* storage and condition typed with the phone ("used iphone 13 128gb"): taken out of the words, and used to choose what we offer */
+const CAPS=[64,128,256,512,1024,2048];
+function readQuery(q){let st=null,cond=null,t=" "+String(q).toLowerCase().replace(/\s+/g," ").trim()+" ";
+  t=t.replace(/ (\d{1,4}) ?(gb|tb)(?= )/,(a,n,u)=>{const v=u=="tb"?n*1024:+n;if(!CAPS.includes(v))return a;st=v;return""});
+  if(!st)t=t.replace(/ (64|128|256|512)(?= )/,(a,n)=>{st=+n;return""});
+  for(const[re,k]of[[/ (open ?box)(?= )/,"open"],[/ (used|second ?hand|pre ?owned)(?= )/,"used"],[/ (brand new|new|sealed)(?= )/,"new"]])if(!cond)t=t.replace(re,()=>{cond=k;return""});
+  return{text:t.trim(),st,cond}}
 function searchModels(q){
   const raw=String(q).toLowerCase(),brand=/iphone|apple/.test(raw)?"apple":/galaxy|samsung/.test(raw)?"samsung":null;
   q=normQ(q);
@@ -9583,14 +9590,17 @@ const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&u.cond!="ask"&&!unitF
 /* what the search can offer for one phone model, each with the address that opens exactly that phone at that price:
    brand new (or, when we have none new, the phone's page with "Ask us about condition" and no price), then open box, then used.
    A phone with a fault is never one of them */
-function phoneOffers(m,color){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
-  const row=(cond,x,url,many)=>out.push({note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
+function phoneOffers(m,color,want){const w=want||{},stOK=w.st&&m.st.includes(w.st)?w.st:null;
+  const all=offersOf(m,color,stOK),l=w.cond?all.filter(o=>o.k==w.cond):all;
+  return l.length?l:all.length>1||!stOK?all:offersOf(m,color,stOK).concat(offersOf(m,color,null).filter(o=>o.k=="used"||o.k=="open"))}
+function offersOf(m,color,st){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)&&(!st||u.st==st)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  const row=(k,cond,x,url,many)=>out.push({k,note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
   const many=us=>new Set(us.map(u=>u.p)).size>1,buy=x=>slug+"?"+new URLSearchParams(Object.assign({color:x.c,st:x.st},x.sim?{sim:x.sim}:{}));
   const nw=of("new");
-  if(nw.length)row(CONDS.new.label,nw[0],buy(nw[0]),many(nw));
-  else out.push({note:[COND_ASK,color].filter(Boolean).join(" · "),p:null,from:false,url:slug+(color?"?color="+encodeURIComponent(color):"")});
-  ["open","used"].forEach(k=>{const us=of(k);if(us.length)row(CONDS[k].label,us[0],`/used-${b}?unit=${encodeURIComponent(us[0].id)}`,many(us))});
+  if(nw.length)row("new",CONDS.new.label,nw[0],buy(nw[0]),many(nw));
+  else{const at=Object.assign({},color?{color}:{},st?{st}:{});out.push({k:"ask",note:[COND_ASK,st&&fmtGB(st),color].filter(Boolean).join(" · "),p:null,from:false,url:slug+(color||st?"?"+new URLSearchParams(at):"")})}
+  ["open","used"].forEach(k=>{const us=of(k);if(us.length)row(k,CONDS[k].label,us[0],`/used-${b}?unit=${encodeURIComponent(us[0].id)}`,many(us))});
   return out}
 function renderSeries(){$("series").innerHTML=(shop.cat=="other"?otherSeries():shop.cat=="samsung"?SSERIES:SERIES).map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==shop.series}">${l}</button>`).join("")}
 renderSeries();
@@ -10904,7 +10914,10 @@ function build(){
   IDX={items,cats};idxT=Date.now()}
 const fresh=()=>{if(!IDX||Date.now()-idxT>8000)build()};
 function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
-  const phones=searchModels(q0).sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
+  const want=readQuery(q0);let found=searchModels(want.text);
+  /* "used iphone": the models we do have used come alone; if we have none, every match stays */
+  if(want.cond){const has=found.filter(r=>offersOf(r.m,r.colorHit&&r.colorHit[0],r.m.st.includes(want.st)?want.st:null).some(o=>o.k==want.cond));if(has.length)found=has}
+  const phones=found.sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
   const items=[];IDX.items.forEach(it=>{
     if(!W.every(a=>wHit(it.hay,it.sq,a)))return;
     let s=0;if(it.name.includes(q))s+=6;if(it.name.startsWith(toks[0]))s+=2;
@@ -10913,7 +10926,7 @@ function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(
     items.push({it,s})});
   items.sort((a,b)=>b.s-a.s||(a.it.x.off>b.it.x.off?-1:1));
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
-  return{phones,items,cats}}
+  return{phones,items,cats,want}}
 const pic=(x,f)=>{const i=x.p&&picFor(x.p,f);return i!=null&&hasImg(i)?`<img src="${phImg(i,200)}" alt="" loading="lazy">`:ICO};   // f: the brand the search names
 
 /* one search box wired to its own results panel */
@@ -10923,7 +10936,7 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
     if(!r){hide();return}
     let h="";
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
-    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0]).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
+    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0],r.want).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(o.note)}</small></span>${o.p?`<span class="hspr">${(o.from?"from ":"")+fmt$(o.p)}</span>`:""}</button>`}).join("")}
     const qf=optFam(q);
     if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x,f:qf});
