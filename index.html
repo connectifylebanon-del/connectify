@@ -1951,8 +1951,9 @@ body{overflow-x:clip}
 .gx-word{z-index:1;font:400 233px/.92 var(--lp-font);letter-spacing:-.025em;color:rgba(255,255,255,.12);white-space:nowrap;pointer-events:none}
 .gx-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;opacity:0;transition:opacity .8s ease}
 .gx.ready .gx-canvas{opacity:1}
-.gx-poster{display:none;position:absolute;left:50%;top:50%;width:min(46vw,560px);transform:translate(-50%,-55%);z-index:2;border-radius:6px;box-shadow:0 40px 80px -30px #000}
-.gx.nogl .gx-poster{display:block}.gx.nogl .gx-canvas{display:none}
+/* the still picture: the same box, in the pose the 3D one comes to rest in (the box is 62% of the picture's width, around 49.7% / 48.6%) */
+.gx-poster{display:none;position:absolute;left:50%;top:54%;width:min(66vw,880px);max-width:none;height:auto;transform:translate(-49.7%,-48.6%);z-index:2}
+.gx.still .gx-poster{display:block}.gx.still .gx-canvas,.gx.still .gx-hint{display:none}
 .gx .lp-btn{background:#fff;color:#111}
 .gx .lp-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .gx .lp-ghost:hover{box-shadow:inset 0 0 0 1.5px #fff}
@@ -1960,7 +1961,7 @@ body{overflow-x:clip}
 .gx-hint i{width:1.5px;height:34px;background:linear-gradient(rgba(255,255,255,.7),transparent);animation:gxCue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes gxCue{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 @media (max-width:1279px){.gx-word{font-size:144px}}
-@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:89px}.gx-poster{width:78vw}}   /* the big Gift Box word: Fibonacci 233 / 144 / 89 */
+@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:89px}.gx-poster{width:128vw;top:51%}}   /* the big Gift Box word: Fibonacci 233 / 144 / 89 */
 .gx.static{height:auto}.gx.static .gx-stick{position:relative}
 
 /* ---------- sections ---------- */
@@ -3069,7 +3070,9 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <script>
 /* the 3D gift box lives on the home page, so its engine and its model are fetched only when the home page shows */
-window.cxHero3D=function(){if(cxHero3D.on)return;cxHero3D.on=1;var h=document.head,l=document.createElement("link"),s=document.createElement("script"),fail=function(){if(!window.HERO3)dispatchEvent(new Event("hero3fail"))};
+window.cx3D=function(){if(cx3D.is==null){try{var g=document.createElement("canvas").getContext("webgl2")||document.createElement("canvas").getContext("webgl");cx3D.is=!!g;var x=g&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext()}catch(e){cx3D.is=false}}return cx3D.is};   // can this device draw 3D at all?
+window.cxHero3D=function(){if(cxHero3D.on)return;cxHero3D.on=1;if(!cx3D())return;   // it can't: the still picture shows, and the engine and the model are never downloaded
+var h=document.head,l=document.createElement("link"),s=document.createElement("script"),fail=function(){if(!window.HERO3){cxHero3D.failed=1;dispatchEvent(new Event("hero3fail"))}};
 l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/models/connectify-gift-box.glb?v=1";h.appendChild(l);
 s.async=true;s.src="/js/hero3d.js?v=2e8c84e239";s.onerror=fail;h.appendChild(s);setTimeout(fail,20000)};
 if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
@@ -3189,7 +3192,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <p class="gx-kicker">Merry &amp; Connected</p>
     <div class="gx-word" aria-hidden="true">Gift Box</div>
     <canvas class="gx-canvas" id="gxCanvas" role="img" aria-label="The Connectify gift box in its Merry &amp; Connected band"></canvas>
-    <img class="gx-poster" loading="lazy" src="img/landing/box-front.webp" alt="The Connectify gift box in its Merry &amp; Connected band" width="1600" height="1340">
+    <img class="gx-poster" loading="lazy" src="models/poster-boxc.webp?v=1" alt="The Connectify gift box in its Merry &amp; Connected band" width="889" height="1050">
     <div class="gx-hint" aria-hidden="true">Scroll<i></i></div>
   </div>
 </section>
@@ -12158,7 +12161,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   const sec=document.getElementById("top");if(!sec||!sec.classList.contains("gx"))return;
   const stick=sec.querySelector(".gx-stick"),cv=document.getElementById("gxCanvas"),kick=sec.querySelector(".gx-kicker"),
         word=sec.querySelector(".gx-word"),hint=sec.querySelector(".gx-hint"),nav=document.querySelector("nav.nav");
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
   const TAN=Math.tan(15*Math.PI/180);          // half of the 30° vertical field of view from the handoff
   let W=1,H=1,navH=90,kH=40,wH=200,target=0,cur=-1,last=0,raf=0,onScreen=true;
@@ -12208,7 +12211,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
       if(w>.88)E.s*=.88/w;
       E.p.x-=mid*TAN*camera.aspect*depth}
     box.position.copy(save[0]);box.quaternion.copy(save[1]);box.scale.copy(save[2]);box.updateMatrixWorld(true)}   // on a narrow screen the camera backs off, so the resting box grows back to a readable size
-  function fallback(){sec.classList.add("nogl");window.__giftOff=1}
+  function fallback(){reduce=true;sec.classList.add("still","static");window.__giftOff=1;layout()}   // no 3D: the titles and the picture, already in their resting place
   function setup(){
     const H3=window.HERO3;if(!H3){fallback();return}
     T=H3.THREE;
@@ -12242,6 +12245,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   layout();
   if(window.HERO3)setup();
+  else if(!cx3D()||cxHero3D.failed)fallback();
   else{addEventListener("hero3ready",setup,{once:true});addEventListener("hero3fail",fallback,{once:true})}
 })();
 
