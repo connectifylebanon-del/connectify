@@ -10908,7 +10908,7 @@ const words=q=>{if(words.q===q)return words.r;const l=raw(q).split(/\s+/).filter
 let VOC=null;const FIXED=new Map();
 function slips(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!=b[j-1]),i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]}
 const ASIS=new Set("brand sealed second owned preowned storage color colour black white silver green purple".split(" "));
-function fixWord(t){if(t.length>3){const b=["iphone","samsung","galaxy"].find(w=>w.startsWith(t));if(b)return b}if(!/^[a-z]{5,}$/.test(t)||ASIS.has(t))return t;if(FIXED.has(t))return FIXED.get(t);
+function fixWord(t){if(t.length>3){const b=["iphone","samsung","galaxy"].find(w=>w.startsWith(t));if(b)return b}if(!/^[a-z]{5,}$/.test(t)||ASIS.has(t)||MAKERS.has(t))return t;if(FIXED.has(t))return FIXED.get(t);
   if(!VOC){VOC=new Map();const add=(s,n)=>(lc(s).match(/[a-z]{3,}/g)||[]).forEach(w=>VOC.set(w,(VOC.get(w)||0)+n));
     storeItems().forEach(x=>{if(x.p)add(x.name+" "+x.brand+" "+x.sub,1)});allModels().forEach(m=>add(m.name,20));add("iphone samsung galaxy apple used playstation",50);Object.keys(SYN).forEach(k=>add(k,5))}
   let best=t;if(![...VOC.keys()].some(w=>w.includes(t))&&!(IDX&&IDX.items.some(it=>it.sq.includes(t)))){const max=t.length>8?2:1;let bd=max+1,bn=0;
@@ -10937,6 +10937,16 @@ function build(){
     sec.items.forEach(it=>cats.push({label:it.label,cat:sec.cat,sub:it.sub,where:sec.title}))}));
   IDX={items,cats};idxT=Date.now()}
 const fresh=()=>{if(!IDX||Date.now()-idxT>8000)build()};
+/* a phone we don't list ("s24 ultra", "iphone xs", "pixel 9 pro"): its proper name, or "" when the words are anything else */
+const PART=/^(\d{1,3}[a-z]?|x|xs|xr|se|pro|max|plus|mini|ultra|fe|edge|lite|xl|air|note|fold|flip|z|[a-z]\d{1,3}[a-z]?|nova|mate|magic|reno|find|neo|gt|hot|spark|camon|smart|moto|razr|mi|redmi|poco|phone)$/;
+const MAKERS=new Set("pixel xiaomi redmi poco huawei honor oppo infinix tecno nokia oneplus realme vivo motorola nothing itel zte sony".split(" "));
+function unlisted(text){let t=text.replace(/\+/g," plus ").replace(/(\d)(pro|plus|max|ultra|mini|fe)\b/g,"$1 $2").replace(/\b(4g|5g|mobile)\b/g," ").replace(/\b([sam]) (\d{1,2})\b/g,"$1$2").trim().split(/\s+/);
+  const has=w=>t.includes(w),maker=t.find(w=>MAKERS.has(w));let out;
+  if(has("iphone")||has("apple")){t=t.filter(w=>w!="iphone"&&w!="apple");if(!t.length||!/^(\d{1,2}[a-z]?|x|xs|xr|se)$/.test(t[0]))return"";out=["iphone",...t]}
+  else if(maker){const r=t.filter(w=>w!=maker);if(!r.some(w=>/\d/.test(w)))return"";t=r;out=[maker,...r]}
+  else{t=t.filter(w=>w!="samsung"&&w!="galaxy");const m=t.join(" ");if(!/^(s\d{1,2}|[amf]\d{2}|note \d{1,2}|z? ?(fold|flip) ?\d)\b/.test(m))return"";out=["galaxy",...t]}
+  if(!t.every(w=>PART.test(w)))return"";
+  return out.map(w=>w=="iphone"?"iPhone":/^([a-z]\d+[a-z]?|x|xs|xr|se|fe|xl|gt)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ")}
 function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
   const want=readQuery(q0.replace(/[-\/]/g," "));let found=searchModels(want.text);
   /* "used iphone": the models we do have used come alone; if we have none, every match stays */
@@ -10950,7 +10960,8 @@ function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const 
     items.push({it,s})});
   items.sort((a,b)=>b.s-a.s||(a.it.x.off>b.it.x.off?-1:1));
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
-  return{phones,items,cats,want}}
+  const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text);
+  return{phones,items,cats,want,miss}}
 const pic=(x,f)=>{const i=x.p&&picFor(x.p,f);return i!=null&&hasImg(i)?`<img src="${phImg(i,200)}" alt="" loading="lazy">`:ICO};   // f: the brand the search names
 
 /* one search box wired to its own results panel */
@@ -10958,7 +10969,9 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   let sel=-1,rows=[],missT;
   function render(){const q=inp.value,r=find(q);sel=-1;rows=[];
     if(!r){hide();return}
-    let h="";
+    let h="";clearTimeout(missT);
+    if(r.miss){h+=`<div class="hsnone">We don't list the ${esc(r.miss)} on the site.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have the "+r.miss+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+      missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
     if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0],r.want).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(o.note)}</small></span>${o.p?`<span class="hspr">${(o.from?"from ":"")+fmt$(o.p)}</span>`:""}</button>`}).join("")}
@@ -10967,7 +10980,7 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
     const total=r.phones.length+r.items.length;
     if(r.items.length&&window.CX_SHOP_PAGE){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
-    if(!total&&!r.cats.length){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+    if(!total&&!r.cats.length&&!r.miss){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
       clearTimeout(missT);if(q.trim().length>2)missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     res.innerHTML=h;place();res.hidden=false;inp.setAttribute("aria-expanded","true")}
   function place(){const b=anchor().getBoundingClientRect(),mob=innerWidth<1000;
