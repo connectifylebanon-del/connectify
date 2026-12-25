@@ -12,6 +12,6 @@ export function cardHTML(raw) {
 }
 export default function handler(req, res) {
   const u = new URL(req.url, SITE);
-  res.setHeader("content-type", "text/html; charset=utf-8"); res.setHeader("cache-control", "public, max-age=0, s-maxage=3600"); res.setHeader("x-robots-tag", "noindex");
+  res.setHeader("content-type", "text/html; charset=utf-8"); res.setHeader("cache-control", "public, max-age=0, must-revalidate"); res.setHeader("x-robots-tag", "noindex");
   res.statusCode = 200; res.end(cardHTML(u.searchParams.get("path")));
 }
