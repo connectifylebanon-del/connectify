@@ -12255,6 +12255,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(ACC_ECO[seg])return{k:"accs",eco:ACC_ECO[seg]};   // story page
   if(seg.endsWith("-all")&&ACC_ECO[seg.slice(0,-4)])return{k:"acc",eco:ACC_ECO[seg.slice(0,-4)]};   // every item
   if(seg.startsWith("p-")){const p=prodBySlug(seg);if(p&&!phHidden(p))return{k:"prod",p}}
+  if(/^(p|buy)-/.test(seg))return{k:"none",seg};   // a product or phone we don't have: say so
   return null}
 let cur={k:"home"};
 function setVisible(r){
@@ -12262,12 +12263,19 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod"||r.k=="bag"||r.k=="checkout");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod"||r.k=="none"||r.k=="bag"||r.k=="checkout");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+/* an address for something we don't have: the visitor gets a clear message and a way on, search engines are told not to list it */
+function renderNone(seg){page.className="cxpage cxp ck-page";const what=seg.startsWith("buy-")?"phone":"product";
+  page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>We couldn't find this ${what}.</h1>
+    <p>The link may be incomplete, or the ${what} may no longer be on the site. Send us the link and we'll help you find it.</p>
+    <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hi Connectify, I'm looking for this ${what}: https://www.connectifylb.com/${seg}`)}" target="_blank" rel="noopener">Ask us on WhatsApp</a><a class="cxb cxb-ghost cxb-lg" href="${what=="phone"?"/shop-iphone":"/accessories-all"}">${what=="phone"?"Shop iPhone":"Shop accessories"}</a></div></header></div>`}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
 function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
-  if(r.k=="home")setMeta("",baseDesc);
+  {let m=document.querySelector('meta[name="robots"]');if(r.k!="none"){if(m)m.remove()}else if(!m){m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}}
+  if(r.k=="none"){renderNone(r.seg);setMeta("Not found",baseDesc)}
+  else if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. ${sealedNow()?"New and sealed, delivered":"Delivered"} anywhere in Lebanon.`)}
   else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon.")}
@@ -12755,10 +12763,11 @@ page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
 if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));if(cur.k=="checkout"&&/order/i.test(title||""))ckDone=true;return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="bag"){renderBag();return}if(cur.k=="checkout"){ckRefresh();return}if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="none"){PSLUG=null;const r=resolve(location.pathname);if(r&&r.k!="none")show(r,{q:new URLSearchParams(location.search)});return}   // a product staff added arrives with the store data
+  if(cur.k=="bag"){renderBag();return}if(cur.k=="checkout"){ckRefresh();return}if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
-if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod"||cur.k=="bag"||cur.k=="checkout")setTimeout(refresh,0)}catch(e){}return r}}
+if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod"||cur.k=="none"||cur.k=="bag"||cur.k=="checkout")setTimeout(refresh,0)}catch(e){}return r}}
 
 /* ===================== Accessories pages (Apple, Samsung, Others) and one page per product =====================
    Everything here reads the store's catalogue as it is (names, phones each item fits, prices, stock): nothing is stored. */

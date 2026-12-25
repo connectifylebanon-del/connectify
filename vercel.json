@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "functions": {
     "api/card.mjs": {
       "includeFiles": "api/_cards.json"
