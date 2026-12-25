@@ -9507,6 +9507,13 @@ function renderContent(){
 const normQ=s=>String(s).toLowerCase().replace(/\+/g," plus ").replace(/promax/g,"pro max").replace(/(\d)\s*pm\b/g,"$1 pro max").replace(/(\d)\s*p\b/g,"$1 pro").replace(/[()]/g," ")
   .replace(/iphone|galaxy|samsung|apple/g," ").replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/\s+/g," ").trim();
 const compact=s=>s.replace(/\s/g,"");
+/* what people type in Arabic or French, in the words the store uses. Accents, Arabic digits and letter shapes are evened out first */
+const SAY=(()=>{const m=new Map();for(const[to,l]of Object.entries({iphone:"ايفون الايفون ايفونات",samsung:"سامسونج سامسونغ سامسونك",galaxy:"جالكسي جلاكسي غالاكسي غلاكسي غالكسي",ipad:"ايباد",macbook:"ماكبوك ماك_بوك",airpods:"ايربودز ايربود اير_بودز",pro:"برو",max:"ماكس",ultra:"الترا",plus:"بلس بلاس",mini:"ميني",air:"اير",
+  case:"كفر كفرات كوفر كوفرات غطاء جراب coque coques etui etuis housse",charger:"شاحن شواحن شاحنه chargeur chargeurs",cable:"كابل كيبل كابلات","screen protector":"واقي_شاشه حمايه_شاشه لزقه_شاشه verre_trempe protection_ecran",headset:"سماعات سماعه",earbuds:"ecouteurs ecouteur",headphones:"casque casques",watch:"ساعه ساعات montre montres","power bank":"باوربانك باور_بانك batterie_externe",speaker:"سبيكر enceinte enceintes",
+  playstation:"بلايستيشن بلاي_ستيشن",used:"مستعمل مستعمله occasion",new:"جديد جديده neuf neuve",wireless:"لاسلكي sans_fil"}))l.split(/\s+/).forEach(w=>m.set(w.replace(/_/g," "),to));return m})();
+function plainQuery(q){let t=String(q==null?"":q).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g,"").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/\s+/g," ").trim();
+  const w=t.split(" "),out=[];for(let i=0;i<w.length;i++){const two=SAY.get(w[i]+" "+w[i+1]);if(two){out.push(two);i++}else out.push(SAY.get(w[i])||w[i])}return out.join(" ")}
 /* storage and condition typed with the phone ("used iphone 13 128gb"): taken out of the words, and used to choose what we offer */
 const CAPS=[64,128,256,512,1024,2048];
 function readQuery(q){let st=null,cond=null,t=" "+String(q).toLowerCase().replace(/\s+/g," ").trim()+" ";
@@ -10890,12 +10897,24 @@ document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName=="IMG"&&/
 (function(){
 const lc=s=>String(s||"").toLowerCase();
 const ICO=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg>`;
-const SYN={playstation:"ps",ps:"playstation",ps5:"playstation 5",ps4:"playstation 4",airpod:"airpods",cover:"case",covers:"case",cases:"case",chargers:"charger",cables:"cable",headphone:"headphones",earphone:"earphones",earbud:"earbuds",phones:"phone",watches:"watch",speakers:"speaker"};
-const raw=q=>lc(q).replace(/[()",.]/g," ").trim();
+const SYN={playstation:["ps3","ps4","ps5","dualsense","dualshock"],ps:"playstation",ps5:"playstation 5",ps4:"playstation 4",airpod:"airpods",cover:"case",covers:"case",cases:"case",chargers:"charger",cables:"cable",headphone:"headphones",earphone:"earphones",earbud:"earbuds",headset:["earbuds","headphones","earphones"],phones:"phone",watches:"watch",speakers:"speaker"};
+const raw=q=>typed(q).replace(/[()",.]/g," ").trim();
 const norm=q=>raw(q).split(/\s+/).filter(Boolean).join(" ");
 /* each word typed can match as written or as its long form ("ps5" finds "PS5" and "PlayStation 5") */
 const SMALL=new Set(["for","with","and","the","a","an","to","of","in","my"]);   // little words say nothing about the product
-const words=q=>{const l=raw(q).split(/\s+/).filter(Boolean),k=l.filter(t=>!SMALL.has(t));return(k.length?k:l).map(t=>SYN[t]?[t,SYN[t]]:[t])};
+const words=q=>{if(words.q===q)return words.r;const l=raw(q).split(/\s+/).filter(Boolean),k=l.filter(t=>!SMALL.has(t));
+  words.r=(k.length?k:l).map(t=>[t].concat(SYN[t]||[],/[-\/]/.test(t)&&squash(t).length>2?squash(t):[]));words.q=q;return words.r};
+/* a word nothing in the store contains is read as the closest word the store does use ("iphnoe", "samsng", "headphnes"): one slip, or two in a long word */
+let VOC=null;const FIXED=new Map();
+function slips(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!=b[j-1]),i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]}
+const ASIS=new Set("brand sealed second owned preowned storage color colour black white silver green purple".split(" "));
+function fixWord(t){if(t.length>3){const b=["iphone","samsung","galaxy"].find(w=>w.startsWith(t));if(b)return b}if(!/^[a-z]{5,}$/.test(t)||ASIS.has(t))return t;if(FIXED.has(t))return FIXED.get(t);
+  if(!VOC){VOC=new Map();const add=(s,n)=>(lc(s).match(/[a-z]{3,}/g)||[]).forEach(w=>VOC.set(w,(VOC.get(w)||0)+n));
+    storeItems().forEach(x=>{if(x.p)add(x.name+" "+x.brand+" "+x.sub,1)});allModels().forEach(m=>add(m.name,20));add("iphone samsung galaxy apple used playstation",50);Object.keys(SYN).forEach(k=>add(k,5))}
+  let best=t;if(![...VOC.keys()].some(w=>w.includes(t))&&!(IDX&&IDX.items.some(it=>it.sq.includes(t)))){const max=t.length>8?2:1;let bd=max+1,bn=0;
+    VOC.forEach((n,w)=>{if(n<2||w.length<4||Math.abs(w.length-t.length)>max)return;const s=slips(t,w);if(s<bd||s==bd&&n>bn){bd=s;bn=n;best=w}})}
+  FIXED.set(t,best);return best}
+const typed=q=>plainQuery(q).split(" ").map(fixWord).join(" ");
 
 /* everything one product can be found by: name, brand, department, category, every variant and the phones it fits */
 const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
@@ -10918,8 +10937,8 @@ function build(){
     sec.items.forEach(it=>cats.push({label:it.label,cat:sec.cat,sub:it.sub,where:sec.title}))}));
   IDX={items,cats};idxT=Date.now()}
 const fresh=()=>{if(!IDX||Date.now()-idxT>8000)build()};
-function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
-  const want=readQuery(q0);let found=searchModels(want.text);
+function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
+  const want=readQuery(q0.replace(/[-\/]/g," "));let found=searchModels(want.text);
   /* "used iphone": the models we do have used come alone; if we have none, every match stays */
   if(want.cond){const has=found.filter(r=>offersOf(r.m,r.colorHit&&r.colorHit[0],r.m.st.includes(want.st)?want.st:null).some(o=>o.k==want.cond));if(has.length)found=has}
   const phones=found.sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
