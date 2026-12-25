@@ -14,7 +14,7 @@ test("11: Place order waits for the gift minimum", withStore({}, async ({page, g
   assert.match(await text(), /Add \$14 more/);
   await nav("/checkout"); assert.equal(await off(), true, "$65 can't be ordered");
   assert.match(await text("#ckFormSlot"), /Add \$14 more to your gift box to reach the \$79 minimum/); assert.doesNotMatch(await text("#ckSide"), /Free gift wrapping/);
-  await page.fill("#oName", "T"); await page.fill("#oPhone", "70000000"); await page.selectOption("#oArea", "Beirut"); await page.fill("#oAddr", "Test"); await page.press("#oName", "Enter"); await page.waitForTimeout(300);
+  await page.fill("#oName", "Test"); await page.fill("#oPhone", "70000000"); await page.selectOption("#oArea", "Beirut"); await page.fill("#oAddr", "Test"); await page.press("#oName", "Enter"); await page.waitForTimeout(300);
   assert.equal(writes.filter(w => /orders/.test(w.url)).length, 0, "Enter doesn't send it either");
   await nav("/gift-box"); await page.evaluate(() => { const x = giftCatalog().find(x => x.p.id.startsWith("ph") && !GB.sel.some(s => s.p === x.p) && x.vs[0].v.p === 14); GB.sel.push({p: x.p, vi: x.vs[0].i}); cxNav("/"); cxNav("/gift-box"); });
   await page.click("#gpGo"); await page.waitForTimeout(200); assert.equal(await off(), false, "back at $79"); assert.match(await text("#ckSide"), /Free gift wrapping/);

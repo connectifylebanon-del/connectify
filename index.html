@@ -3537,7 +3537,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <div class="totnote">Prices and real photos are confirmed on WhatsApp before anything is delivered.</div>
     <div class="frow"><label for="oName">Your name</label><input id="oName" autocomplete="name" placeholder="e.g. Karim"><small class="ferr" id="oNameErr"></small></div>
     <div class="frow two"><div><label for="oPhone">Phone</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="70 123 456"><small class="ferr" id="oPhoneErr"></small></div>
-      <div><label for="oArea">Area</label><select id="oArea"></select><small class="ferr" id="oAreaErr"></small></div></div>
+      <div><label for="oArea">Area</label><select id="oArea"></select><input id="oAreaOther" maxlength="60" autocomplete="address-level2" aria-label="Your town or area" placeholder="Your town or area" aria-describedby="oAreaErr" hidden><small class="ferr" id="oAreaErr"></small></div></div>
     <div class="frow"><label for="oAddr">Delivery address</label><textarea id="oAddr" rows="3" maxlength="300" autocomplete="street-address" placeholder="Town, street, building, floor, and a landmark near you"></textarea><small class="ferr" id="oAddrErr"></small></div>
     <div class="payinfo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b>Delivery all over Lebanon</b>7 days a week, Sundays too.</span></div>
     <p class="totnote" id="pendNote" hidden></p>
@@ -9428,7 +9428,7 @@ function seedDB(){const acc=null;
 /* old banner text saved before the change: swap it for the new one */
 function fixBanner(){const b=DB.content&&DB.content.banner;if(b&&(b.text=='October offers: open box iPhones with 1 year warranty. Free delivery all over Lebanon.'||/^Coming soon: iPhone Duo/.test(b.text||"")))b.text="New: the Connectify gift box. Pick what goes inside, from $79, and we wrap it in the Merry & Connected box. Tap to build yours."}
 /* store price list fills units the owner has not priced. Runs after every load, and again after the shop's saved data arrives from Supabase, which replaces the units */
-function fillUnitPrices(){if(window.CX_UPRICE&&DB&&DB.units)DB.units.forEach(u=>{if(!(u.p>0)){const q=CX_UPRICE[u.m+'|'+u.c+'|'+u.st+'|'+u.cond];if(q)u.p=q}})}
+function fillUnitPrices(){if(window.CX_UPRICE&&DB&&DB.units)DB.units.forEach(u=>{if(!(u.p>0)){const q=CX_UPRICE[u.m+'|'+u.c+'|'+u.st+'|'+u.cond];if(q)u.p=q}if(u.p>0)u.p=upPrice(u.p)})}
 function load(){
   try{const r=localStorage.getItem(KEY);if(r)DB=JSON.parse(r)}catch(e){}
   if(!DB||!DB.units)DB=seedDB();
@@ -9554,7 +9554,7 @@ function renderLaunch(){
     return `<article class="model" data-id="${m.id}" tabindex="0" aria-label="${esc(m.name)}">
     <div class="top"><span class="yr">${esc(m.tag||m.year)}</span>${cardPill(s)}</div>
     <div class="pic">${badgeHTML(m.id)}${mSVG(m)}</div>
-    <h3>${esc(m.name)}</h3><div class="cname">${pr?`From <b>$${pr}</b> · `:""}${m.colors.length==1?esc(m.colors[0][0]):`${m.colors.length} colors`}</div>
+    <h3>${esc(m.name)}</h3><div class="cname">${pr?`From <b>${fmt$(pr)}</b> · `:""}${m.colors.length==1?esc(m.colors[0][0]):`${m.colors.length} colors`}</div>
     <div class="cdots">${m.colors.map(([c,h])=>`<span class="cdot" style="background:${h}" title="${esc(c)}"></span>`).join("")}</div>
     <button class="ask">See options</button></article>`}).join("");
 }
@@ -9611,7 +9611,7 @@ function phoneCard(m,i){const s=status(m);
   <div class="art">${cardPill(s)}${badgeHTML(m.id)}${mSVG(m)}</div>
   <div class="info"><h3>${esc(m.name)}</h3><div class="meta">${m.year}, ${esc(m.chip)}, ${m.size}"</div>
   <div class="cdots">${m.colors.map(([c,h])=>`<span class="cdot" style="background:${h}" title="${esc(c)}"></span>`).join("")}</div>
-  <div class="buy"><span class="from">${pr?`From <b>$${pr}</b> · `:""}${stRange(m)}</span><button class="add view">View options</button></div></div></article>`}
+  <div class="buy"><span class="from">${pr?`From <b>${fmt$(pr)}</b> · `:""}${stRange(m)}</span><button class="add view">View options</button></div></div></article>`}
 function accCard(a,i){const ok=accOK(a);
   return `<article class="card pcard ${ok?"":"na"}" data-acc="${a.id}" tabindex="0" style="animation-delay:${(i%8)*50}ms" aria-label="${esc(a.name)}">
   <div class="art">${badgeHTML(a.id)}${a.photos.length?`<img class="cardphoto" src="${a.photos[0]}" alt="">`:art(a)}</div>
@@ -9801,8 +9801,8 @@ function renderPV(){
   <div class="opt"><h4>Condition</h4><div class="chips2">${chipsHTML("cond",CK,v=>CONDS[v].label,v=>test("cond",v))}</div><div class="tip">${bad?unitFault(bad):pvs.cond=="new"&&!ok?COND_ASK:CONDS[pvs.cond].tip}</div></div>
   <div class="opt"><h4>SIM</h4><div class="chips2">${chipsHTML("sim",m.sims,v=>SIMS[v].label,v=>test("sim",v))}</div><div class="tip">${SIMS[pvs.sim].tip}</div></div>
   <div class="verdict" aria-live="polite">
-    ${u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${faultTag(u)}${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
-    ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>$${refPrice(m,pvs.st,pvs.cond,pvs.color)}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
+    ${u&&u.p>0?`<div class="pvprice"><b>${fmt$(u.p)}</b>${faultTag(u)}${u.cp>u.p?`<s>${fmt$(u.cp)}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
+    ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>${fmt$(refPrice(m,pvs.st,pvs.cond,pvs.color))}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
   </div>
@@ -9887,17 +9887,26 @@ function addAcc(id){const a=accById(id);if(!a||!accOK(a)||cartHas("acc:"+id))ret
   if(CONDS[a.cond])row.cond=a.cond;
   cart.push(row);renderCart();renderGrid();openCart(true)}
 function renderCart(){
-  const c=$("count");c.textContent=cart.length;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
+  const c=$("count");c.textContent=bagCount();c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
   $("items").innerHTML=cart.length?cart.map((it,i)=>{const pic=it.kind=="phone"?mSVG(modelById(it.id),it.hex):(accById(it.id)?art(accById(it.id)):"");
-    return `<div class="line"><div class="thumb">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="rm" data-rm="${i}">Remove</button></div>`}).join("")
+    return `<div class="line"><div class="thumb">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="rm" data-rm="${i}" aria-label="Remove ${esc(it.title)}">Remove</button></div>`}).join("")
    :`<div class="emptycart">Your cart is empty.<br>Search for your phone to get started.</div>`;
   $("dfoot").style.display=cart.length?"grid":"none";
 }
+/* how many products are in the bag: the gift box itself is free wrapping, so it isn't counted */
+function bagCount(){return cart.filter(i=>i.kind!="gift").length}
 function openCart(o){const was=$("drawer").classList.contains("on");if(o&&!was)lockPage();if(!o&&was)unlockPage();$("drawer").classList.toggle("on",o);$("scrim").classList.toggle("on",o);$("drawer").setAttribute("aria-hidden",!o);if(o)$("closeCart").focus({preventScroll:true})}
 $("items").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);renderCart();renderGrid()}});
 $("openCart").onclick=()=>openCart(true);
 $("closeCart").onclick=$("scrim").onclick=()=>openCart(false);
-$("oArea").innerHTML=`<option value="">Choose your area</option>`+AREAS.map(a=>`<option>${a}</option>`).join("");
+$("oArea").innerHTML=`<option value="">Choose your area</option>`+AREAS.concat("Other").map(a=>`<option>${a}</option>`).join("");
+/* an area that isn't on the list is written by hand, and that is what the order carries */
+function areaShow(){$("oAreaOther").hidden=$("oArea").value!="Other"}
+function orderArea(){const a=$("oArea").value;return a=="Other"?$("oAreaOther").value.trim().replace(/\s+/g," ").slice(0,60):a}
+function setArea(a){const listed=!a||AREAS.includes(a);$("oArea").value=listed?a||"":"Other";$("oAreaOther").value=listed?"":a;areaShow()}
+const areaMsg=()=>$("oArea").value=="Other"?"Write your town or area so we can plan delivery":"Pick your area so we can plan delivery";
+$("oArea").addEventListener("change",()=>{areaShow();if($("oArea").value=="Other")$("oAreaOther").focus()});
+$("dfoot").addEventListener("reset",()=>setTimeout(areaShow));
 function fieldErr(id,msg){const f=$(id);f.setAttribute("aria-invalid",msg?"true":"false");const e=$(id+"Err");if(e)e.textContent=msg||""}
 /* live page: a missing or unparsed database script must not pretend the order was saved. Demo stays available only when this page is not marked as the live store. */
 function cxPageIsLive(){
@@ -9932,17 +9941,18 @@ function cxRunLive(kind){
 }
 onSubmit("dfoot",e=>{e.preventDefault();
   if(cxRunLive("order"))return;
-  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
-  fieldErr("oName",name?"":"Add your name so we know who to call");
-  fieldErr("oPhone",phone.length>=7?"":"Add a Lebanese number, like 70 123 456");
-  fieldErr("oArea",area?"":"Pick your area so we can plan delivery");
+  if(typeof window.cxPhone!=="function"){toast("Checkout is temporarily unavailable. Your cart and details are still here. Please try again in a moment.");return}
+  const name=$("oName").value.trim(),phone=cxPhone($("oPhone").value),area=orderArea(),pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
+  fieldErr("oName",cxNameOk(name)?"":"Add your name so we know who to call");
+  fieldErr("oPhone",phone?"":cxPhoneMsg());
+  fieldErr("oArea",area?"":areaMsg());
   fieldErr("oAddr",address.length>=4?"":"Add your address so the driver finds you");
-  if(!name||phone.length<7||!area||address.length<4){toast("A few details are missing");return}
+  if(!cxNameOk(name)||!phone||!area||address.length<4){toast("A few details are missing");return}
   if(typeof window.cxOrderMessage!=="function"){toast("Checkout is temporarily unavailable. Your cart and details are still here. Please try again in a moment.");return}
   const id=nextCode("C");
   const snap=cart.map(i=>Object.assign({},i));
   const built=window.cxOrderMessage({id,cart:snap,form:{name,area,address},name,area,address},money,WA_SHOW);
-  DB.orders.unshift({id,type:"order",t:now(),name,phone:$("oPhone").value.trim(),area,address,pay,status:"new",items:snap.map(i=>({kind:i.kind,id:i.id,vi:i.vi,unit:i.unit,key:i.key||"",title:i.title,detail:i.detail,hex:i.hex,price:i.price}))});
+  DB.orders.unshift({id,type:"order",t:now(),name,phone:cxDigits($("oPhone").value.trim()),area,address,pay,status:"new",items:snap.map(i=>({kind:i.kind,id:i.id,vi:i.vi,unit:i.unit,key:i.key||"",title:i.title,detail:i.detail,hex:i.hex,price:i.price}))});
   save();
   showWA(built.msg,built.title,built.lead);
   cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh();
@@ -9952,7 +9962,9 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("waModal").clas
 /* ================= trade-in ================= */
 const TRADE_MODELS=()=>allModels().filter(m=>m.id!="duo"&&!m.custom&&RESALE[m.id]);
 function seedTrade(){const t={};TRADE_MODELS().forEach(m=>{const r=resaleFor(m);t[m.id]={};m.st.forEach(s=>t[m.id][s]=round5(r[s]*TRADE_RATE))});return t}
-const fmt$=n=>"$"+Math.round(n).toLocaleString("en-US");
+/* every price is a whole number of dollars, rounded up: $1.50 shows and charges $2 (owner's rule, Dec 2026), and is written one way: $1,234 */
+function upPrice(n){return n==null||isNaN(n)||!n?n:Math.ceil(Math.round(n*100)/100)}
+function fmt$(n){return "$"+upPrice(+n||0).toLocaleString("en-US")}
 const TRADE_PICK={m:"",st:""};   // the customer's last choice, in case the box is ever rebuilt
 function tradeUI(){
   /* runs again when fresh prices arrive: keep whatever the customer already picked */
@@ -9981,9 +9993,10 @@ $("tSt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)TR
 $("tReqOpen").onclick=()=>{$("tReq").hidden=false;$("tReqOpen").hidden=true;$("tName").focus()};
 onSubmit("tReq",e=>{e.preventDefault();
   if(cxRunLive("trade"))return;
-  const name=$("tName").value.trim(),phone=$("tPhone").value.trim();
-  fieldErr("tName",name?"":"Add your name");fieldErr("tPhone",phone.replace(/\D/g,"").length>=7?"":"Add a phone number we can call");
-  if(!name||phone.replace(/\D/g,"").length<7)return;
+  if(typeof window.cxPhone!=="function"){toast("Trade-in requests are temporarily unavailable. Please try again in a moment.");return}
+  const name=$("tName").value.trim(),phone=cxDigits($("tPhone").value.trim());
+  fieldErr("tName",cxNameOk(name)?"":"Add your name");fieldErr("tPhone",cxPhone(phone)?"":cxPhoneMsg());
+  if(!cxNameOk(name)||!cxPhone(phone))return;
   const m=modelById($("tModel").value),detail=`${tPick("tSt").textContent}, ${tPick("tCd").textContent}, battery ${tPick("tBat").textContent}`,id=nextCode("T");
   DB.orders.unshift({id,type:"tradein",t:now(),name,phone,area:"",status:"new",trade:{id:m.id,title:m.name,detail,est:$("tOut").textContent}});save();
   showWA(`Hi Connectify! Trade-in request ${id}\nMy phone: ${m.name}, ${detail}\nYour estimate: ${$("tOut").textContent}\nName: ${name}`,`Trade-in ${id} saved`,`Last step: send it to us on WhatsApp (${WA_SHOW}) and we'll set up the check.`);
@@ -10196,14 +10209,14 @@ PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice()
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
 const DEPT_LABEL=Object.fromEntries(PH.depts);
 const DEPT_ICON={cases:"🛡️",power:"⚡",audio:"🎧",wear:"⌚",car:"🚗",creator:"🎬",holders:"📱",computing:"💻",gaming:"🎮",home:"🏠",more:"✨"};
-const money=n=>n==null||isNaN(n)?"Price on WhatsApp":"$"+(Math.round(n*100)/100).toFixed(Number.isInteger(Math.round(n*100)/100)?0:2);
+const money=n=>n==null||isNaN(n)?"Price on WhatsApp":fmt$(n);
 
 /* owner overrides (prices, stock, hidden) live in DB.ph; the catalog file itself never changes */
 const phO=id=>(DB.ph||(DB.ph={}))[id];
 function phV(p,i){const lk=p.vars[i]&&p.vars[i]._link;if(lk){const L=PHmap.get(lk.id);if(L&&L.vars[lk.i])return Object.assign(phV(L,lk.i),{t:p.vars[i].t,img:p.vars[i].img})}
   const o=phO(p.id),v=p.vars[i],ov=(o&&o.v&&o.v[v&&v._m!=null?v._m:i])||{},q=ov.q??v.q;
   const sS=(window.PH_SO||{})[String(p.id).slice(2)],k=v&&v._m!=null?v._m:i,so=p.ph?(sS===1||Array.isArray(sS)&&sS.includes(k)):false;
-  return{t:v.t,p:ov.p??v.p,cp:ov.cp??v.cp,q,ok:ov.ok??(q!=null?q>0:v.ok),img:v.img,so}}
+  return{t:v.t,p:upPrice(ov.p??v.p),cp:upPrice(ov.cp??v.cp),q,ok:ov.ok??(q!=null?q>0:v.ok),img:v.img,so}}
 const phVars=p=>p.vars.map((_,i)=>phV(p,i));
 const phHidden=p=>{const o=phO(p.id)||{};if(o.del)return true;return o.hide!=null?!!o.hide:(window.PH_DEFAULT_HIDE||[]).includes(p.id.slice(2))};
 const phOK=p=>!phHidden(p)&&phVars(p).some(v=>v.ok);
@@ -10494,12 +10507,12 @@ function addPH(p,vi){const v=phV(p,vi),key="ph:"+p.id+":"+vi;if(!p||cartHas(key)
 
 /* ---------- cart with prices ---------- */
 function renderCart(){
-  const c=$("count");c.textContent=cart.length;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
+  const c=$("count");c.textContent=bagCount();c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
   $("items").innerHTML=cart.length?cart.map((it,i)=>{const pic=it.kind=="gift"?`<span class="noimg">🎁</span>`:it.kind=="phone"?mSVG(modelById(it.id),it.hex):it.kind=="ph"?(it.img?`<img src="${it.img}" alt="">`:`<span class="noimg">${DEPT_ICON[it.dept]||"✨"}</span>`):(accById(it.id)?art(accById(it.id)):"");
-    return `<div class="line"><div class="thumb ${it.kind=="ph"?"photo":""}">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span>${it.kind=="gift"?`<em class="lp">Free gift wrapping</em>`:it.price!=null?`<em class="lp">${money(it.price)}</em>`:`<em class="lp q">Price on WhatsApp</em>`}</div><button class="rm" data-rm="${i}">Remove</button></div>`}).join("")
+    return `<div class="line"><div class="thumb ${it.kind=="ph"?"photo":""}">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span>${it.kind=="gift"?`<em class="lp">Free gift wrapping</em>`:it.price!=null?`<em class="lp">${money(it.price)}</em>`:`<em class="lp q">Price on WhatsApp</em>`}</div><button class="rm" data-rm="${i}" aria-label="Remove ${esc(it.title)}">Remove</button></div>`}).join("")
    :`<div class="emptycart">Your cart is empty.<br>Search for your phone to get started.</div>`;
   const priced=cart.filter(i=>i.price!=null),sum=priced.reduce((s,i)=>s+i.price,0),others=cart.length-priced.length;
-  $("subtot").innerHTML=priced.length?`<span>Subtotal</span><b>${money(sum)}</b>${others?`<small>+ ${others} item${others>1?"s":""} priced on WhatsApp</small>`:""}`:"";
+  $("subtot").innerHTML=priced.length?`<span>Items total</span><b>${money(sum)}</b>${others?`<small>+ ${others} item${others>1?"s":""} priced on WhatsApp</small>`:""}`:"";
   $("subtot").hidden=!priced.length;
   $("dfoot").style.display=cart.length?"grid":"none";
 }
@@ -11043,7 +11056,7 @@ $("ap-dash").addEventListener("click",e=>{
 });
 
 /* ---------- orders ---------- */
-const waLink=p=>"https://wa.me/961"+String(p).replace(/\D/g,"").replace(/^961/,"").replace(/^0/,"");
+const waLink=p=>"https://wa.me/"+(window.cxPhone&&cxPhone(p)||"961"+String(p).replace(/\D/g,"").replace(/^961/,"").replace(/^0/,""));   // a foreign number keeps its own country code
 /* An order's prices come from the customer's device. Compare each one with what the store shows now. */
 function storePrice(i){   // undefined = can't tell, null = priced on WhatsApp
   if(i.kind=="phone"){const u=(DB.units||[]).find(x=>x.id==i.unit);return u?(u.p>0?u.p:null):undefined}
@@ -11675,7 +11688,7 @@ onSubmit("tForm",async()=>{
    Nothing shows on the site until the owner approves it in Admin > Reviews.
    Demo: saved in this browser. Live site: saved in the Supabase "reviews" table. */
 (function(){
-const RV={list:[],shown:6,staffList:[],f:"pending"};
+const RV={list:[],tries:0,shown:6,staffList:[],f:"pending"};
 const live=()=>window.LIVE&&LIVE.sb;
 const STAR_WORDS={1:"Bad",2:"Not great",3:"Okay",4:"Good",5:"Excellent"};
 const starsHTML=n=>{const r=Math.round(n*2)/2;let s="";for(let i=1;i<=5;i++)s+=i<=r?"★":`<i>★</i>`;return `<span class="stars" aria-label="${n.toFixed(1)} out of 5 stars">${s}</span>`};
@@ -11685,7 +11698,8 @@ const localRevs=()=>DB.reviews||(DB.reviews=[]);
 /* ---------- storefront ---------- */
 async function loadPublic(){
   if(live()){const{data,error}=await LIVE.sb.from("reviews").select("id,created_at,name,rating,body,verified").eq("status","approved").order("created_at",{ascending:false}).limit(200);
-    if(error){console.warn(error);RV.list=[]}else RV.list=data.map(r=>({id:r.id,t:Date.parse(r.created_at),name:r.name,rating:r.rating,body:r.body||"",verified:r.verified}))}
+    /* a failed read is not "no reviews": keep what is shown and try again */
+    if(error){console.warn(error);if(RV.tries<3)setTimeout(loadPublic,[2000,6000,15000][RV.tries++]);return}RV.tries=0;RV.list=data.map(r=>({id:r.id,t:Date.parse(r.created_at),name:r.name,rating:r.rating,body:r.body||"",verified:r.verified}))}
   else RV.list=localRevs().filter(r=>r.status=="approved").sort((a,b)=>b.t-a.t);
   renderPublic()}
 function renderPublic(){const L=RV.list,n=L.length;
@@ -11748,7 +11762,9 @@ const _rp=renderPage;
 renderPage=function(){if(adm.page=="reviews"){const n=DB.orders.filter(o=>o.status=="new").length;$("navOrders").textContent=n;$("navOrders").hidden=!n;renderReviewsAdmin();return}_rp();badge()};
 const _go=go;go=function(p){_go(p);if(p=="reviews")loadStaff().then(renderReviewsAdmin)};
 window.reviewsRefresh=()=>{loadPublic();if(isAuthed())loadStaff().then(badge)};
-setTimeout(()=>{loadPublic();if(isAuthed())loadStaff().then(badge)},400);
+/* the database code sits further down the page and can arrive later: read the reviews once it is there, or when the page has ended without it */
+let begun=0;const begin=()=>{if(begun)return;begun=1;loadPublic();if(isAuthed())loadStaff().then(badge)};
+addEventListener("cx-live",begin,{once:true});document.readyState=="loading"?addEventListener("DOMContentLoaded",begin,{once:true}):begin();
 setInterval(()=>{if(window.LIVE&&LIVE.staff&&document.visibilityState=="visible")loadStaff().then(()=>{badge();if(ADMIN_ON&&adm.page=="reviews")renderReviewsAdmin()})},60000);
 })();
 
@@ -12952,22 +12968,24 @@ const ckPrice=it=>it.kind=="gift"?(ckGiftShort()?`<span class="ck-q">Add ${money
 function ckGroups(){const g=[],at=new Map();cart.forEach((it,i)=>{const k=it.key||("#"+i);if(at.has(k))g[at.get(k)].idx.push(i);else{at.set(k,g.length);g.push({it,idx:[i]})}});return g}
 const ckMax=it=>{if(it.kind=="gift")return 1;if(it.kind=="phone"&&it.unit){const u=(DB.units||[]).find(x=>x.id==it.unit);return u&&u.qty>0?u.qty:1}return 99};
 const ckPriceN=(it,n)=>it.kind!="gift"&&it.price!=null&&n>1?`${money(it.price*n)}<small class="ck-each">${money(it.price)} each</small>`:ckPrice(it);
-const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more"${n>=mx?" disabled":""}>+</button></div>`};
+const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less: ${esc(g.it.title)}">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more: ${esc(g.it.title)}"${n>=mx?" disabled":""}>+</button></div>`};
 function ckTotals(btn){const t=ckSum(),I=ckInfo();
   return `<div class="ck-rows">
-    <div><span>Subtotal</span><b>${t.priced?money(t.sum):"—"}</b></div>
     ${t.others?`<div><span>${t.others} item${t.others>1?"s":""} priced on WhatsApp</span><b>To confirm</b></div>`:""}
+    <div class="ck-total"><span>Items total</span><b>${t.priced?money(t.sum):"On WhatsApp"}</b></div>
     <div><span>Delivery</span><b>${/ask/i.test(I.fee||"")||!I.fee?"Confirmed on WhatsApp":esc(I.fee)}</b></div>
-    <div class="ck-total"><span>Total</span><b>${t.priced?money(t.sum):"On WhatsApp"}</b></div>
     ${t.others||!I.fee||/ask/i.test(I.fee||"")?`<p class="ck-fine">Delivery${t.others?" and the items priced on WhatsApp are":" is"} added when we confirm your order on WhatsApp.</p>`:""}
   </div>${btn||""}`}
+/* what "Clear bag" took out, gift box included. It can be brought back until something new goes in the bag */
+let ckUndo=null;
+const ckFocus=s=>setTimeout(()=>{const e=page.querySelector(s);if(e){if(e.tagName=="H1")e.tabIndex=-1;e.focus({preventScroll:true})}},30);
 function renderBag(){ckPark();page.className="cxpage cxp ck-page";
   if(!cart.length){page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>Your bag is empty.</h1>
-    <p>Find a phone or an accessory you like, and it will wait for you here.</p>
+    ${ckUndo?`<p class="ck-undo" role="status">Bag cleared. <button type="button" class="cxb cxb-link" data-ckundo>Undo</button></p>`:`<p>Find a phone or an accessory you like, and it will wait for you here.</p>`}
     <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/shop-iphone">Shop iPhone</a><a class="cxb cxb-ghost cxb-lg" href="/apple-accessories">Shop accessories</a></div></header></div>`;return}
   const t=ckSum(),I=ckInfo();
   page.innerHTML=`<div class="bp-wrap ck">
-  <header class="ck-head"><h1>${t.priced?`Your bag total is ${money(t.sum)}.`:"Review your bag."}</h1>
+  <header class="ck-head"><h1>${t.priced?`Your items total ${money(t.sum)}.`:"Review your bag."}</h1>
     <p>Delivery all over Lebanon, 7 days a week.</p>
     <div class="ck-go ck-go-l"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
   <ul class="ck-lines">${ckGroups().map(g=>{const it=g.it,i=g.idx[0],u=ckLink(it),pic=ckPic(it,600);
@@ -12975,7 +12993,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
         ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
-        <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
+        <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}" aria-label="Remove ${esc([it.title,String(it.detail||"").replace(typeof GB_PREFIX=="undefined"?"":GB_PREFIX,"")].filter(Boolean).join(", "))}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
   <section class="ck-sum">${ckStopHTML()?`<p class="ck-stop">${ckStopHTML()}</p>`:""}${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
@@ -13003,7 +13021,8 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
 function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
   const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
 page.addEventListener("click",e=>{
-  if(e.target.closest("[data-ckclear]")){e.preventDefault();cart.length=0;renderCart();if(typeof renderGrid=="function")renderGrid();return}
+  if(e.target.closest("[data-ckclear]")){e.preventDefault();const was={cart:JSON.parse(JSON.stringify(cart)),sel:GB.sel.slice()};cart.length=0;ckUndo=was;renderCart();if(typeof renderGrid=="function")renderGrid();ckFocus("[data-ckundo]");return}
+  if(e.target.closest("[data-ckundo]")){e.preventDefault();const was=ckUndo;ckUndo=null;if(!was||cart.length)return;was.cart.forEach(i=>cart.push(i));GB.sel.length=0;was.sel.forEach(s=>GB.sel.push(s));renderCart();if(typeof renderGrid=="function")renderGrid();ckFocus("h1");return}
   const q=e.target.closest("[data-ckq]");
   if(q){e.preventDefault();const g=ckGroups().find(x=>x.idx[0]==+q.dataset.ckg);if(!g)return;
     if(+q.dataset.ckq>0){if(g.idx.length>=ckMax(g.it))return;cart.splice(g.idx[g.idx.length-1]+1,0,JSON.parse(JSON.stringify(g.it)))}
@@ -13022,7 +13041,7 @@ let ckPopT=0;
 function ckShowAdded(){const it=cart[cart.length-1];if(!it||ckQuiet||cur.k=="bag"||cur.k=="checkout")return;
   ckPop.innerHTML=`<p class="ck-pop-t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Added to bag</p>
     <div class="ck-pop-i"><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div></div>
-    <div class="ck-pop-b"><a class="cxb cxb-ghost" href="/bag">Review bag (${cart.length})</a><a class="cxb cxb-main" href="/checkout">Check out</a></div>
+    <div class="ck-pop-b"><a class="cxb cxb-ghost" href="/bag">Review bag (${bagCount()})</a><a class="cxb cxb-main" href="/checkout">Check out</a></div>
     <button type="button" class="ck-pop-x" aria-label="Close">✕</button>`;
   ckPop.hidden=false;requestAnimationFrame(()=>ckPop.classList.add("on"));clearTimeout(ckPopT);ckPopT=setTimeout(ckHideAdded,7000)}
 function ckHideAdded(){ckPop.classList.remove("on");clearTimeout(ckPopT);ckPopT=setTimeout(()=>{if(!ckPop.classList.contains("on"))ckPop.hidden=true},300)}
@@ -13040,7 +13059,7 @@ function ckLoad(){if(cart.length)return;
     if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
     if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
-{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();ckGate();return r}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);if(cart.length)ckUndo=null;ckSave();ckGate();return r}}
 setTimeout(ckLoad,0);
 /* the gift box's "Continue to checkout" goes straight to the checkout page */
 let ckQuiet=false;
@@ -13131,6 +13150,7 @@ else{if(first&&first.redir){try{history.replaceState(history.state,"",first.redi
 window.CX_LIVE_PAGE=1;
 /* these are declared later in this function and hoisted, so both checkout paths can share them even if setup returns early */
 window.cxOrderMessage=cxOrderMessage;
+window.cxPhone=cxPhone;window.cxDigits=cxDigits;window.cxNameOk=cxNameOk;window.cxPhoneMsg=cxPhoneMsg;
 window.cxProductURL=cxProductURL;
 if(!window.supabase||!supabase.createClient)return;
 const sb=(()=>{try{return supabase.createClient("https://yxkzjwcmmtiljakttyfh.supabase.co","sb_publishable_xI4ClmxtlUFNqINxKFq2hA_QyMqbjSq",
@@ -13138,6 +13158,7 @@ const sb=(()=>{try{return supabase.createClient("https://yxkzjwcmmtiljakttyfh.su
 if(!sb)return;
 const KEYS=["ph","units","newp","content","trade","custom","priv"];   // priv = cost prices and private notes, readable by staff only
 const L=window.LIVE={sb,staff:false,user:null,ready:false};
+dispatchEvent(new Event("cx-live"));
 const snap={};           // what the database has, per key (JSON text)
 const rev={};            // revision last read for units and ph; a save must send this plus one
 let storeRevision=null;  // null until a read proves whether store_state.revision exists
@@ -13254,6 +13275,22 @@ function cxStrongCode(pre){
 function cxIsStrongCode(id){
   return typeof id==="string"&&/^[CT]-[0-9a-f]{18}$/.test(id);
 }
+/* Arabic digits become 0-9; the rest stays as the customer typed it */
+function cxDigits(s){return String(s==null?"":s).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0)}
+/* a phone number we can call, as international digits ("70 123 456" gives 96170123456), or "" when it can't be one.
+   Lebanon: 03 and 7x / 8x mobiles, 0x landlines, with or without +961. Abroad: + or 00, the country code and the number */
+function cxPhone(raw){
+  const t=cxDigits(raw).trim(),d=t.replace(/\D/g,""),plus=/^\+/.test(t),intl=plus?d:/^00/.test(d)?d.slice(2):"";
+  const lb=n=>/^(3\d{6}|7\d{7}|8[1-9]\d{6})$/.test(n),land=n=>/^[14-9]\d{6}$/.test(n);
+  const code=intl||(/^961\d{7,9}$/.test(d)?d:"");
+  if(/^961/.test(code)){const n=code.slice(3).replace(/^0/,"");return lb(n)||land(n)?"961"+n:""}
+  if(intl)return /^[1-9]\d{7,14}$/.test(intl)?intl:"";
+  if(lb(d))return"961"+d;
+  return /^0/.test(d)&&(lb(d.slice(1))&&d.length==8||land(d.slice(1)))?"961"+d.slice(1):"";
+}
+function cxPhoneMsg(){return "Add a number we can call, like 70 123 456. For a number outside Lebanon, start with + and the country code"}
+/* at least two letters, in any alphabet */
+function cxNameOk(n){return(String(n||"").match(/\p{L}/gu)||[]).length>=2}
 function cxFingerprint(parts){
   const f=parts.form||{};
   const items=(parts.cart||[]).map(i=>({
@@ -13274,8 +13311,8 @@ function cxFingerprint(parts){
 }
 function cxValidateOrder(form,cart){
   const errs={};
-  if(!form||!form.name) errs.oName="Add your name so we know who to call";
-  if(!form||String(form.phone||"").replace(/\D/g,"").length<7) errs.oPhone="Add a Lebanese number, like 70 123 456";
+  if(!form||!cxNameOk(form.name)) errs.oName="Add your name so we know who to call";
+  if(!form||!cxPhone(form.phoneRaw||form.phone)) errs.oPhone=cxPhoneMsg();
   if(!form||!form.area) errs.oArea="Pick your area so we can plan delivery";
   if(!form||String(form.address||"").trim().length<4) errs.oAddr="Add your address so the driver finds you";
   if(!cart||!cart.length) errs.cart="Your cart is empty";
@@ -13290,8 +13327,8 @@ function cxValidateOrder(form,cart){
 }
 function cxValidateTrade(form){
   const errs={};
-  if(!form||!form.name) errs.tName="Add your name";
-  if(!form||String(form.phone||"").replace(/\D/g,"").length<7) errs.tPhone="Add a phone number we can call";
+  if(!form||!cxNameOk(form.name)) errs.tName="Add your name";
+  if(!form||!cxPhone(form.phoneRaw||form.phone)) errs.tPhone=cxPhoneMsg();
   if(!form||!form.modelId||!form.modelName) errs.model="Pick a phone";
   return errs;
 }
@@ -13421,8 +13458,8 @@ function cxOrderMessage(p,money,waShow){
   }).join("\n\n");
   const priced=cart.filter(i=>i.price!=null);
   const summary=[];
-  if(priced.length)summary.push("Subtotal: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0))+" + delivery");
-  if(area)summary.push("Delivery to "+area);
+  if(priced.length)summary.push("Items total: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0)));
+  summary.push("Delivery"+(area?" to "+area:"")+": confirmed on WhatsApp");
   summary.push("Payment confirmed on WhatsApp");
   const customer=[];
   if(name)customer.push("Name: "+name);
@@ -14006,9 +14043,9 @@ try{CX=cxCreateController({
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
-  getOrderForm:()=>({name:$("oName").value.trim(),phone:$("oPhone").value.replace(/[^\d]/g,""),phoneRaw:$("oPhone").value.trim(),area:$("oArea").value,address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
-  setOrderForm:f=>{$("oName").value=f.name||"";$("oPhone").value=f.phoneRaw||f.phone||"";if(f.area)$("oArea").value=f.area;$("oAddr").value=f.address||""},
-  getTradeForm:()=>{const m=modelById($("tModel").value),st=tPick("tSt"),cd=tPick("tCd"),bat=tPick("tBat"),phone=$("tPhone").value.trim();
+  getOrderForm:()=>({name:$("oName").value.trim(),phone:cxDigits($("oPhone").value).replace(/[^\d]/g,""),phoneRaw:cxDigits($("oPhone").value.trim()),area:orderArea(),address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
+  setOrderForm:f=>{$("oName").value=f.name||"";$("oPhone").value=f.phoneRaw||f.phone||"";if(f.area)setArea(f.area);$("oAddr").value=f.address||""},
+  getTradeForm:()=>{const m=modelById($("tModel").value),st=tPick("tSt"),cd=tPick("tCd"),bat=tPick("tBat"),phone=cxDigits($("tPhone").value.trim());
     return {name:$("tName").value.trim(),phone,phoneRaw:phone,modelId:m?m.id:"",modelName:m?m.name:"",st:st?st.dataset.v:"",cd:cd?cd.dataset.v:"",bat:bat?bat.dataset.v:"",detail:m&&st&&cd&&bat?`${st.textContent}, ${cd.textContent}, battery ${bat.textContent}`:"",est:$("tOut").textContent}},
   setTradeForm:f=>{
     $("tReq").hidden=false;$("tReqOpen").hidden=true;
@@ -14020,7 +14057,7 @@ try{CX=cxCreateController({
   openTrade:()=>{$("tReq").hidden=false;$("tReqOpen").hidden=true},
   resetTrade:()=>{$("tReq").reset();$("tReq").hidden=true;$("tReqOpen").hidden=false},
   showErrors:(type,errs)=>{
-    if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea||"");fieldErr("oAddr",errs.oAddr||"")}
+    if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea?areaMsg():"");fieldErr("oAddr",errs.oAddr||"")}
     else{fieldErr("tName",errs.tName||"");fieldErr("tPhone",errs.tPhone||"")}
   },
   setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order";if(!busy&&window.ckGate)ckGate()},
@@ -14043,7 +14080,16 @@ try{CX.restore()}catch(err){console.warn(err)}
 sendOrders();
 })();
 </script>
-<script type="module" src="market/admin.js"></script>
+<script>
+/* the competitor price tool belongs to staff: it is fetched only once a member of staff is signed in, so customers never download it */
+(function(){
+if(!PAGES.market)PAGES.market=["Market pricing",""];
+let tool=null,ready=false;
+function load(){return tool||(tool=import("/market/admin.js").then(()=>{ready=true;if(ADMIN_ON&&adm.page=="market")go("market")}).catch(e=>{tool=null;console.warn(e);if(adm.page=="market")$("marketRoot").textContent="The price tool didn't load. Open this page again to retry."}))}
+const r0=renderPage;renderPage=function(){if(adm.page=="market"&&!ready){$("marketRoot").textContent="Loading…";load();return}r0()};
+const s0=showAdmin;showAdmin=function(){s0();if(isAuthed())load()};
+})();
+</script>
 <script>
 /* theme switch: remembers the choice on this device; "auto" follows the system setting */
 (function(){const d=document.documentElement,btn=document.getElementById("themeBtn"),meta=document.querySelector('meta[name="theme-color"]');

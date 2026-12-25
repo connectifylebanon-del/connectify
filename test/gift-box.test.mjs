@@ -37,7 +37,7 @@ test("checkout: the saved order and the WhatsApp message carry the gift box", ()
   assert.match(message, /\*1\. 🎁 Connectify gift box\*\nWrapped in the Connectify gift box · For: Lina/);
   assert.doesNotMatch(message, /Price: \$0/, "the free gift box line shows no $0 price");
   assert.match(message, /🎁 In the gift box · Black\nPrice: \$45/);
-  assert.match(message, /Subtotal: \$85/);
+  assert.match(message, /Items total: \$85/);
 });
 
 const {chromium} = loadPlaywright();

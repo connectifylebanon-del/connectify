@@ -171,7 +171,7 @@ test("an unrelated store read error does not fall back or write inventory", asyn
     const page = await openPage(context, server.address().port);
     await page.evaluate(() => openPhone("17promax", "Silver"));
     const price = await page.evaluate(() => document.querySelector("#pvBody .pvprice").innerText);
-    assert.match(price, /\$1542/);
+    assert.match(price, /\$1,542/);
     const storeCalls = calls.filter(call => call.includes("/store_state"));
     const legacyReads = storeCalls.filter(call => {
       const url = call.split(" ").slice(1).join(" ");

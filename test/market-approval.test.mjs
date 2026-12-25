@@ -173,7 +173,7 @@ test("manual approval persists, confirms the staff save, and can roll back witho
   await guard(page);
   const url = "http://127.0.0.1:" + port + "/?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim";
   await page.goto(url, {waitUntil: "domcontentloaded"});
-  await page.waitForFunction(() => window.LIVE && document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1542"));
+  await page.waitForFunction(() => window.LIVE && document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1,542"));
   await install(page);
   const before = await page.evaluate(() => {
     const unit = DB.units.find(item => item.id === window.__unitId);
@@ -231,7 +231,7 @@ test("manual approval persists, confirms the staff save, and can roll back witho
   assert.equal(second.price, 1511.97);
   assert.equal(second.appliedRows, 1);
   await page.evaluate(() => setAdmin(false));
-  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1511.97"));
+  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1,512"));
   const applied = await page.evaluate(beforeOrders => {
     const unit = DB.units.find(item => item.id === window.__unitId);
     const other = DB.units.find(item => item.m === "17promax" && item.st === 512);
@@ -260,7 +260,7 @@ test("manual approval persists, confirms the staff save, and can roll back witho
   await page.locator("[data-restore]").click();
   await page.waitForFunction(() => document.body.innerText.includes("Previous price restored"));
   await page.evaluate(() => setAdmin(false));
-  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1542"));
+  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1,542"));
   const restored = await page.evaluate(() => {
     const unit = DB.units.find(item => item.id === window.__unitId);
     const box = JSON.parse(localStorage.getItem("cx-market-audit-staging"));

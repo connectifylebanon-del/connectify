@@ -8,7 +8,9 @@ const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
 const PAGES = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).rewrites.map(r => new RegExp("^" + r.source.replace(/:page\(/, "(") + "$"));
 
-export async function openStore({width = 1280, height = 860, storage = null} = {}) {
+export async function openStore({width = 1280, height = 860, storage = null, slow = 0, db = null} = {}) {
+  /* slow: the page arrives in two parts with a pause just before the database code, like a first visit on a slow line.
+     db: answers for reads, e.g. {reviews: [...]}; a function can count calls or return null for a failed read */
   const server = http.createServer((req, res) => {
     let name = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (name === "/" || PAGES.some(r => r.test(name))) name = "/index.html";
@@ -16,7 +18,10 @@ export async function openStore({width = 1280, height = 860, storage = null} = {
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(file, (error, data) => {
       if (error) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, {"content-type": TYPES[file.split(".").pop()] || "application/octet-stream"}); res.end(data);
+      res.writeHead(200, {"content-type": TYPES[file.split(".").pop()] || "application/octet-stream"});
+      const cut = slow && name === "/index.html" ? data.indexOf("<script data-cx-live") : -1;
+      if (cut < 0) return res.end(data);
+      res.write(data.subarray(0, cut)); setTimeout(() => res.end(data.subarray(cut)), slow);
     });
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -34,6 +39,9 @@ export async function openStore({width = 1280, height = 860, storage = null} = {
     const url = route.request().url(), method = route.request().method();
     if (url.startsWith(base) || url.startsWith("data:") || url.startsWith("blob:")) return route.continue();
     if (url.includes("supabase.co") && method !== "GET" && method !== "HEAD") writes.push({method, url, body: route.request().postData()});
+    const table = (url.match(/supabase\.co\/rest\/v1\/(\w+)/) || [])[1];
+    if (db && method === "GET" && table in db) { const rows = typeof db[table] === "function" ? db[table](url) : db[table];
+      return rows ? route.fulfill({status: 200, headers: {"access-control-allow-origin": "*"}, contentType: "application/json", body: JSON.stringify(rows)}) : route.fulfill({status: 500, headers: {"access-control-allow-origin": "*"}, contentType: "application/json", body: "{}"}); }
     return route.abort();
   });
   const go = async address => {

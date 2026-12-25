@@ -29,7 +29,7 @@ test("1: checkout refuses one that is already in a bag, and takes the rest once 
   const off = () => page.evaluate(() => document.getElementById("checkout").disabled);
   assert.equal(await off(), true); assert.match(await text("#ckFormSlot"), /broken screen is sold on WhatsApp only/i); assert.match(await text("#ckSide"), /Broken screen/);
   exact(wa(await page.locator("#ckStop a").first().getAttribute("href")));
-  await page.fill("#oName", "T"); await page.fill("#oPhone", "70000000"); await page.selectOption("#oArea", "Beirut"); await page.fill("#oAddr", "Test");
+  await page.fill("#oName", "Test"); await page.fill("#oPhone", "70000000"); await page.selectOption("#oArea", "Beirut"); await page.fill("#oAddr", "Test");
   await page.evaluate(() => window.CX_CHECKOUT()); await page.waitForTimeout(400);   // even when the button is bypassed
   assert.equal(writes.filter(w => /orders/.test(w.url)).length, 0, "nothing is sent");
   await nav("/bag"); await page.locator(".ck-line", {hasText: "Galaxy S25 Ultra"}).locator(".ck-rm").click(); await page.waitForTimeout(150);
