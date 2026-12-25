@@ -12792,6 +12792,7 @@ const prodSlug=p=>"p-"+accSlug(p.h||p.name)+(p.h?"":"-"+String(p.id).toLowerCase
 let PSLUG=null;
 function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)||PSLUG.get(s.replace("phonehub","connectify"))}   // links shared before the address changed still work
 const prodUrl=p=>"/"+prodSlug(p);
+window.cxProductPath=prodUrl;
 const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};
 
 /* ---------- the accessories page ---------- */

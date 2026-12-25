@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/card.mjs": {
+      "includeFiles": "api/_cards.json"
+    }
+  },
   "headers": [
     {
       "source": "/js/(.*)",
@@ -38,6 +43,17 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/:page(p-[a-z0-9-]+|buy-[a-z0-9-]+|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|used-iphone|used-samsung|gift-box|trade-in|how-to-order|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterestbot|SkypeUriPreview|redditbot).*"
+        }
+      ],
+      "destination": "/api/card?path=:page"
+    },
     {
       "source": "/:page(shop|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|bag|checkout|trade-in|how-to-order|used|used-iphone|used-samsung|gift-box|apple-accessories|samsung-accessories|accessories|apple-accessories-all|samsung-accessories-all|accessories-all)",
       "destination": "/index.html"
