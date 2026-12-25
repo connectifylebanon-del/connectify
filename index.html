@@ -12882,6 +12882,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
     <nav class="pp-crumbs" aria-label="Breadcrumb">${dv?`<a href="${DEV[dv].path}">Shop ${esc(DEV[dv].name)}</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span>`
+      :p.sub=="Phones"?`${eco=="samsung"?`<a href="/#lp-samsung">Samsung phones</a>`:`<span>Phones</span>`}<span aria-hidden="true">›</span><span>${esc(p.name)}</span>`   // a phone isn't in the accessories list
       :`<a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a>`}</nav>
     <div class="pp-grid">
       <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:`<div class="pp-nopic"><b>${esc(p.name)}</b><span>${esc(v.t||"")}</span></div>`}</div>
