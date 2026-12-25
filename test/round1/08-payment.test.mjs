@@ -6,7 +6,7 @@ test("8 and 30: payment is confirmed on WhatsApp", withStore({}, async ({page, g
   await nav("/checkout");
   await page.fill("#oName", "Test"); await page.fill("#oPhone", "70000000"); await page.selectOption("#oArea", "Nabatieh"); await page.fill("#oAddr", "Test street");
   const msg = await page.evaluate(() => cxOrderMessage({id: "C-TEST", cart, form: {name: "Test", area: "Nabatieh", address: "x"}}, money, "n").msg);
-  assert.doesNotMatch(msg, /cash/i); assert.match(msg, /Delivery to Nabatieh\nPayment confirmed on WhatsApp/);
+  assert.doesNotMatch(msg, /cash/i); assert.match(msg, /Delivery to Nabatieh: confirmed on WhatsApp\nPayment confirmed on WhatsApp/);
   await page.click("#checkout"); await page.waitForTimeout(700);
   const order = writes.find(w => /\/orders/.test(w.url)); assert.ok(order, "the order was sent (and blocked here)");
   const row = [].concat(JSON.parse(order.body))[0];

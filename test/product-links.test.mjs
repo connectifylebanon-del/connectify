@@ -104,7 +104,7 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(cx.cxMayShowWA("uncertain"), false);
   assert.equal(cx.cxShouldAutoSend(), false);
 
-  const money = n => "$" + n;
+  const money = n => "$" + n.toLocaleString("en-US");
   const pending = order();
   const built = cx.cxOrderMessage(pending, money, "+961 71 062 768");
   const msg = built.msg;
@@ -135,17 +135,17 @@ test("order message is a receipt with one exact link under every item", () => {
     "",
     "*1. iPhone 17 Pro Max*",
     "256GB, Silver, New, Nano-SIM + eSIM",
-    "Price: $1542",
+    "Price: $1,542",
     urls[0],
     "",
     "*2. iPhone 17 Pro Max*",
     "256GB, Deep Blue, New, Nano-SIM + eSIM",
-    "Price: $1542",
+    "Price: $1,542",
     urls[1],
     "",
     "*3. Galaxy S26 Ultra*",
     "256GB, Black, New, Nano-SIM + eSIM",
-    "Price: $1356",
+    "Price: $1,356",
     urls[2],
     "",
     "*4. Silicone Case*",
@@ -183,8 +183,8 @@ test("order message is a receipt with one exact link under every item", () => {
     urls[9],
     "",
     "*ORDER SUMMARY*",
-    "Subtotal: $4888 + delivery",
-    "Delivery to Beirut",
+    "Items total: $4,888",
+    "Delivery to Beirut: confirmed on WhatsApp",
     "Payment confirmed on WhatsApp",
     "",
     "Please confirm the order details and prices. Please send real photos of: item 4, Silicone Case, iPhone 16; item 5, Silicone Case, Galaxy S24 Ultra; item 6, Galaxy Tab A11, Gray, 8GB/128GB, New; item 7, Galaxy Tab A11, Silver, 8GB/128GB, New; item 8, Tempered Glass Screen Protector, iPhone 12 Pro Max; item 9, Samsung Adapter 25W, Black 25W; item 10, Karl Lagerfeld silicone cover, iPhone 16 Pro Max, pink or black."
@@ -240,7 +240,7 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(sparse.includes("Name:"), false);
   assert.equal(sparse.includes("Address:"), false);
   assert.equal(sparse.includes("Delivery to"), false);
-  assert.equal(sparse.includes("Subtotal:"), false);
+  assert.equal(sparse.includes("Items total:"), false);
   assert.equal(sparse.includes("Price:"), false);
   assert.match(sparse, /\*1\. Karl Lagerfeld silicone cover\*\nhttps:\/\/www\.connectifylb\.com\/\?p=acc&id=a18\n/);
   assert.match(sparse, /\*ORDER SUMMARY\*\nPayment confirmed on WhatsApp\n\nCan you confirm the prices and send me real photos\?/);
@@ -254,13 +254,13 @@ test("order message is a receipt with one exact link under every item", () => {
   }, money, "+961 71 062 768").msg;
   assert.match(counted, /Qty: 3/);
   assert.equal(counted.includes("Qty: 5"), false);
-  assert.match(counted, /Subtotal: \$15 \+ delivery/);
+  assert.match(counted, /Items total: \$15\n/);
   assert.match(html, /window\.cxOrderMessage\(\{id,cart:snap/);
   assert.equal(html.includes("cart.map(i=>`• ${i.title}"), false);
 });
 
 test("the receipt asks for real photos only when an item is not confirmed new", () => {
-  const money = n => "$" + n;
+  const money = n => "$" + n.toLocaleString("en-US");
   const customer = {name: "Karim", area: "Beirut", address: "Hamra street building 4"};
   const phone = (cond, title) => ({
     key: "17promax|Silver|256|" + cond + "|psim",
@@ -281,7 +281,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
   assert.equal(sealed.msg.includes("real photos"), false);
   assert.equal(sealed.lead, "Last step: send it to us on WhatsApp (+961 71 062 768). We reply to confirm the prices.");
   assert.match(sealed.msg, /https:\/\/www\.connectifylb\.com\/\?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim/);
-  assert.match(sealed.msg, /Subtotal: \$1542 \+ delivery/);
+  assert.match(sealed.msg, /Items total: \$1,542\n/);
 
   const charger = cx.cxOrderMessage({
     id: "C-ffffffffffffffffff",
@@ -319,7 +319,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
   assert.match(mixed.msg, /Please confirm the order details and prices\. Please send real photos of: item 2, iPhone 14 Pro, 256GB, Silver, used\.$/);
   assert.equal(mixed.msg.includes("item 1, iPhone 17 Pro Max"), false);
   assert.match(mixed.lead, /not sealed new/);
-  assert.match(mixed.msg, /Subtotal: \$3084 \+ delivery/);
+  assert.match(mixed.msg, /Items total: \$3,084\n/);
 
   const named = cx.cxOrderMessage({
     id: "C-444444444444444444",
@@ -406,8 +406,8 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(bubble, /Name: Karim/);
   assert.match(bubble, /Area: Beirut/);
   assert.match(bubble, /Address: Hamra street building 4/);
-  assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
+  assert.match(bubble, /Items total: \$/);
+  assert.match(bubble, /Delivery to Beirut: confirmed on WhatsApp\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Samsung Adapter 25W/);
@@ -519,7 +519,7 @@ test("fresh phone link opens the ordered iPhone configuration", async () => {
     assert.equal(view.st, "256");
     assert.equal(view.cond, "new");
     assert.equal(view.sim, "psim");
-    assert.match(view.price, /\$1542/);
+    assert.match(view.price, /\$1,542/);
     assert.match(view.add, /Add to cart/);
     assert.equal(view.ask, "");
     assert.equal(view.specs, true);
@@ -576,7 +576,7 @@ test("accessory, tablet, samsung, charger, and screen protector links open the s
     assert.equal(view.st, "256");
     assert.equal(view.cond, "new");
     assert.equal(view.sim, "psim");
-    assert.match(view.price, /\$1356/);
+    assert.match(view.price, /\$1,356/);
     assert.equal(view.photo, true);
     assertNoOrderWrites(samsung);
   } finally {
@@ -626,7 +626,7 @@ test("a phone that is no longer in stock still opens the ordered configuration",
     await waitReady(session.page, "iPhone 17 Pro Max");
     const before = await session.page.evaluate(readPhone);
     assert.equal(before.color, "Silver");
-    assert.match(before.price, /\$1542/);
+    assert.match(before.price, /\$1,542/);
     await session.page.evaluate(() => {
       DB.units.forEach(unit => {
         if (unit.m === "17promax" && unit.c === "Silver" && unit.st === 256) unit.qty = 0;
@@ -782,8 +782,8 @@ test("every orderable category gets its own link through checkout, including a c
   assert.match(bubble, /Area: Beirut/);
   assert.match(bubble, /Address: Hamra street building 4/);
   assert.match(bubble, /\*ORDER SUMMARY\*/);
-  assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
+  assert.match(bubble, /Items total: \$/);
+  assert.match(bubble, /Delivery to Beirut: confirmed on WhatsApp\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Apple Adapter 25W/);

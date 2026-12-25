@@ -10501,7 +10501,7 @@ function renderCart(){
     return `<div class="line"><div class="thumb ${it.kind=="ph"?"photo":""}">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span>${it.kind=="gift"?`<em class="lp">Free gift wrapping</em>`:it.price!=null?`<em class="lp">${money(it.price)}</em>`:`<em class="lp q">Price on WhatsApp</em>`}</div><button class="rm" data-rm="${i}">Remove</button></div>`}).join("")
    :`<div class="emptycart">Your cart is empty.<br>Search for your phone to get started.</div>`;
   const priced=cart.filter(i=>i.price!=null),sum=priced.reduce((s,i)=>s+i.price,0),others=cart.length-priced.length;
-  $("subtot").innerHTML=priced.length?`<span>Subtotal</span><b>${money(sum)}</b>${others?`<small>+ ${others} item${others>1?"s":""} priced on WhatsApp</small>`:""}`:"";
+  $("subtot").innerHTML=priced.length?`<span>Items total</span><b>${money(sum)}</b>${others?`<small>+ ${others} item${others>1?"s":""} priced on WhatsApp</small>`:""}`:"";
   $("subtot").hidden=!priced.length;
   $("dfoot").style.display=cart.length?"grid":"none";
 }
@@ -12960,10 +12960,9 @@ const ckPriceN=(it,n)=>it.kind!="gift"&&it.price!=null&&n>1?`${money(it.price*n)
 const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more"${n>=mx?" disabled":""}>+</button></div>`};
 function ckTotals(btn){const t=ckSum(),I=ckInfo();
   return `<div class="ck-rows">
-    <div><span>Subtotal</span><b>${t.priced?money(t.sum):"—"}</b></div>
     ${t.others?`<div><span>${t.others} item${t.others>1?"s":""} priced on WhatsApp</span><b>To confirm</b></div>`:""}
+    <div class="ck-total"><span>Items total</span><b>${t.priced?money(t.sum):"On WhatsApp"}</b></div>
     <div><span>Delivery</span><b>${/ask/i.test(I.fee||"")||!I.fee?"Confirmed on WhatsApp":esc(I.fee)}</b></div>
-    <div class="ck-total"><span>Total</span><b>${t.priced?money(t.sum):"On WhatsApp"}</b></div>
     ${t.others||!I.fee||/ask/i.test(I.fee||"")?`<p class="ck-fine">Delivery${t.others?" and the items priced on WhatsApp are":" is"} added when we confirm your order on WhatsApp.</p>`:""}
   </div>${btn||""}`}
 function renderBag(){ckPark();page.className="cxpage cxp ck-page";
@@ -12972,7 +12971,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/shop-iphone">Shop iPhone</a><a class="cxb cxb-ghost cxb-lg" href="/apple-accessories">Shop accessories</a></div></header></div>`;return}
   const t=ckSum(),I=ckInfo();
   page.innerHTML=`<div class="bp-wrap ck">
-  <header class="ck-head"><h1>${t.priced?`Your bag total is ${money(t.sum)}.`:"Review your bag."}</h1>
+  <header class="ck-head"><h1>${t.priced?`Your items total ${money(t.sum)}.`:"Review your bag."}</h1>
     <p>Delivery all over Lebanon, 7 days a week.</p>
     <div class="ck-go ck-go-l"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
   <ul class="ck-lines">${ckGroups().map(g=>{const it=g.it,i=g.idx[0],u=ckLink(it),pic=ckPic(it,600);
@@ -13427,8 +13426,8 @@ function cxOrderMessage(p,money,waShow){
   }).join("\n\n");
   const priced=cart.filter(i=>i.price!=null);
   const summary=[];
-  if(priced.length)summary.push("Subtotal: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0))+" + delivery");
-  if(area)summary.push("Delivery to "+area);
+  if(priced.length)summary.push("Items total: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0)));
+  summary.push("Delivery"+(area?" to "+area:"")+": confirmed on WhatsApp");
   summary.push("Payment confirmed on WhatsApp");
   const customer=[];
   if(name)customer.push("Name: "+name);

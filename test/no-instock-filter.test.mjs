@@ -148,7 +148,7 @@ test("every shop category lists unavailable products and keeps search, brand, an
         add: document.querySelector("#pvAdd").textContent,
         ask: !!document.querySelector("#pvAsk")
       }));
-      assert.match(stocked.price, /\$1542/);
+      assert.match(stocked.price, /\$1,542/);
       assert.match(stocked.add, /Add to cart/);
       assert.equal(stocked.ask, false);
       await page.close();
