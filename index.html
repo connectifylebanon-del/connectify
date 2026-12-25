@@ -11675,7 +11675,7 @@ onSubmit("tForm",async()=>{
    Nothing shows on the site until the owner approves it in Admin > Reviews.
    Demo: saved in this browser. Live site: saved in the Supabase "reviews" table. */
 (function(){
-const RV={list:[],shown:6,staffList:[],f:"pending"};
+const RV={list:[],tries:0,shown:6,staffList:[],f:"pending"};
 const live=()=>window.LIVE&&LIVE.sb;
 const STAR_WORDS={1:"Bad",2:"Not great",3:"Okay",4:"Good",5:"Excellent"};
 const starsHTML=n=>{const r=Math.round(n*2)/2;let s="";for(let i=1;i<=5;i++)s+=i<=r?"★":`<i>★</i>`;return `<span class="stars" aria-label="${n.toFixed(1)} out of 5 stars">${s}</span>`};
@@ -11685,7 +11685,8 @@ const localRevs=()=>DB.reviews||(DB.reviews=[]);
 /* ---------- storefront ---------- */
 async function loadPublic(){
   if(live()){const{data,error}=await LIVE.sb.from("reviews").select("id,created_at,name,rating,body,verified").eq("status","approved").order("created_at",{ascending:false}).limit(200);
-    if(error){console.warn(error);RV.list=[]}else RV.list=data.map(r=>({id:r.id,t:Date.parse(r.created_at),name:r.name,rating:r.rating,body:r.body||"",verified:r.verified}))}
+    /* a failed read is not "no reviews": keep what is shown and try again */
+    if(error){console.warn(error);if(RV.tries<3)setTimeout(loadPublic,[2000,6000,15000][RV.tries++]);return}RV.tries=0;RV.list=data.map(r=>({id:r.id,t:Date.parse(r.created_at),name:r.name,rating:r.rating,body:r.body||"",verified:r.verified}))}
   else RV.list=localRevs().filter(r=>r.status=="approved").sort((a,b)=>b.t-a.t);
   renderPublic()}
 function renderPublic(){const L=RV.list,n=L.length;
@@ -11748,7 +11749,9 @@ const _rp=renderPage;
 renderPage=function(){if(adm.page=="reviews"){const n=DB.orders.filter(o=>o.status=="new").length;$("navOrders").textContent=n;$("navOrders").hidden=!n;renderReviewsAdmin();return}_rp();badge()};
 const _go=go;go=function(p){_go(p);if(p=="reviews")loadStaff().then(renderReviewsAdmin)};
 window.reviewsRefresh=()=>{loadPublic();if(isAuthed())loadStaff().then(badge)};
-setTimeout(()=>{loadPublic();if(isAuthed())loadStaff().then(badge)},400);
+/* the database code sits further down the page and can arrive later: read the reviews once it is there, or when the page has ended without it */
+let begun=0;const begin=()=>{if(begun)return;begun=1;loadPublic();if(isAuthed())loadStaff().then(badge)};
+addEventListener("cx-live",begin,{once:true});document.readyState=="loading"?addEventListener("DOMContentLoaded",begin,{once:true}):begin();
 setInterval(()=>{if(window.LIVE&&LIVE.staff&&document.visibilityState=="visible")loadStaff().then(()=>{badge();if(ADMIN_ON&&adm.page=="reviews")renderReviewsAdmin()})},60000);
 })();
 
@@ -13138,6 +13141,7 @@ const sb=(()=>{try{return supabase.createClient("https://yxkzjwcmmtiljakttyfh.su
 if(!sb)return;
 const KEYS=["ph","units","newp","content","trade","custom","priv"];   // priv = cost prices and private notes, readable by staff only
 const L=window.LIVE={sb,staff:false,user:null,ready:false};
+dispatchEvent(new Event("cx-live"));
 const snap={};           // what the database has, per key (JSON text)
 const rev={};            // revision last read for units and ph; a save must send this plus one
 let storeRevision=null;  // null until a read proves whether store_state.revision exists
