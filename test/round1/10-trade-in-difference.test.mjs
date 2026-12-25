@@ -10,7 +10,7 @@ test("10: a bigger trade-in is confirmed on WhatsApp", withStore({}, async ({pag
   await nav("/bag"); assert.match(await text(".ck-line"), LINE);
   await nav("/checkout"); assert.match(await text("#ckSide"), LINE);
   assert.doesNotMatch(await text("#ckSide"), /cash|store credit|refund|pay you/i);
-  const msg = await page.evaluate(() => cxOrderMessage({id: "C-T", cart, form: {}}, money, "n").msg); assert.match(msg, LINE); assert.match(msg, /Price: \$1356/);
+  const msg = await page.evaluate(() => cxOrderMessage({id: "C-T", cart, form: {}}, money, "n").msg); assert.match(msg, LINE); assert.match(msg, /Price: \$1,356/);
   await nav("/buy-galaxy-a36"); await trade(page, "18promax", 256); await page.click('[data-act="trade-use"]'); await page.click('[data-act="wa"]');
   assert.match(await page.locator("#waModal").textContent(), LINE);
 }));

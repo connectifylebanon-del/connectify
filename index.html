@@ -9428,7 +9428,7 @@ function seedDB(){const acc=null;
 /* old banner text saved before the change: swap it for the new one */
 function fixBanner(){const b=DB.content&&DB.content.banner;if(b&&(b.text=='October offers: open box iPhones with 1 year warranty. Free delivery all over Lebanon.'||/^Coming soon: iPhone Duo/.test(b.text||"")))b.text="New: the Connectify gift box. Pick what goes inside, from $79, and we wrap it in the Merry & Connected box. Tap to build yours."}
 /* store price list fills units the owner has not priced. Runs after every load, and again after the shop's saved data arrives from Supabase, which replaces the units */
-function fillUnitPrices(){if(window.CX_UPRICE&&DB&&DB.units)DB.units.forEach(u=>{if(!(u.p>0)){const q=CX_UPRICE[u.m+'|'+u.c+'|'+u.st+'|'+u.cond];if(q)u.p=q}})}
+function fillUnitPrices(){if(window.CX_UPRICE&&DB&&DB.units)DB.units.forEach(u=>{if(!(u.p>0)){const q=CX_UPRICE[u.m+'|'+u.c+'|'+u.st+'|'+u.cond];if(q)u.p=q}if(u.p>0)u.p=upPrice(u.p)})}
 function load(){
   try{const r=localStorage.getItem(KEY);if(r)DB=JSON.parse(r)}catch(e){}
   if(!DB||!DB.units)DB=seedDB();
@@ -9554,7 +9554,7 @@ function renderLaunch(){
     return `<article class="model" data-id="${m.id}" tabindex="0" aria-label="${esc(m.name)}">
     <div class="top"><span class="yr">${esc(m.tag||m.year)}</span>${cardPill(s)}</div>
     <div class="pic">${badgeHTML(m.id)}${mSVG(m)}</div>
-    <h3>${esc(m.name)}</h3><div class="cname">${pr?`From <b>$${pr}</b> · `:""}${m.colors.length==1?esc(m.colors[0][0]):`${m.colors.length} colors`}</div>
+    <h3>${esc(m.name)}</h3><div class="cname">${pr?`From <b>${fmt$(pr)}</b> · `:""}${m.colors.length==1?esc(m.colors[0][0]):`${m.colors.length} colors`}</div>
     <div class="cdots">${m.colors.map(([c,h])=>`<span class="cdot" style="background:${h}" title="${esc(c)}"></span>`).join("")}</div>
     <button class="ask">See options</button></article>`}).join("");
 }
@@ -9611,7 +9611,7 @@ function phoneCard(m,i){const s=status(m);
   <div class="art">${cardPill(s)}${badgeHTML(m.id)}${mSVG(m)}</div>
   <div class="info"><h3>${esc(m.name)}</h3><div class="meta">${m.year}, ${esc(m.chip)}, ${m.size}"</div>
   <div class="cdots">${m.colors.map(([c,h])=>`<span class="cdot" style="background:${h}" title="${esc(c)}"></span>`).join("")}</div>
-  <div class="buy"><span class="from">${pr?`From <b>$${pr}</b> · `:""}${stRange(m)}</span><button class="add view">View options</button></div></div></article>`}
+  <div class="buy"><span class="from">${pr?`From <b>${fmt$(pr)}</b> · `:""}${stRange(m)}</span><button class="add view">View options</button></div></div></article>`}
 function accCard(a,i){const ok=accOK(a);
   return `<article class="card pcard ${ok?"":"na"}" data-acc="${a.id}" tabindex="0" style="animation-delay:${(i%8)*50}ms" aria-label="${esc(a.name)}">
   <div class="art">${badgeHTML(a.id)}${a.photos.length?`<img class="cardphoto" src="${a.photos[0]}" alt="">`:art(a)}</div>
@@ -9801,8 +9801,8 @@ function renderPV(){
   <div class="opt"><h4>Condition</h4><div class="chips2">${chipsHTML("cond",CK,v=>CONDS[v].label,v=>test("cond",v))}</div><div class="tip">${bad?unitFault(bad):pvs.cond=="new"&&!ok?COND_ASK:CONDS[pvs.cond].tip}</div></div>
   <div class="opt"><h4>SIM</h4><div class="chips2">${chipsHTML("sim",m.sims,v=>SIMS[v].label,v=>test("sim",v))}</div><div class="tip">${SIMS[pvs.sim].tip}</div></div>
   <div class="verdict" aria-live="polite">
-    ${u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${faultTag(u)}${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
-    ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>$${refPrice(m,pvs.st,pvs.cond,pvs.color)}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
+    ${u&&u.p>0?`<div class="pvprice"><b>${fmt$(u.p)}</b>${faultTag(u)}${u.cp>u.p?`<s>${fmt$(u.cp)}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
+    ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>${fmt$(refPrice(m,pvs.st,pvs.cond,pvs.color))}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
   </div>
@@ -9952,7 +9952,9 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("waModal").clas
 /* ================= trade-in ================= */
 const TRADE_MODELS=()=>allModels().filter(m=>m.id!="duo"&&!m.custom&&RESALE[m.id]);
 function seedTrade(){const t={};TRADE_MODELS().forEach(m=>{const r=resaleFor(m);t[m.id]={};m.st.forEach(s=>t[m.id][s]=round5(r[s]*TRADE_RATE))});return t}
-const fmt$=n=>"$"+Math.round(n).toLocaleString("en-US");
+/* every price is a whole number of dollars, rounded up: $1.50 shows and charges $2 (owner's rule, Dec 2026), and is written one way: $1,234 */
+function upPrice(n){return n==null||isNaN(n)||!n?n:Math.ceil(Math.round(n*100)/100)}
+function fmt$(n){return "$"+upPrice(+n||0).toLocaleString("en-US")}
 const TRADE_PICK={m:"",st:""};   // the customer's last choice, in case the box is ever rebuilt
 function tradeUI(){
   /* runs again when fresh prices arrive: keep whatever the customer already picked */
@@ -10196,14 +10198,14 @@ PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice()
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
 const DEPT_LABEL=Object.fromEntries(PH.depts);
 const DEPT_ICON={cases:"🛡️",power:"⚡",audio:"🎧",wear:"⌚",car:"🚗",creator:"🎬",holders:"📱",computing:"💻",gaming:"🎮",home:"🏠",more:"✨"};
-const money=n=>n==null||isNaN(n)?"Price on WhatsApp":"$"+(Math.round(n*100)/100).toFixed(Number.isInteger(Math.round(n*100)/100)?0:2);
+const money=n=>n==null||isNaN(n)?"Price on WhatsApp":fmt$(n);
 
 /* owner overrides (prices, stock, hidden) live in DB.ph; the catalog file itself never changes */
 const phO=id=>(DB.ph||(DB.ph={}))[id];
 function phV(p,i){const lk=p.vars[i]&&p.vars[i]._link;if(lk){const L=PHmap.get(lk.id);if(L&&L.vars[lk.i])return Object.assign(phV(L,lk.i),{t:p.vars[i].t,img:p.vars[i].img})}
   const o=phO(p.id),v=p.vars[i],ov=(o&&o.v&&o.v[v&&v._m!=null?v._m:i])||{},q=ov.q??v.q;
   const sS=(window.PH_SO||{})[String(p.id).slice(2)],k=v&&v._m!=null?v._m:i,so=p.ph?(sS===1||Array.isArray(sS)&&sS.includes(k)):false;
-  return{t:v.t,p:ov.p??v.p,cp:ov.cp??v.cp,q,ok:ov.ok??(q!=null?q>0:v.ok),img:v.img,so}}
+  return{t:v.t,p:upPrice(ov.p??v.p),cp:upPrice(ov.cp??v.cp),q,ok:ov.ok??(q!=null?q>0:v.ok),img:v.img,so}}
 const phVars=p=>p.vars.map((_,i)=>phV(p,i));
 const phHidden=p=>{const o=phO(p.id)||{};if(o.del)return true;return o.hide!=null?!!o.hide:(window.PH_DEFAULT_HIDE||[]).includes(p.id.slice(2))};
 const phOK=p=>!phHidden(p)&&phVars(p).some(v=>v.ok);
