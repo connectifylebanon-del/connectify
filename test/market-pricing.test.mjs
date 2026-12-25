@@ -671,6 +671,6 @@ test("the storefront diff does not rewrite checkout or availability markup", () 
   // every protected checkout and availability marker is still present (not only unchanged in the diff).
   const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.match(page, /data-go="market"/);
-  assert.match(page, /<script type="module" src="market\/admin\.js">/);
+  assert.match(page, /import\("\/market\/admin\.js"\)/);
   for (const needle of needles) assert.equal(page.includes(needle), true, needle + " is still in index.html");
 });
