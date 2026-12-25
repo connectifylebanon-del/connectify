@@ -13287,7 +13287,7 @@ const L=window.LIVE={sb,staff:false,user:null,ready:false};
 dispatchEvent(new Event("cx-live"));
 const snap={};           // what the database has, per key (JSON text)
 const rev={};            // revision last read for units and ph; a save must send this plus one
-let storeRevision=null;  // null until a read proves whether store_state.revision exists
+let storeRevision=null;  // null until a read shows whether store_state.revision exists
 function revisionMissing(error){
   if(!error)return false;
   const code=String(error.code||"");
@@ -13295,13 +13295,13 @@ function revisionMissing(error){
   if((code==="42703"||code==="PGRST204")&&/revision/i.test(text))return true;
   return /revision/i.test(text)&&/column|schema cache|does not exist/i.test(text);
 }
+/* every column is asked for at once, so one request answers whether or not the database has the revision column yet */
 async function readStoreRows(){
-  if(storeRevision===false)return sb.from("store_state").select("key,data");
-  const revised=await sb.from("store_state").select("key,data,revision");
-  if(!revised.error){storeRevision=true;return revised}
-  if(storeRevision===true||!revisionMissing(revised.error))return revised;
-  storeRevision=false;delete rev.units;delete rev.ph;
-  return sb.from("store_state").select("key,data");
+  const read=await sb.from("store_state").select("*");
+  if(read.error||!Array.isArray(read.data))return read;
+  if(!read.data.length||read.data.some(r=>"revision" in r))storeRevision=true;
+  else if(storeRevision!==true){storeRevision=false;delete rev.units;delete rev.ph}
+  return read;
 }
 let pushT=null,busy=false,lastNew=-1;
 
