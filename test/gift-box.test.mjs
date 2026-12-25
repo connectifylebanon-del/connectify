@@ -127,7 +127,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(cart.slice(1).reduce((s, i) => s + i.price, 0), total);
     assert.equal(await page.locator("#items b").first().innerHTML(), "🎁 Connectify gift box");
     assert.equal(await page.locator("#items b").evaluateAll(bs => bs.some(b => b.querySelector("b > b"))), false, "names are escaped");
-    assert.match(await page.locator("#items").innerText(), /Free gift wrapping/);
+    assert.match(await page.locator("#items").textContent(), /Free gift wrapping/);
 
     // opening the page again brings the same box back, and a second box replaces the first
     await page.evaluate(() => { openCart(false); cxNav("/"); });

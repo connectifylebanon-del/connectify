@@ -2,7 +2,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import {withStore} from "./store.mjs";
 test("home trade-in heading matches the trade-in page and fits small screens", withStore({}, async ({page, go}) => {
   await go("/");
-  const t = await page.evaluate(() => [document.getElementById("lpTrade").textContent.trim(), document.querySelector("#trade h2").textContent.trim()]);
+  const t = await page.evaluate(() => [document.getElementById("lpTrade").textContent.trim(), document.querySelector("#trade h1").textContent.trim()]);
   assert.equal(t[0], "Your old phone pays for part of the new one"); assert.equal(t[0], t[1]);
   for (const w of [320, 360, 390, 430, 768, 1280]) {
     await page.setViewportSize({width: w, height: 844});

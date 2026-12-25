@@ -131,7 +131,7 @@ footer .logo{--wm-h:28px}.lbox .logo{--wm-h:28px}
 
 section{padding-block:110px}
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
-.head h2{font-size:var(--fz55);font-weight:700;max-width:17ch}
+.head :is(h1,h2){font-size:var(--fz55);font-weight:700;max-width:17ch}
 .head p{color:var(--mist);max-width:44ch}
 
 /* LINEUP */
@@ -212,7 +212,7 @@ section{padding-block:110px}
 
 /* TRADE */
 .trade .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.trade h2{font-size:var(--fz55);font-weight:700}
+.trade :is(h1,h2){font-size:var(--fz55);font-weight:700}
 .trade .wrap>div>p{color:var(--mist);margin-top:18px;max-width:42ch}
 .calc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;display:grid;gap:18px}
 .calc label{display:grid;gap:8px;font-size:var(--fz13);font-weight:600;color:var(--mist)}
@@ -271,8 +271,8 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--dee
 /* OVERLAYS */
 .scrim{position:fixed;inset:0;background:rgba(6,6,6,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--deep);border-left:1px solid var(--line);z-index:60;transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
-.drawer.on{transform:none}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--deep);border-left:1px solid var(--line);z-index:60;transform:translateX(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s;display:flex;flex-direction:column}
+.drawer.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .dhead{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
 .dhead h3{font-size:var(--fz21)}
 .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
@@ -295,8 +295,8 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--dee
 .pay input{accent-color:var(--teal)}
 .wa{background:#25D366;color:#062B14}
 .emptycart{text-align:center;color:var(--mist);padding:60px 10px}
-.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:70;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s;background:rgba(6,6,6,.55)}
-.modal.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:70;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s;background:rgba(6,6,6,.55)}
+.modal.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}   /* closed windows are out of the keyboard's way too, not only see-through */
 .mbox{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;transform:translateY(16px);transition:transform .35s}
 .modal.on .mbox{transform:none}
 .mbox h3{font-size:var(--fz21);margin-bottom:8px}
@@ -2274,8 +2274,8 @@ html:not([data-theme=light])[data-page=buy] .cxback-top,html:not([data-theme=lig
 html:not([data-theme=light]) .cxback{background:#1D1D1F;color:#F5F5F7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 html:not([data-theme=light]) .cxback:hover{background:#2C2C2E}
 .cxback-fl{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:60;height:44px;padding:0 18px 0 14px;font-size:var(--fz21);
-  box-shadow:0 10px 30px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s}
-.cxback-fl.on{opacity:1;transform:none;pointer-events:auto}
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s .25s}
+.cxback-fl.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s,transform .25s}
 .cxback-top[hidden],.cxback-fl[hidden]{display:none!important}
 html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 /* Samsung page: every Galaxy we carry, grouped by series */
@@ -2410,7 +2410,7 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .ck-pop{position:fixed;top:calc(var(--navb,64px) + 10px);right:max(16px,calc((100vw - 1180px)/2));z-index:120;width:360px;max-width:calc(100vw - 32px);box-sizing:border-box;
   background:var(--c-bg);color:var(--c-ink);border-radius:18px;padding:20px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.18),0 0 0 1px var(--c-line);
   opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;display:grid;gap:16px}
-.ck-pop[hidden]{display:none}.ck-pop:not(.on){pointer-events:none}
+.ck-pop[hidden]{display:none}.ck-pop:not(.on){pointer-events:none;visibility:hidden}
 .ck-pop.on{opacity:1;transform:none}
 .ck-pop-t{display:flex;align-items:center;gap:8px;font:600 var(--fz21) var(--lp-font);color:var(--c-ink)}.ck-pop-t svg{color:#1E8E3E}
 .ck-pop-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ck-pop-b .cxb{padding:0 12px}
@@ -2642,7 +2642,7 @@ html:not([data-theme=light]) .ap-page,html:not([data-theme=light]) .pp-page{--c-
 .ap-tile:hover .ap-tpic{transform:translateY(-2px)}
 .ap-tile[aria-pressed=true] .ap-tpic{box-shadow:inset 0 0 0 2px var(--c-ink)}
 .ap-tools{display:flex;gap:12px;align-items:center;margin:6px 0 18px}
-.ap-search{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg);color:var(--c-mute)}
+.ap-search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg);color:var(--c-mute)}
 .ap-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:300 var(--fz21) var(--lp-font);color:var(--c-ink)}
 .ap-search:focus-within{border-color:var(--c-ink)}
 .ap-sort select{appearance:none;-webkit-appearance:none;height:48px;padding:0 40px 0 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;font:400 var(--fz13) var(--lp-font);color:var(--c-ink);cursor:pointer}
@@ -3034,6 +3034,9 @@ html:not([data-theme=light]) :is(.us-pic,.gp-pic,.gp-thumbs,.gp-item,.gp-starter
 .ck-go{justify-content:flex-start!important}
 .ck-acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px}
 .ck-acts .ck-rm{margin:0!important}
+/* small text buttons keep their look, but a thumb gets 44px to hit */
+:is(.ck-rm,.ck-edit){position:relative}
+:is(.ck-rm,.ck-edit,.ck-pop-x)::after{content:"";position:absolute;inset:-16px -8px}.ck-pop-x::after{inset:-7px}
 .ck-qty{display:inline-flex;align-items:center;border:1px solid var(--c-line);border-radius:999px;overflow:hidden}
 .ck-qty button{width:44px;height:40px;border:0;background:none;color:var(--cx-blue-text);font:500 var(--fz21)/1 var(--lp-font);cursor:pointer}
 .ck-qty button:disabled{color:var(--c-mute);opacity:.4;cursor:default}
@@ -3183,7 +3186,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 </header>
 <section class="gx" id="top" aria-label="The Merry &amp; Connected gift box">
   <div class="gx-stick">
-    <p class="gx-kicker">Merry &amp; Connected</p>
+    <h1 class="gx-kicker">Merry &amp; Connected<span class="sr"> gift box by Connectify</span></h1>
     <div class="gx-word" aria-hidden="true">Gift Box</div>
     <canvas class="gx-canvas" id="gxCanvas" role="img" aria-label="The Connectify gift box in its Merry &amp; Connected band"></canvas>
     <img class="gx-poster" loading="lazy" src="img/landing/box-front.webp" alt="The Connectify gift box in its Merry &amp; Connected band" width="1600" height="1340">
@@ -3327,8 +3330,8 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 </div>
 
 
-<div class="cxback-top" id="cxBackTop" hidden><div class="bp-wrap"><a class="cxback" href="/" data-back aria-label="Back to the home page">Back</a></div></div>
-<a class="cxback cxback-fl" id="cxBackFl" href="/" data-back aria-label="Back to the home page" hidden>Back</a>
+<div class="cxback-top" id="cxBackTop" hidden><div class="bp-wrap"><a class="cxback" href="/" data-back>Back</a></div></div>
+<a class="cxback cxback-fl" id="cxBackFl" href="/" data-back hidden>Back</a>
 <main id="cxPage" class="cxpage" hidden></main>
 
 <div class="cxroute" data-route="shop" hidden>
@@ -3435,7 +3438,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
   <div class="blob b2" style="top:10%"></div>
   <div class="wrap">
     <div>
-      <h2>Your old phone pays for part of the new one</h2>
+      <h1>Your old phone pays for part of the new one</h1>
       <p>Get an estimate in ten seconds. We collect your old phone when we deliver the new one, after a quick check.</p>
     </div>
     <div class="calc">
@@ -3468,7 +3471,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 <div class="cxroute" data-route="how-to-order" hidden>
 <section id="how">
   <div class="wrap">
-    <div class="head"><h2>From search to doorstep</h2><p>No account, no card needed.</p></div>
+    <div class="head"><h1>From search to doorstep</h1><p>No account, no card needed.</p></div>
     <div class="steps">
       <div class="step"><h3>Search your iPhone</h3><p>Find your model and color in seconds.</p></div>
       <div class="step"><h3>Pick the details</h3><p>Storage, condition and SIM type. Ask us and we send the price plus real photos of the exact phone.</p></div>
@@ -13112,7 +13115,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     <p>Delivery all over Lebanon, 7 days a week.</p>
     <div class="ck-go ck-go-l"><a class="cxb cxb-main cxb-lg" href="/checkout">Check out</a></div></header>
   <ul class="ck-lines">${ckGroups().map(g=>{const it=g.it,i=g.idx[0],u=ckLink(it),pic=ckPic(it,600);
-    return `<li class="ck-line"><${u?`a href="${u}"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
+    return `<li class="ck-line"><${u?`a href="${u}" tabindex="-1" aria-hidden="true"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
         ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
