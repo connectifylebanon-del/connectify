@@ -3868,7 +3868,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=6db7d805a8"></script>
+<script src="js/catalog.js?v=71a5fad697"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -9507,6 +9507,20 @@ function renderContent(){
 const normQ=s=>String(s).toLowerCase().replace(/\+/g," plus ").replace(/promax/g,"pro max").replace(/(\d)\s*pm\b/g,"$1 pro max").replace(/(\d)\s*p\b/g,"$1 pro").replace(/[()]/g," ")
   .replace(/iphone|galaxy|samsung|apple/g," ").replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/\s+/g," ").trim();
 const compact=s=>s.replace(/\s/g,"");
+/* what people type in Arabic or French, in the words the store uses. Accents, Arabic digits and letter shapes are evened out first */
+const SAY=(()=>{const m=new Map();for(const[to,l]of Object.entries({iphone:"ايفون الايفون ايفونات",samsung:"سامسونج سامسونغ سامسونك",galaxy:"جالكسي جلاكسي غالاكسي غلاكسي غالكسي",ipad:"ايباد",macbook:"ماكبوك ماك_بوك",airpods:"ايربودز ايربود اير_بودز",pro:"برو",max:"ماكس",ultra:"الترا",plus:"بلس بلاس",mini:"ميني",air:"اير",
+  case:"كفر كفرات كوفر كوفرات غطاء جراب coque coques etui etuis housse",charger:"شاحن شواحن شاحنه chargeur chargeurs",cable:"كابل كيبل كابلات","screen protector":"واقي_شاشه حمايه_شاشه لزقه_شاشه verre_trempe protection_ecran",headset:"سماعات سماعه",earbuds:"ecouteurs ecouteur",headphones:"casque casques",watch:"ساعه ساعات montre montres","power bank":"باوربانك باور_بانك batterie_externe",speaker:"سبيكر enceinte enceintes",
+  playstation:"بلايستيشن بلاي_ستيشن",used:"مستعمل مستعمله occasion",new:"جديد جديده neuf neuve",wireless:"لاسلكي sans_fil"}))l.split(/\s+/).forEach(w=>m.set(w.replace(/_/g," "),to));return m})();
+function plainQuery(q){let t=String(q==null?"":q).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g,"").replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/\s+/g," ").trim();
+  const w=t.split(" "),out=[];for(let i=0;i<w.length;i++){const two=SAY.get(w[i]+" "+w[i+1]);if(two){out.push(two);i++}else out.push(SAY.get(w[i])||w[i])}return out.join(" ")}
+/* storage and condition typed with the phone ("used iphone 13 128gb"): taken out of the words, and used to choose what we offer */
+const CAPS=[64,128,256,512,1024,2048];
+function readQuery(q){let st=null,cond=null,t=" "+String(q).toLowerCase().replace(/\s+/g," ").trim()+" ";
+  t=t.replace(/ (\d{1,4}) ?(gb|tb)(?= )/,(a,n,u)=>{const v=u=="tb"?n*1024:+n;if(!CAPS.includes(v))return a;st=v;return""});
+  if(!st)t=t.replace(/ (64|128|256|512)(?= )/,(a,n)=>{st=+n;return""});
+  for(const[re,k]of[[/ (open ?box)(?= )/,"open"],[/ (used|second ?hand|pre ?owned)(?= )/,"used"],[/ (brand new|new|sealed)(?= )/,"new"]])if(!cond)t=t.replace(re,()=>{cond=k;return""});
+  return{text:t.trim(),st,cond}}
 function searchModels(q){
   const raw=String(q).toLowerCase(),brand=/iphone|apple/.test(raw)?"apple":/galaxy|samsung/.test(raw)?"samsung":null;
   q=normQ(q);
@@ -9583,14 +9597,17 @@ const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&u.cond!="ask"&&!unitF
 /* what the search can offer for one phone model, each with the address that opens exactly that phone at that price:
    brand new (or, when we have none new, the phone's page with "Ask us about condition" and no price), then open box, then used.
    A phone with a fault is never one of them */
-function phoneOffers(m,color){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
-  const row=(cond,x,url,many)=>out.push({note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
+function phoneOffers(m,color,want){const w=want||{},stOK=w.st&&m.st.includes(w.st)?w.st:null;
+  const all=offersOf(m,color,stOK),l=w.cond?all.filter(o=>o.k==w.cond):all;
+  return l.length?l:all.length>1||!stOK?all:offersOf(m,color,stOK).concat(offersOf(m,color,null).filter(o=>o.k=="used"||o.k=="open"))}
+function offersOf(m,color,st){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)&&(!st||u.st==st)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  const row=(k,cond,x,url,many)=>out.push({k,note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
   const many=us=>new Set(us.map(u=>u.p)).size>1,buy=x=>slug+"?"+new URLSearchParams(Object.assign({color:x.c,st:x.st},x.sim?{sim:x.sim}:{}));
   const nw=of("new");
-  if(nw.length)row(CONDS.new.label,nw[0],buy(nw[0]),many(nw));
-  else out.push({note:[COND_ASK,color].filter(Boolean).join(" · "),p:null,from:false,url:slug+(color?"?color="+encodeURIComponent(color):"")});
-  ["open","used"].forEach(k=>{const us=of(k);if(us.length)row(CONDS[k].label,us[0],`/used-${b}?unit=${encodeURIComponent(us[0].id)}`,many(us))});
+  if(nw.length)row("new",CONDS.new.label,nw[0],buy(nw[0]),many(nw));
+  else{const at=Object.assign({},color?{color}:{},st?{st}:{});out.push({k:"ask",note:[COND_ASK,st&&fmtGB(st),color].filter(Boolean).join(" · "),p:null,from:false,url:slug+(color||st?"?"+new URLSearchParams(at):"")})}
+  ["open","used"].forEach(k=>{const us=of(k);if(us.length)row(k,CONDS[k].label,us[0],`/used-${b}?unit=${encodeURIComponent(us[0].id)}`,many(us))});
   return out}
 function renderSeries(){$("series").innerHTML=(shop.cat=="other"?otherSeries():shop.cat=="samsung"?SSERIES:SERIES).map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==shop.series}">${l}</button>`).join("")}
 renderSeries();
@@ -10880,11 +10897,24 @@ document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName=="IMG"&&/
 (function(){
 const lc=s=>String(s||"").toLowerCase();
 const ICO=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg>`;
-const SYN={playstation:"ps",ps:"playstation",ps5:"playstation 5",ps4:"playstation 4",airpod:"airpods",cover:"case",covers:"case",cases:"case",chargers:"charger",cables:"cable",headphone:"headphones",earphone:"earphones",earbud:"earbuds",phones:"phone",watches:"watch",speakers:"speaker"};
-const raw=q=>lc(q).replace(/[()",.]/g," ").trim();
+const SYN={playstation:["ps3","ps4","ps5","dualsense","dualshock"],ps:"playstation",ps5:"playstation 5",ps4:"playstation 4",airpod:"airpods",cover:"case",covers:"case",cases:"case",chargers:"charger",cables:"cable",headphone:"headphones",earphone:"earphones",earbud:"earbuds",headset:["earbuds","headphones","earphones"],phones:"phone",watches:"watch",speakers:"speaker"};
+const raw=q=>typed(q).replace(/[()",.]/g," ").trim();
 const norm=q=>raw(q).split(/\s+/).filter(Boolean).join(" ");
 /* each word typed can match as written or as its long form ("ps5" finds "PS5" and "PlayStation 5") */
-const words=q=>raw(q).split(/\s+/).filter(Boolean).map(t=>SYN[t]?[t,SYN[t]]:[t]);
+const SMALL=new Set(["for","with","and","the","a","an","to","of","in","my"]);   // little words say nothing about the product
+const words=q=>{if(words.q===q)return words.r;const l=raw(q).split(/\s+/).filter(Boolean),k=l.filter(t=>!SMALL.has(t));
+  words.r=(k.length?k:l).map(t=>[t].concat(SYN[t]||[],/[-\/]/.test(t)&&squash(t).length>2?squash(t):[]));words.q=q;return words.r};
+/* a word nothing in the store contains is read as the closest word the store does use ("iphnoe", "samsng", "headphnes"): one slip, or two in a long word */
+let VOC=null;const FIXED=new Map();
+function slips(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!=b[j-1]),i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1]?d[i-2][j-2]+1:99):j}return d[a.length][b.length]}
+const ASIS=new Set("brand sealed second owned preowned storage color colour black white silver green purple".split(" "));
+function fixWord(t){if(t.length>3){const b=["iphone","samsung","galaxy"].find(w=>w.startsWith(t));if(b)return b}if(!/^[a-z]{5,}$/.test(t)||ASIS.has(t)||MAKERS.has(t))return t;if(FIXED.has(t))return FIXED.get(t);
+  if(!VOC){VOC=new Map();const add=(s,n)=>(lc(s).match(/[a-z]{3,}/g)||[]).forEach(w=>VOC.set(w,(VOC.get(w)||0)+n));
+    storeItems().forEach(x=>{if(x.p)add(x.name+" "+x.brand+" "+x.sub,1)});allModels().forEach(m=>add(m.name,20));add("iphone samsung galaxy apple used playstation",50);Object.keys(SYN).forEach(k=>add(k,5))}
+  let best=t;if(![...VOC.keys()].some(w=>w.includes(t))&&!(IDX&&IDX.items.some(it=>it.sq.includes(t)))){const max=t.length>8?2:1;let bd=max+1,bn=0;
+    VOC.forEach((n,w)=>{if(n<2||w.length<4||Math.abs(w.length-t.length)>max)return;const s=slips(t,w);if(s<bd||s==bd&&n>bn){bd=s;bn=n;best=w}})}
+  FIXED.set(t,best);return best}
+const typed=q=>plainQuery(q).split(" ").map(fixWord).join(" ");
 
 /* everything one product can be found by: name, brand, department, category, every variant and the phones it fits */
 const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
@@ -10892,9 +10922,13 @@ const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
   return lc([x.name,x.brand,x.sub,DEPT_LABEL[x.dept]||(x.dept=="ipad"?"iPad tablet":""),vs,fit].join(" "))};
 const squash=s=>s.replace(/[\s\-\/]/g,"");
 /* a word matches if it is in the text, or the text written without spaces contains it ("airpodspro", "s26ultra") */
-const hit=(hay,sq,t)=>hay.includes(t)||(t.length>=3&&sq.includes(t));
+/* one or two characters are matched at the start of a word ("ps" is not inside "capsules"), and a number like 13 is not inside 1300 */
+const HRE=new Map(),edge=t=>{let r=HRE.get(t);if(!r){const e=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");HRE.set(t,r=/^\d+$/.test(t)?new RegExp("(^|\\D)"+e+"(?!\\d)"):new RegExp("(^|[^a-z0-9])"+e))}return r};
+const hit=(hay,sq,t)=>t.length<3?edge(t).test(hay):hay.includes(t)||sq.includes(t);
 const wHit=(hay,sq,alts)=>alts.some(a=>a.split(" ").every(t=>hit(hay,sq,t)));
 window.siteMatch=(x,q)=>{const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
+/* how many of the words are in the product's own name: those come first */
+window.siteScore=(x,q)=>{const n=lc(x.name),sq=squash(n);return words(q).filter(a=>wHit(n,sq,a)).length};
 
 let IDX=null,idxT=0;
 function build(){
@@ -10903,8 +10937,21 @@ function build(){
     sec.items.forEach(it=>cats.push({label:it.label,cat:sec.cat,sub:it.sub,where:sec.title}))}));
   IDX={items,cats};idxT=Date.now()}
 const fresh=()=>{if(!IDX||Date.now()-idxT>8000)build()};
-function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
-  const phones=searchModels(q0).sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
+/* a phone we don't list ("s24 ultra", "iphone xs", "pixel 9 pro"): its proper name, or "" when the words are anything else */
+const PART=/^(\d{1,3}[a-z]?|x|xs|xr|se|pro|max|plus|mini|ultra|fe|edge|lite|xl|air|note|fold|flip|z|[a-z]\d{1,3}[a-z]?|nova|mate|magic|reno|find|neo|gt|hot|spark|camon|smart|moto|razr|mi|redmi|poco|phone)$/;
+const MAKERS=new Set("pixel xiaomi redmi poco huawei honor oppo infinix tecno nokia oneplus realme vivo motorola nothing itel zte sony".split(" "));
+function unlisted(text){let t=text.replace(/\+/g," plus ").replace(/(\d)(pro|plus|max|ultra|mini|fe)\b/g,"$1 $2").replace(/\b(4g|5g|mobile)\b/g," ").replace(/\b([sam]) (\d{1,2})\b/g,"$1$2").trim().split(/\s+/);
+  const has=w=>t.includes(w),maker=t.find(w=>MAKERS.has(w));let out;
+  if(has("iphone")||has("apple")){t=t.filter(w=>w!="iphone"&&w!="apple");if(!t.length||!/^(\d{1,2}[a-z]?|x|xs|xr|se)$/.test(t[0]))return"";out=["iphone",...t]}
+  else if(maker){const r=t.filter(w=>w!=maker);if(!r.some(w=>/\d/.test(w)))return"";t=r;out=[maker,...r]}
+  else{t=t.filter(w=>w!="samsung"&&w!="galaxy");const m=t.join(" ");if(!/^(s\d{1,2}|[amf]\d{2}|note \d{1,2}|z? ?(fold|flip) ?\d)\b/.test(m))return"";out=["galaxy",...t]}
+  if(!t.every(w=>PART.test(w)))return"";
+  return out.map(w=>w=="iphone"?"iPhone":/^([a-z]\d+[a-z]?|x|xs|xr|se|fe|xl|gt)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ")}
+function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
+  const want=readQuery(q0.replace(/[-\/]/g," "));let found=searchModels(want.text);
+  /* "used iphone": the models we do have used come alone; if we have none, every match stays */
+  if(want.cond){const has=found.filter(r=>offersOf(r.m,r.colorHit&&r.colorHit[0],r.m.st.includes(want.st)?want.st:null).some(o=>o.k==want.cond));if(has.length)found=has}
+  const phones=found.sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
   const items=[];IDX.items.forEach(it=>{
     if(!W.every(a=>wHit(it.hay,it.sq,a)))return;
     let s=0;if(it.name.includes(q))s+=6;if(it.name.startsWith(toks[0]))s+=2;
@@ -10913,7 +10960,8 @@ function find(q0){fresh();const q=norm(q0);if(!q)return null;const toks=q.split(
     items.push({it,s})});
   items.sort((a,b)=>b.s-a.s||(a.it.x.off>b.it.x.off?-1:1));
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
-  return{phones,items,cats}}
+  const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text);
+  return{phones,items,cats,want,miss}}
 const pic=(x,f)=>{const i=x.p&&picFor(x.p,f);return i!=null&&hasImg(i)?`<img src="${phImg(i,200)}" alt="" loading="lazy">`:ICO};   // f: the brand the search names
 
 /* one search box wired to its own results panel */
@@ -10921,16 +10969,18 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   let sel=-1,rows=[],missT;
   function render(){const q=inp.value,r=find(q);sel=-1;rows=[];
     if(!r){hide();return}
-    let h="";
+    let h="";clearTimeout(missT);
+    if(r.miss){h+=`<div class="hsnone">We don't list the ${esc(r.miss)} on the site.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have the "+r.miss+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+      missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
-    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0]).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
+    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0],r.want).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(o.note)}</small></span>${o.p?`<span class="hspr">${(o.from?"from ":"")+fmt$(o.p)}</span>`:""}</button>`}).join("")}
     const qf=optFam(q);
     if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x,f:qf});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
     const total=r.phones.length+r.items.length;
     if(r.items.length&&window.CX_SHOP_PAGE){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
-    if(!total&&!r.cats.length){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+    if(!total&&!r.cats.length&&!r.miss){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
       clearTimeout(missT);if(q.trim().length>2)missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     res.innerHTML=h;place();res.hidden=false;inp.setAttribute("aria-expanded","true")}
   function place(){const b=anchor().getBoundingClientRect(),mob=innerWidth<1000;
@@ -11459,7 +11509,7 @@ $("expBtn").onclick=()=>{const rows=[IMP_COLS];
 /* open/close without relying on the address bar (the iPhone preview has none) */
 let ADMIN_ON=false;
 function setAdmin(on){ADMIN_ON=on;$("admin").classList.toggle("on",on);document.body.style.overflow=on?"hidden":"";
-  try{history.replaceState(null,"",on?"#admin":location.pathname+location.search)}catch(e){}
+  try{history.replaceState(history.state,"",on?"#admin":location.pathname+location.search)}catch(e){}
   if(on){$("admin").scrollTop=0;showAdmin()}}
 function route(){setAdmin(location.hash=="#admin")}
 window.openAdmin=()=>setAdmin(true);
@@ -12392,6 +12442,9 @@ function startBuy(m,q){let fam=brandOf(m)=="apple"?familyOf(m):[m];
   const inStock=m.st.find(st=>unitsNew(m,u=>u.st==st&&u.c==B.color).length);if(inStock)B.st=inStock;   // open on a storage we actually have
   const st=q&&q.get&&+q.get("st"),sim=q&&q.get&&q.get("sim");if(st&&m.st.includes(st))B.st=st;if(sim&&m.sims.includes(sim))B.sim=sim;
 }
+/* the address follows the choices, so a refresh, Back or a shared link opens this exact phone */
+function buySync(){B.asked=[B.color,B.st,B.sim].join("|");try{history.replaceState(history.state,"","/"+buySlug(B.m)+"?"+new URLSearchParams({color:B.color,st:B.st,sim:B.sim}))}catch(e){}
+  shownAt=location.pathname+location.search;setMeta(`Buy ${B.m.name}`,`Choose your ${B.m.name}: model, color, storage and trade-in. ${sealedNow()?"New and sealed, delivered":"Delivered"} anywhere in Lebanon.`)}
 const sel=()=>({color:B.color,st:B.st,cond:"new",sim:B.sim});
 /* the condition of the phone picked on a buy page: brand new only when that exact phone is in our stock list as new */
 const sealedNow=()=>!!B&&comboOK(B.m,sel());
@@ -12539,7 +12592,7 @@ page.addEventListener("click",e=>{
   if(cur.k=="gift"){giftAct(a,b);return}
   if(cur.k=="used"){usedAct(a,b);return}
   if(cur.k=="shopa")return;
-  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(history.state,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
+  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1}}
   else if(a=="color"){B.color=v;B.picked.color=true}
   else if(a=="st"){B.st=+v;B.picked.st=true}
   else if(a=="sim"){B.sim=v;B.picked.sim=true}
@@ -12551,6 +12604,7 @@ page.addEventListener("click",e=>{
   else if(a=="add"){addToBag();return}
   else if(a=="wa"){orderOnWA();return}
   else return;
+  if(a=="model"||a=="color"||a=="st"||a=="sim")buySync();
   const y=scrollY;renderBuy();jump(y);
   if(a=="color"||a=="model"){const img=page.querySelector(".bp-galbox img,.bs-galbox img");if(img){img.style.opacity=0;requestAnimationFrame(()=>{img.style.transition="opacity .35s";img.style.opacity=1})}}});
 /* picking a series opens that series' first phone (Galaxy S: S26 Ultra), so the page always shows a phone from the series in the dropdown */
@@ -12563,6 +12617,7 @@ page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||
 page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
 /* ===================== used phones ===================== */
+const sortName=st=>({high:"Price: High to Low",new:"Newest"})[st.sort]||"Price: Low to High";   // what the sort button says
 const U={apple:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()}};
 const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
@@ -12590,7 +12645,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
     <div class="us-filters">
       <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
       <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
@@ -12612,7 +12667,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
     <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span></span>
-      <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":st.sort=="new"?"Newest":"Price: Low to High"}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
+      <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
     <div class="ua-body${st.open?" open":""}">
       <aside class="ua-side">${fl("Models","models",ms.map(m=>m.id),id=>modelById(id).name)}${fl("Condition","conds",conds,c=>CONDS[c].label)}${fl("Capacity","st",sts,fmtGB)}
         ${st.models.size+st.conds.size+st.st.size?`<button type="button" class="cxb cxb-link" data-act="ureset">Reset</button>`:""}</aside>
@@ -12635,7 +12690,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
     <div class="us-filters">
       <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
       <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
@@ -12714,20 +12769,22 @@ const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung
 
 /* ---------- the accessories page ---------- */
 const AP={eco:"apple",cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:24};
-function startAcc(eco,q){Object.assign(AP,{eco,cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:24});
-  if(!q)return;const c=q.get("c");if(c&&ACC_DEPT[c])AP.cat=c;if(q.get("q"))AP.q=q.get("q");
+function startAcc(eco,q){Object.assign(AP,{eco,cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:Math.max(24,+(history.state&&history.state.n)||0)});
+  if(!q)return;if(["new","low","high"].includes(q.get("sort")))AP.sort=q.get("sort");const c=q.get("c");if(c&&ACC_DEPT[c])AP.cat=c;if(q.get("q"))AP.q=q.get("q");
   const s=q.get("s"),ss=q.get("ss"),items=accItems();
   if(s){const x=items.find(i=>(!AP.cat||i.dept==AP.cat)&&accSlug(i.sub)==s);if(x){AP.sub=x.sub;AP.cat=x.dept}}
   if(ss&&AP.sub){const l=[...new Set(items.filter(i=>i.sub==AP.sub).flatMap(i=>accSS(i,eco)))].find(l=>accSlug(l)==ss);if(l)AP.ss=l}
   if(!accFiltered().length)AP.all=true}   // a category with nothing in stock opens on everything we list in it
 function accItems(){return storeItems().filter(x=>ecoHas(x,AP.eco)).map(x=>famView(x,AP.eco))}
-function accSync(){const u=accUrl(AP.eco,AP.cat,AP.sub,AP.ss);try{history.replaceState(history.state,"",u)}catch(e){}shownAt=location.pathname+location.search}
+/* the address carries the category, the search and the sort, and the history entry how far "Show more" went, so Back and a refresh find the same list */
+function accSync(){const base=accUrl(AP.eco,AP.cat,AP.sub,AP.ss),x=new URLSearchParams();if(AP.q.trim())x.set("q",AP.q.trim());if(AP.sort!="featured")x.set("sort",AP.sort);
+  const u=x.toString()?base+(base.includes("?")?"&":"?")+x:base,st=Object.assign({},history.state,{n:AP.limit});try{history.replaceState(st,"",u)}catch(e){}shownAt=location.pathname+location.search}
 function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
   let list=all.filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat)&&(!AP.sub||x.sub==AP.sub)&&(!AP.ss||accSS(x,AP.eco).includes(AP.ss))
-    &&(!q||(x.name+" "+x.brand).toLowerCase().includes(q)));
-  const pr=x=>x.price==null?1e9:x.price;
+    &&(!q||siteMatch(x,q)));
+  const pr=x=>x.price==null?1e9:x.price;if(q)list.forEach(x=>{x._sc=siteScore(x,q)});else list.forEach(x=>{x._sc=0});
   list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
-    :(a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+    :(a,b)=>(b.ok-a.ok)||(b._sc||0)-(a._sc||0)||(!!badgeOf(b.id)-!!badgeOf(a.id))||(b.off||0)-(a.off||0)||String(b.c).localeCompare(String(a.c)));
   return list}
 function accCard(x,mode){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
@@ -12773,10 +12830,10 @@ page.addEventListener("click",e=>{if(cur.k!="acc")return;
   const s=e.target.closest("[data-aps]");if(s){AP.sub=s.dataset.aps;AP.ss="";AP.limit=24;accSync();accRedraw();return}
   const ss=e.target.closest("[data-apss]");if(ss){AP.ss=ss.dataset.apss;AP.limit=24;accSync();accRedraw();return}
   if(e.target.closest("[data-apall]")){AP.all=!AP.all;AP.limit=24;accRedraw(true);return}
-  if(e.target.closest("[data-apmore]")){AP.limit+=24;const y=scrollY;accRedraw();jump(y);return}
+  if(e.target.closest("[data-apmore]")){AP.limit+=24;accSync();const y=scrollY;accRedraw();jump(y);return}
   const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const p=PHmap.get(a.dataset.apadd);if(p){const vi=phVars(p).findIndex(v=>v.ok);if(vi>=0)addPH(p,vi)}return}});
-page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accRedraw()});
-page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accRedraw()});
+page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accSync();accRedraw()});
+page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accSync();accRedraw()});
 
 /* ---------- one page per product (instead of the pop-up) ---------- */
 const PR={p:null,sel:[],photo:0,fam:null};
@@ -12825,6 +12882,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
     <nav class="pp-crumbs" aria-label="Breadcrumb">${dv?`<a href="${DEV[dv].path}">Shop ${esc(DEV[dv].name)}</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span>`
+      :p.sub=="Phones"?`${eco=="samsung"?`<a href="/#lp-samsung">Samsung phones</a>`:`<span>Phones</span>`}<span aria-hidden="true">›</span><span>${esc(p.name)}</span>`   // a phone isn't in the accessories list
       :`<a href="${ACC_PATH[eco]}">${esc(T.meta)}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept)}">${esc(ACC_DEPT[p.dept]||"")}</a><span aria-hidden="true">›</span><a href="${accUrl(eco,p.dept,p.sub)}">${esc(p.sub)}</a>`}</nav>
     <div class="pp-grid">
       <div class="pp-gal"><div class="pp-main">${pics.length?`<img onload="this.style.visibility=''" src="${phImg(pics[ph],1200)}" alt="${esc(p.name)}">`:`<div class="pp-nopic"><b>${esc(p.name)}</b><span>${esc(v.t||"")}</span></div>`}</div>
