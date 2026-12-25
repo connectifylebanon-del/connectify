@@ -10894,7 +10894,8 @@ const SYN={playstation:"ps",ps:"playstation",ps5:"playstation 5",ps4:"playstatio
 const raw=q=>lc(q).replace(/[()",.]/g," ").trim();
 const norm=q=>raw(q).split(/\s+/).filter(Boolean).join(" ");
 /* each word typed can match as written or as its long form ("ps5" finds "PS5" and "PlayStation 5") */
-const words=q=>raw(q).split(/\s+/).filter(Boolean).map(t=>SYN[t]?[t,SYN[t]]:[t]);
+const SMALL=new Set(["for","with","and","the","a","an","to","of","in","my"]);   // little words say nothing about the product
+const words=q=>{const l=raw(q).split(/\s+/).filter(Boolean),k=l.filter(t=>!SMALL.has(t));return(k.length?k:l).map(t=>SYN[t]?[t,SYN[t]]:[t])};
 
 /* everything one product can be found by: name, brand, department, category, every variant and the phones it fits */
 const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
@@ -10902,9 +10903,13 @@ const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
   return lc([x.name,x.brand,x.sub,DEPT_LABEL[x.dept]||(x.dept=="ipad"?"iPad tablet":""),vs,fit].join(" "))};
 const squash=s=>s.replace(/[\s\-\/]/g,"");
 /* a word matches if it is in the text, or the text written without spaces contains it ("airpodspro", "s26ultra") */
-const hit=(hay,sq,t)=>hay.includes(t)||(t.length>=3&&sq.includes(t));
+/* one or two characters are matched at the start of a word ("ps" is not inside "capsules"), and a number like 13 is not inside 1300 */
+const HRE=new Map(),edge=t=>{let r=HRE.get(t);if(!r){const e=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");HRE.set(t,r=/^\d+$/.test(t)?new RegExp("(^|\\D)"+e+"(?!\\d)"):new RegExp("(^|[^a-z0-9])"+e))}return r};
+const hit=(hay,sq,t)=>t.length<3?edge(t).test(hay):hay.includes(t)||sq.includes(t);
 const wHit=(hay,sq,alts)=>alts.some(a=>a.split(" ").every(t=>hit(hay,sq,t)));
 window.siteMatch=(x,q)=>{const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
+/* how many of the words are in the product's own name: those come first */
+window.siteScore=(x,q)=>{const n=lc(x.name),sq=squash(n);return words(q).filter(a=>wHit(n,sq,a)).length};
 
 let IDX=null,idxT=0;
 function build(){
@@ -12737,10 +12742,10 @@ function accItems(){return storeItems().filter(x=>ecoHas(x,AP.eco)).map(x=>famVi
 function accSync(){const u=accUrl(AP.eco,AP.cat,AP.sub,AP.ss);try{history.replaceState(history.state,"",u)}catch(e){}shownAt=location.pathname+location.search}
 function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
   let list=all.filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat)&&(!AP.sub||x.sub==AP.sub)&&(!AP.ss||accSS(x,AP.eco).includes(AP.ss))
-    &&(!q||(x.name+" "+x.brand).toLowerCase().includes(q)));
-  const pr=x=>x.price==null?1e9:x.price;
+    &&(!q||siteMatch(x,q)));
+  const pr=x=>x.price==null?1e9:x.price;if(q)list.forEach(x=>{x._sc=siteScore(x,q)});else list.forEach(x=>{x._sc=0});
   list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
-    :(a,b)=>(b.ok-a.ok)||String(b.c).localeCompare(String(a.c)));
+    :(a,b)=>(b.ok-a.ok)||(b._sc||0)-(a._sc||0)||String(b.c).localeCompare(String(a.c)));
   return list}
 function accCard(x,mode){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
