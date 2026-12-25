@@ -5,8 +5,11 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 const {chromium} = loadPlaywright();
-const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", glb: "model/gltf-binary"};
-const PAGES = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).rewrites.map(r => new RegExp("^" + r.source.replace(/:page\(/, "(") + "$"));
+const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png", svg: "image/svg+xml", json: "application/json", css: "text/css", glb: "model/gltf-binary"};
+const VERCEL = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+/* the page is served with the same security headers as on Vercel, so anything they would block fails here too */
+const SAFE = Object.fromEntries((VERCEL.headers.find(h => h.source === "/(.*)") || {headers: []}).headers.map(h => [h.key, h.value]));
+const PAGES = VERCEL.rewrites.map(r => new RegExp("^" + r.source.replace(/:page\(/, "(") + "$"));
 
 export async function openStore({width = 1280, height = 860, storage = null, slow = 0, db = null} = {}) {
   /* slow: the page arrives in two parts with a pause just before the database code, like a first visit on a slow line.
@@ -18,7 +21,7 @@ export async function openStore({width = 1280, height = 860, storage = null, slo
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(file, (error, data) => {
       if (error) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, {"content-type": TYPES[file.split(".").pop()] || "application/octet-stream"});
+      res.writeHead(200, {...SAFE, "content-type": TYPES[file.split(".").pop()] || "application/octet-stream"});
       const cut = slow && name === "/index.html" ? data.indexOf("<script data-cx-live") : -1;
       if (cut < 0) return res.end(data);
       res.write(data.subarray(0, cut)); setTimeout(() => res.end(data.subarray(cut)), slow);
