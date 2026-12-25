@@ -25,7 +25,7 @@ test("checkout: a gift box needs at least $79 of products inside", () => {
   assert.match(cx.cxValidateOrder(form, [giftLine, boxed(30, 1), extra]).cart, /now \$30/);
   // no gift line, no gift rule
   assert.deepEqual(cx.cxValidateOrder(form, [boxed(10, 1)]), {});
-  assert.equal(cx.cxValidateOrder(form, []).cart, "Your cart is empty");
+  assert.equal(cx.cxValidateOrder(form, []).cart, "Your bag is empty");
 });
 
 test("checkout: the saved order and the WhatsApp message carry the gift box", () => {
@@ -127,7 +127,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(cart.slice(1).reduce((s, i) => s + i.price, 0), total);
     assert.equal(await page.locator("#items b").first().innerHTML(), "🎁 Connectify gift box");
     assert.equal(await page.locator("#items b").evaluateAll(bs => bs.some(b => b.querySelector("b > b"))), false, "names are escaped");
-    assert.match(await page.locator("#items").innerText(), /Free gift wrapping/);
+    assert.match(await page.locator("#items").textContent(), /Free gift wrapping/);
 
     // opening the page again brings the same box back, and a second box replaces the first
     await page.evaluate(() => { openCart(false); cxNav("/"); });

@@ -6,7 +6,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SITE
 export async function build() {
   const s = await openStore();
   try {
-    await s.go("/");
+    await s.go("/"); await s.page.evaluate(() => cxText());
     const cards = await s.page.evaluate(async site => {
       const abs = u => !u ? "" : /^https?:/.test(u) ? u : site + "/" + u.replace(/^\.?\//, ""), short = t => { const x = String(t || "").split("\n").map(l => l.trim()).filter(Boolean)[0] || ""; return x.length <= 160 ? x : x.slice(0, 160).replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "") + "…"; }, out = {};
       const add = (p, t, d, i) => { out[p] = [t, d, i || ""]; };

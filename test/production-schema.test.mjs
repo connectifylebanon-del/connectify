@@ -173,11 +173,7 @@ test("an unrelated store read error does not fall back or write inventory", asyn
     const price = await page.evaluate(() => document.querySelector("#pvBody .pvprice").innerText);
     assert.match(price, /\$1,542/);
     const storeCalls = calls.filter(call => call.includes("/store_state"));
-    const legacyReads = storeCalls.filter(call => {
-      const url = call.split(" ").slice(1).join(" ");
-      return !selectedColumns(url).includes("revision");
-    });
-    assert.deepEqual(legacyReads, []);
+    assert.equal(storeCalls.every(call => call.startsWith("GET") && selectedColumns(call.split(" ").slice(1).join(" ")).join() === "*"), true, "only the ordinary read, never a second kind of read");
     const saved = await page.evaluate(async () => {
       LIVE.staff = true;
       const unit = DB.units.find(item => item.m === "17promax" && item.p === 1542);
