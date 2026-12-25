@@ -116,7 +116,7 @@ test("unavailable products and variants show no price, in-stock products still d
 
     await showPhone("17promax", "Silver");
     view = await readPhone();
-    assert.match(view.price, /\$1542/);
+    assert.match(view.price, /\$1,542/);
     assert.match(view.add, /Add to cart/);
     assert.equal(view.ask, "");
     await page.click('#pvBody [data-k="st"][data-v="1024"]');
@@ -132,7 +132,7 @@ test("unavailable products and variants show no price, in-stock products still d
     await page.click('#pvBody [data-k="cond"][data-v="new"]');
     await page.click('#pvBody [data-k="sim"][data-v="psim"]');
     view = await readPhone();
-    assert.match(view.price, /\$1542/);
+    assert.match(view.price, /\$1,542/);
     assert.match(view.add, /Add to cart/);
 
     const cards = await page.evaluate(() => {
@@ -259,7 +259,7 @@ test("unavailable products and variants show no price, in-stock products still d
     assert.ok(view.askBox.h > 20 && !view.askBox.hidden);
     await showPhone("17promax", "Deep Blue");
     view = await readPhone();
-    assert.match(view.price, /\$1542/);
+    assert.match(view.price, /\$1,542/);
     assert.match(view.add, /Add to cart/);
     await page.click('#pvBody [data-k="st"][data-v="2048"]');
     view = await readPhone();

@@ -9889,7 +9889,7 @@ function addAcc(id){const a=accById(id);if(!a||!accOK(a)||cartHas("acc:"+id))ret
 function renderCart(){
   const c=$("count");c.textContent=cart.length;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
   $("items").innerHTML=cart.length?cart.map((it,i)=>{const pic=it.kind=="phone"?mSVG(modelById(it.id),it.hex):(accById(it.id)?art(accById(it.id)):"");
-    return `<div class="line"><div class="thumb">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="rm" data-rm="${i}">Remove</button></div>`}).join("")
+    return `<div class="line"><div class="thumb">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="rm" data-rm="${i}" aria-label="Remove ${esc(it.title)}">Remove</button></div>`}).join("")
    :`<div class="emptycart">Your cart is empty.<br>Search for your phone to get started.</div>`;
   $("dfoot").style.display=cart.length?"grid":"none";
 }
@@ -10505,7 +10505,7 @@ function addPH(p,vi){const v=phV(p,vi),key="ph:"+p.id+":"+vi;if(!p||cartHas(key)
 function renderCart(){
   const c=$("count");c.textContent=cart.length;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
   $("items").innerHTML=cart.length?cart.map((it,i)=>{const pic=it.kind=="gift"?`<span class="noimg">🎁</span>`:it.kind=="phone"?mSVG(modelById(it.id),it.hex):it.kind=="ph"?(it.img?`<img src="${it.img}" alt="">`:`<span class="noimg">${DEPT_ICON[it.dept]||"✨"}</span>`):(accById(it.id)?art(accById(it.id)):"");
-    return `<div class="line"><div class="thumb ${it.kind=="ph"?"photo":""}">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span>${it.kind=="gift"?`<em class="lp">Free gift wrapping</em>`:it.price!=null?`<em class="lp">${money(it.price)}</em>`:`<em class="lp q">Price on WhatsApp</em>`}</div><button class="rm" data-rm="${i}">Remove</button></div>`}).join("")
+    return `<div class="line"><div class="thumb ${it.kind=="ph"?"photo":""}">${pic}</div><div><b>${esc(it.title)}</b><span>${esc(it.detail)}</span>${it.kind=="gift"?`<em class="lp">Free gift wrapping</em>`:it.price!=null?`<em class="lp">${money(it.price)}</em>`:`<em class="lp q">Price on WhatsApp</em>`}</div><button class="rm" data-rm="${i}" aria-label="Remove ${esc(it.title)}">Remove</button></div>`}).join("")
    :`<div class="emptycart">Your cart is empty.<br>Search for your phone to get started.</div>`;
   const priced=cart.filter(i=>i.price!=null),sum=priced.reduce((s,i)=>s+i.price,0),others=cart.length-priced.length;
   $("subtot").innerHTML=priced.length?`<span>Items total</span><b>${money(sum)}</b>${others?`<small>+ ${others} item${others>1?"s":""} priced on WhatsApp</small>`:""}`:"";
@@ -12964,7 +12964,7 @@ const ckPrice=it=>it.kind=="gift"?(ckGiftShort()?`<span class="ck-q">Add ${money
 function ckGroups(){const g=[],at=new Map();cart.forEach((it,i)=>{const k=it.key||("#"+i);if(at.has(k))g[at.get(k)].idx.push(i);else{at.set(k,g.length);g.push({it,idx:[i]})}});return g}
 const ckMax=it=>{if(it.kind=="gift")return 1;if(it.kind=="phone"&&it.unit){const u=(DB.units||[]).find(x=>x.id==it.unit);return u&&u.qty>0?u.qty:1}return 99};
 const ckPriceN=(it,n)=>it.kind!="gift"&&it.price!=null&&n>1?`${money(it.price*n)}<small class="ck-each">${money(it.price)} each</small>`:ckPrice(it);
-const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more"${n>=mx?" disabled":""}>+</button></div>`};
+const ckQty=(g)=>{const n=g.idx.length,mx=ckMax(g.it);return g.it.kind=="gift"?"":`<div class="ck-qty" role="group" aria-label="Quantity"><button type="button" data-ckq="-1" data-ckg="${g.idx[0]}" aria-label="One less: ${esc(g.it.title)}">−</button><b aria-live="polite">${n}</b><button type="button" data-ckq="1" data-ckg="${g.idx[0]}" aria-label="One more: ${esc(g.it.title)}"${n>=mx?" disabled":""}>+</button></div>`};
 function ckTotals(btn){const t=ckSum(),I=ckInfo();
   return `<div class="ck-rows">
     ${t.others?`<div><span>${t.others} item${t.others>1?"s":""} priced on WhatsApp</span><b>To confirm</b></div>`:""}
@@ -12972,9 +12972,12 @@ function ckTotals(btn){const t=ckSum(),I=ckInfo();
     <div><span>Delivery</span><b>${/ask/i.test(I.fee||"")||!I.fee?"Confirmed on WhatsApp":esc(I.fee)}</b></div>
     ${t.others||!I.fee||/ask/i.test(I.fee||"")?`<p class="ck-fine">Delivery${t.others?" and the items priced on WhatsApp are":" is"} added when we confirm your order on WhatsApp.</p>`:""}
   </div>${btn||""}`}
+/* what "Clear bag" took out, gift box included. It can be brought back until something new goes in the bag */
+let ckUndo=null;
+const ckFocus=s=>setTimeout(()=>{const e=page.querySelector(s);if(e){if(e.tagName=="H1")e.tabIndex=-1;e.focus({preventScroll:true})}},30);
 function renderBag(){ckPark();page.className="cxpage cxp ck-page";
   if(!cart.length){page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>Your bag is empty.</h1>
-    <p>Find a phone or an accessory you like, and it will wait for you here.</p>
+    ${ckUndo?`<p class="ck-undo" role="status">Bag cleared. <button type="button" class="cxb cxb-link" data-ckundo>Undo</button></p>`:`<p>Find a phone or an accessory you like, and it will wait for you here.</p>`}
     <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/shop-iphone">Shop iPhone</a><a class="cxb cxb-ghost cxb-lg" href="/apple-accessories">Shop accessories</a></div></header></div>`;return}
   const t=ckSum(),I=ckInfo();
   page.innerHTML=`<div class="bp-wrap ck">
@@ -12986,7 +12989,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
         ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
-        <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
+        <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}" aria-label="Remove ${esc([it.title,String(it.detail||"").replace(typeof GB_PREFIX=="undefined"?"":GB_PREFIX,"")].filter(Boolean).join(", "))}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
   <section class="ck-sum">${ckStopHTML()?`<p class="ck-stop">${ckStopHTML()}</p>`:""}${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
@@ -13014,7 +13017,8 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
 function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
   const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
 page.addEventListener("click",e=>{
-  if(e.target.closest("[data-ckclear]")){e.preventDefault();cart.length=0;renderCart();if(typeof renderGrid=="function")renderGrid();return}
+  if(e.target.closest("[data-ckclear]")){e.preventDefault();const was={cart:JSON.parse(JSON.stringify(cart)),sel:GB.sel.slice()};cart.length=0;ckUndo=was;renderCart();if(typeof renderGrid=="function")renderGrid();ckFocus("[data-ckundo]");return}
+  if(e.target.closest("[data-ckundo]")){e.preventDefault();const was=ckUndo;ckUndo=null;if(!was||cart.length)return;was.cart.forEach(i=>cart.push(i));GB.sel.length=0;was.sel.forEach(s=>GB.sel.push(s));renderCart();if(typeof renderGrid=="function")renderGrid();ckFocus("h1");return}
   const q=e.target.closest("[data-ckq]");
   if(q){e.preventDefault();const g=ckGroups().find(x=>x.idx[0]==+q.dataset.ckg);if(!g)return;
     if(+q.dataset.ckq>0){if(g.idx.length>=ckMax(g.it))return;cart.splice(g.idx[g.idx.length-1]+1,0,JSON.parse(JSON.stringify(g.it)))}
@@ -13051,7 +13055,7 @@ function ckLoad(){if(cart.length)return;
     if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
     if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
-{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();ckGate();return r}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);if(cart.length)ckUndo=null;ckSave();ckGate();return r}}
 setTimeout(ckLoad,0);
 /* the gift box's "Continue to checkout" goes straight to the checkout page */
 let ckQuiet=false;
