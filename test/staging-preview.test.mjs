@@ -303,6 +303,7 @@ test("the preview page blocks price and approval calls and never requests produc
       const invoke = await window.LIVE.sb.functions.invoke("market-check", {body: {queries: []}});
       setAdmin(true);
       go("market");
+      for (let i = 0; i < 200 && !document.querySelector("#marketRefresh"); i++) await new Promise(r => setTimeout(r, 50));   // the tool is fetched once staff sign in
       const refresh = document.querySelector("#marketRefresh");
       const apply = document.querySelector("#marketApply");
       return {
