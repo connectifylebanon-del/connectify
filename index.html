@@ -12442,6 +12442,9 @@ function startBuy(m,q){let fam=brandOf(m)=="apple"?familyOf(m):[m];
   const inStock=m.st.find(st=>unitsNew(m,u=>u.st==st&&u.c==B.color).length);if(inStock)B.st=inStock;   // open on a storage we actually have
   const st=q&&q.get&&+q.get("st"),sim=q&&q.get&&q.get("sim");if(st&&m.st.includes(st))B.st=st;if(sim&&m.sims.includes(sim))B.sim=sim;
 }
+/* the address follows the choices, so a refresh, Back or a shared link opens this exact phone */
+function buySync(){B.asked=[B.color,B.st,B.sim].join("|");try{history.replaceState(history.state,"","/"+buySlug(B.m)+"?"+new URLSearchParams({color:B.color,st:B.st,sim:B.sim}))}catch(e){}
+  shownAt=location.pathname+location.search;setMeta(`Buy ${B.m.name}`,`Choose your ${B.m.name}: model, color, storage and trade-in. ${sealedNow()?"New and sealed, delivered":"Delivered"} anywhere in Lebanon.`)}
 const sel=()=>({color:B.color,st:B.st,cond:"new",sim:B.sim});
 /* the condition of the phone picked on a buy page: brand new only when that exact phone is in our stock list as new */
 const sealedNow=()=>!!B&&comboOK(B.m,sel());
@@ -12589,7 +12592,7 @@ page.addEventListener("click",e=>{
   if(cur.k=="gift"){giftAct(a,b);return}
   if(cur.k=="used"){usedAct(a,b);return}
   if(cur.k=="shopa")return;
-  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1;history.replaceState(history.state,"","/"+buySlug(B.fam[0])+(m!=B.fam[0]?"?model="+m.id:""));shownAt=location.pathname+location.search}}
+  if(a=="model"){const m=modelById(v);if(m){B.m=m;B.picked.model=true;if(!m.colors.some(c=>c[0]==B.color))B.color=showColor(m)[0],B.picked.color=false;if(!m.st.includes(B.st))B.st=m.st[0];if(!m.sims.includes(B.sim))B.sim=m.sims[0];B.picked.sim=B.picked.sim||m.sims.length==1}}
   else if(a=="color"){B.color=v;B.picked.color=true}
   else if(a=="st"){B.st=+v;B.picked.st=true}
   else if(a=="sim"){B.sim=v;B.picked.sim=true}
@@ -12601,6 +12604,7 @@ page.addEventListener("click",e=>{
   else if(a=="add"){addToBag();return}
   else if(a=="wa"){orderOnWA();return}
   else return;
+  if(a=="model"||a=="color"||a=="st"||a=="sim")buySync();
   const y=scrollY;renderBuy();jump(y);
   if(a=="color"||a=="model"){const img=page.querySelector(".bp-galbox img,.bs-galbox img");if(img){img.style.opacity=0;requestAnimationFrame(()=>{img.style.transition="opacity .35s";img.style.opacity=1})}}});
 /* picking a series opens that series' first phone (Galaxy S: S26 Ultra), so the page always shows a phone from the series in the dropdown */
