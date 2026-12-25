@@ -2770,6 +2770,15 @@ html:not([data-theme=light]) .pp-stock.ok{color:#6FD08C}
 .pp-acts .cxb{width:100%;min-height:52px;font-size:var(--fz21)}
 .pp-sec{margin-top:30px;padding-top:22px;border-top:1px solid color-mix(in srgb,var(--c-line) 60%,transparent)}
 .pp-sec p{margin:0;font:300 var(--fz21)/1.7 var(--lp-font);color:var(--c-mute)}
+/* a product description: its own headings, lists and facts (descHTML) */
+.pd>*+*{margin-top:14px!important}
+.pd h3{margin:26px 0 0!important;font:500 var(--fz21)/1.4 var(--lp-font);color:var(--c-ink,var(--ice));letter-spacing:0}
+.pd h3+*{margin-top:8px!important}
+.pd ul{margin:0;padding-left:21px;display:grid;gap:8px;font:300 var(--fz21)/1.55 var(--lp-font);color:var(--c-mute,var(--mist))}
+.pd dl{margin:0;display:grid;font:300 var(--fz21)/1.45 var(--lp-font)}
+.pd dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--c-line,var(--line)) 60%,transparent)}
+.pd dl>div:last-child{border-bottom:0}
+.pd dt{color:var(--c-ink,var(--ice))}.pd dd{margin:0;color:var(--c-mute,var(--mist));overflow-wrap:anywhere}
 .pp-more{margin-top:clamp(48px,6vw,88px)}
 .pp-more h2{margin:0 0 20px;font:500 var(--fz34)/1.2 var(--lp-font);letter-spacing:-.015em}
 .pp-more h2 b{font-weight:500;color:var(--c-ink)}
@@ -3868,7 +3877,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=71a5fad697"></script>
+<script src="js/catalog.js?v=44232d63a7"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -10224,6 +10233,34 @@ const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
 PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice();p.imgs=[l[k]].concat(l.filter((_,j)=>j!=k))}});
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
+/* a description is written line by line: short lines are headings, "•" starts a list item, and "Specifications" is a label and its value on
+   two lines. Shown that way, with every word kept */
+const DESC_HEAD=/^((key )?features|specifications?|(what's )?in the box|who it's (not )?for|good to know|buy in lebanon|why (buy|you).*|what it's .*|what to use it for)$/i;
+/* only the lines and sentences that are not about another brand, with the rest of the layout kept */
+function descFor(text,ef){const out=[],L=String(text).split(/\r?\n/).map(l=>l.trim()).filter(Boolean),end=specEnd(L);
+  const keep=l=>l.split(/(?<=[.!?])\s+/).filter(z=>!Object.keys(OPT_RX).some(f=>f!=ef&&OPT_RX[f].test(z))).join(" ");
+  for(let i=0;i<L.length;i++){if(end&&i>=end[0]&&i<end[1]){const a=keep(L[i]),b=keep(L[i+1]);if(a&&b)out.push(a,b);i++;continue}   // a fact goes with its label
+    const k=keep(L[i]);if(k)out.push(k);else if(out[out.length-1]=="•")out.pop()}
+  return out.join("\n")}
+/* where the "label, value" lines under Specifications start and end, or null */
+function specEnd(L){const at=L.findIndex(l=>/^specifications?$/i.test(l));if(at<0||!L[at+1]||/^•/.test(L[at+1]))return null;let e=at+1;
+  while(e<L.length&&!DESC_HEAD.test(L[e])&&!/^•/.test(L[e])&&!/^•/.test(L[e+1]||""))e++;
+  if((e-at-1)%2&&/[.!]$/.test(L[e-1])&&L[e-1].length>40)e--;return e>at+1&&(e-at-1)%2==0?[at+1,e]:null}
+function descHTML(text){const L=String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean),out=[];let list=null,i=0;
+  const flush=()=>{if(list){out.push(`<ul>${list.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`);list=null}};
+  const dot=l=>/^•/.test(l),head=k=>{const l=L[k],n=L[k+1];if(!l||dot(l)||k==0&&L.length<2)return false;if(DESC_HEAD.test(l))return true;return k>0&&l.length<=45&&!/[.!,:;]$/.test(l)&&!!n&&(dot(n)||n.length>60)};
+  while(i<L.length){const l=L[i];
+    if(l=="•"){(list=list||[]).push(L[i+1]||"");if(!L[i+1])list.pop();i+=2;continue}
+    if(dot(l)){(list=list||[]).push(l.replace(/^•\s*/,""));i++;continue}
+    flush();
+    if(!head(i)){out.push(`<p>${esc(l)}</p>`);i++;continue}
+    out.push(`<h3>${esc(l)}</h3>`);i++;
+    if(/^specifications?$/i.test(l)&&L[i]&&!dot(L[i])){let e=i;while(e<L.length&&!DESC_HEAD.test(L[e])&&!dot(L[e])&&!(dot(L[e+1]||"")))e++;
+      let rows=L.slice(i,e),tail=null;if(rows.length%2&&/[.!]$/.test(rows[rows.length-1])&&rows[rows.length-1].length>40)tail=rows.pop();
+      if(rows.length&&rows.length%2==0){const d=[];for(let k=0;k<rows.length;k+=2)d.push(`<div><dt>${esc(rows[k])}</dt><dd>${esc(rows[k+1])}</dd></div>`);out.push(`<dl>${d.join("")}</dl>`)}
+      else rows.forEach(t=>out.push(`<p>${esc(t)}</p>`));
+      if(tail)out.push(`<p>${esc(tail)}</p>`);i=e}}
+  flush();return out.join("")}
 const DEPT_LABEL=Object.fromEntries(PH.depts);
 const DEPT_ICON={cases:"🛡️",power:"⚡",audio:"🎧",wear:"⌚",car:"🚗",creator:"🎬",holders:"📱",computing:"💻",gaming:"🎮",home:"🏠",more:"✨"};
 const money=n=>n==null||isNaN(n)?"Price on WhatsApp":fmt$(n);
@@ -10499,7 +10536,7 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
   ${ok&&(window.PH_COLORASK||[]).includes(p.id.slice(2))?`<p class="tip">Colors change fast: confirm yours on WhatsApp.</p>`:""}
   <div class="pvacts">${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${cartHas(key)?"disabled":""}>${cartHas(key)?"In your cart":(v.p==null?"Add to cart":`Add to cart · ${money(v.p)}`)}</button>`:`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,{kind:"ph",id:p.id,vi,key}))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}</div>
   ${p.fits.length?`<div class="specs"><div><span>Fits</span><b>${esc(p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean).join(", "))}</b></div></div>`:""}
-  ${(()=>{const d=(phO(p.id)||{}).desc??p.desc;return d?`<div class="specs-title">About this product</div><p class="pdesc">${esc(d)}${d===p.desc&&d.length>=318?"…":""}</p>`:""})()}
+  ${(()=>{const d=(phO(p.id)||{}).desc??p.desc;return d?`<div class="specs-title">About this product</div><div class="pdesc pd">${descHTML(d)}</div>`:""})()}
   ${infoBlocks("new",false)}`;
   $("pvClose").onclick=closeModals;
   const a=$("pvAdd");if(a)a.onclick=()=>{const now=phV(p,vi);if(!now.ok||phHidden(p)){renderPH(false);return}addPH(p,vi);closeModals()};
@@ -12228,6 +12265,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   if(ACC_ECO[seg])return{k:"accs",eco:ACC_ECO[seg]};   // story page
   if(seg.endsWith("-all")&&ACC_ECO[seg.slice(0,-4)])return{k:"acc",eco:ACC_ECO[seg.slice(0,-4)]};   // every item
   if(seg.startsWith("p-")){const p=prodBySlug(seg);if(p&&!phHidden(p))return{k:"prod",p}}
+  if(/^(p|buy)-/.test(seg))return{k:"none",seg};   // a product or phone we don't have: say so
   return null}
 let cur={k:"home"};
 function setVisible(r){
@@ -12235,12 +12273,19 @@ function setVisible(r){
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
-  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod"||r.k=="bag"||r.k=="checkout");
+  page.hidden=!(r.k=="buy"||r.k=="used"||r.k=="shopa"||r.k=="gift"||r.k=="acc"||r.k=="accs"||r.k=="prod"||r.k=="none"||r.k=="bag"||r.k=="checkout");
   document.documentElement.dataset.page=isHome?"home":r.k=="sec"?r.r:r.k;
   document.querySelectorAll(".nav .links a").forEach(a=>{const on=r.k=="sec"&&a.getAttribute("href")=="/"+r.r;if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+/* an address for something we don't have: the visitor gets a clear message and a way on, search engines are told not to list it */
+function renderNone(seg){page.className="cxpage cxp ck-page";const what=seg.startsWith("buy-")?"phone":"product";
+  page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>We couldn't find this ${what}.</h1>
+    <p>The link may be incomplete, or the ${what} may no longer be on the site. Send us the link and we'll help you find it.</p>
+    <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hi Connectify, I'm looking for this ${what}: https://www.connectifylb.com/${seg}`)}" target="_blank" rel="noopener">Ask us on WhatsApp</a><a class="cxb cxb-ghost cxb-lg" href="${what=="phone"?"/shop-iphone":"/accessories-all"}">${what=="phone"?"Shop iPhone":"Shop accessories"}</a></div></header></div>`}
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
 function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
-  if(r.k=="home")setMeta("",baseDesc);
+  {let m=document.querySelector('meta[name="robots"]');if(r.k!="none"){if(m)m.remove()}else if(!m){m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}}
+  if(r.k=="none"){renderNone(r.seg);setMeta("Not found",baseDesc)}
+  else if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
   else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. ${sealedNow()?"New and sealed, delivered":"Delivered"} anywhere in Lebanon.`)}
   else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon.")}
@@ -12728,10 +12773,11 @@ page.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im
 /* the WhatsApp sheet for real photos drops its title and explanation: just the message and the buttons */
 if(typeof showWA=="function"){const sw0=showWA;showWA=function(msg,title){const md=$i("waModal");if(md)md.classList.toggle("wa-bare",/real photos/i.test(title||""));if(cur.k=="checkout"&&/order/i.test(title||""))ckDone=true;return sw0.apply(this,arguments)}}
 /* fresh stock or prices from the store: redraw the open page, keeping the buyer's choices */
-function refresh(){if(cur.k=="bag"){renderBag();return}if(cur.k=="checkout"){ckRefresh();return}if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
+function refresh(){if(cur.k=="none"){PSLUG=null;const r=resolve(location.pathname);if(r&&r.k!="none")show(r,{q:new URLSearchParams(location.search)});return}   // a product staff added arrives with the store data
+  if(cur.k=="bag"){renderBag();return}if(cur.k=="checkout"){ckRefresh();return}if(cur.k=="acc"){accRedraw(true);return}if(cur.k=="accs")return;if(cur.k=="prod"){const y=scrollY;renderProd();jump(y);return}if(cur.k=="shopa"){renderShopA();return}if(cur.k=="gift"){gpRenderChips();gpRenderGrid();gpRenderBox();return}if(cur.k=="buy"){const m=modelById(B&&B.m&&B.m.id);if(m)B.m=m;renderBuy()}else if(cur.k=="used")renderUsed(cur.b)}
 if(typeof rerender=="function"){const rr=rerender;rerender=function(){const r=rr.apply(this,arguments);try{refresh()}catch(e){}return r}}
 const rc=typeof renderCart=="function"?renderCart:null;
-if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod"||cur.k=="bag"||cur.k=="checkout")setTimeout(refresh,0)}catch(e){}return r}}
+if(rc){renderCart=function(){const r=rc.apply(this,arguments);try{if(cur.k=="used"||cur.k=="buy"||cur.k=="acc"||cur.k=="prod"||cur.k=="none"||cur.k=="bag"||cur.k=="checkout")setTimeout(refresh,0)}catch(e){}return r}}
 
 /* ===================== Accessories pages (Apple, Samsung, Others) and one page per product =====================
    Everything here reads the store's catalogue as it is (names, phones each item fits, prices, stock): nothing is stored. */
@@ -12765,6 +12811,7 @@ const prodSlug=p=>"p-"+accSlug(p.h||p.name)+(p.h?"":"-"+String(p.id).toLowerCase
 let PSLUG=null;
 function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)||PSLUG.get(s.replace("phonehub","connectify"))}   // links shared before the address changed still work
 const prodUrl=p=>"/"+prodSlug(p);
+window.cxProductPath=prodUrl;
 const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};
 
 /* ---------- the accessories page ---------- */
@@ -12877,7 +12924,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const fits=(p.fits||[]).map(id=>modelById(id)).filter(m=>m&&(!ef||famIn(m.name,ef))).map(m=>m.name);
   const desc0=(phO(p.id)||{}).desc??p.desc;
-  const desc=mix&&ef&&desc0?String(desc0).split(/(?<=[.!?])\s+/).filter(z=>!Object.keys(OPT_RX).some(f=>f!=ef&&OPT_RX[f].test(z))).join(" "):desc0;
+  const desc=mix&&ef&&desc0?descFor(desc0,ef):desc0;
   const dv=devOf(p),dopts=dv?devOptsHTML(p,vi):"";
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
@@ -12897,7 +12944,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
           :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
-        ${desc?`<div class="pp-sec"><h2>About this product</h2><p>${esc(desc)}${desc===p.desc&&desc.length>=318?"…":""}</p></div>`:""}
+        ${desc?`<div class="pp-sec"><h2>About this product</h2><div class="pd">${descHTML(desc)}</div></div>`:""}
       </div></div>
     ${more.length?`<section class="pp-more"><h2><b>More ${esc(dv?DEV[dv].name:p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(x=>accCard(x,dv?"dev":"")).join("")}</div></section>`:""}</div>`}
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
