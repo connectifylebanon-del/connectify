@@ -14055,7 +14055,16 @@ try{CX.restore()}catch(err){console.warn(err)}
 sendOrders();
 })();
 </script>
-<script type="module" src="market/admin.js"></script>
+<script>
+/* the competitor price tool belongs to staff: it is fetched only once a member of staff is signed in, so customers never download it */
+(function(){
+if(!PAGES.market)PAGES.market=["Market pricing",""];
+let tool=null,ready=false;
+function load(){return tool||(tool=import("/market/admin.js").then(()=>{ready=true;if(ADMIN_ON&&adm.page=="market")go("market")}).catch(e=>{tool=null;console.warn(e);if(adm.page=="market")$("marketRoot").textContent="The price tool didn't load. Open this page again to retry."}))}
+const r0=renderPage;renderPage=function(){if(adm.page=="market"&&!ready){$("marketRoot").textContent="Loading…";load();return}r0()};
+const s0=showAdmin;showAdmin=function(){s0();if(isAuthed())load()};
+})();
+</script>
 <script>
 /* theme switch: remembers the choice on this device; "auto" follows the system setting */
 (function(){const d=document.documentElement,btn=document.getElementById("themeBtn"),meta=document.querySelector('meta[name="theme-color"]');

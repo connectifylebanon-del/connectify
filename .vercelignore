@@ -1,0 +1,19 @@
+# Not part of the website: these stay in the repository but are never published.
+# The admin's price tool needs market/admin.js and the files it imports, so those are published (test/round2/35 checks this list).
+/test
+/README.md
+/package.json
+/package-lock.json
+/supabase/*.sql
+/supabase/*.md
+/supabase/*.ps1
+/supabase/staging
+/supabase/functions/market-check
+/supabase/functions/market-quotes
+/market/catalog.mjs
+/market/coverage.mjs
+/market/dry-run.mjs
+/market/dry-run-cli.mjs
+/market/fetch-public.mjs
+/market/staging-preview.mjs
+/market/staging-preview.env.example
