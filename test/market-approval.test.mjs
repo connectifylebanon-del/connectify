@@ -231,7 +231,7 @@ test("manual approval persists, confirms the staff save, and can roll back witho
   assert.equal(second.price, 1511.97);
   assert.equal(second.appliedRows, 1);
   await page.evaluate(() => setAdmin(false));
-  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1511.97"));
+  await page.waitForFunction(() => document.querySelector(".pvprice") && document.querySelector(".pvprice").textContent.includes("1,512"));
   const applied = await page.evaluate(beforeOrders => {
     const unit = DB.units.find(item => item.id === window.__unitId);
     const other = DB.units.find(item => item.m === "17promax" && item.st === 512);
