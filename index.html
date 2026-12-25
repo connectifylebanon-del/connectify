@@ -12617,6 +12617,7 @@ page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||
 page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
 /* ===================== used phones ===================== */
+const sortName=st=>({high:"Price: High to Low",new:"Newest"})[st.sort]||"Price: Low to High";   // what the sort button says
 const U={apple:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()}};
 const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
@@ -12644,7 +12645,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
     <div class="us-filters">
       <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
       <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
@@ -12666,7 +12667,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
     <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span></span>
-      <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":st.sort=="new"?"Newest":"Price: Low to High"}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
+      <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
     <div class="ua-body${st.open?" open":""}">
       <aside class="ua-side">${fl("Models","models",ms.map(m=>m.id),id=>modelById(id).name)}${fl("Condition","conds",conds,c=>CONDS[c].label)}${fl("Capacity","st",sts,fmtGB)}
         ${st.models.size+st.conds.size+st.st.size?`<button type="button" class="cxb cxb-link" data-act="ureset">Reset</button>`:""}</aside>
@@ -12689,7 +12690,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
     <div class="us-filters">
       <label class="us-pill"><span class="sr">Condition</span><b class="us-pl" aria-hidden="true">${st.cond&&CONDS[st.cond]?esc(CONDS[st.cond].label):"Condition"}</b><select data-act="scond"><option value="">Condition</option>${conds.map(c=>`<option value="${c}" ${st.cond==c?"selected":""}>${esc(CONDS[c].label)}</option>`).join("")}</select></label>
       <label class="us-pill"><span class="sr">Storage</span><b class="us-pl" aria-hidden="true">${st.st?fmtGB(st.st):"Storage"}</b><select data-act="sst"><option value="">Storage</option>${sts.map(s=>`<option value="${s}" ${st.st==String(s)?"selected":""}>${fmtGB(s)}</option>`).join("")}</select></label>
-      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${st.sort=="high"?"Price: High to Low":"Price: Low to High"}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
+      <label class="us-pill"><span class="sr">Sort</span><b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="ssort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label>
       <span class="us-count"></span>
       ${filtered?`<button type="button" class="us-viewall" data-act="sreset">View all</button>`:""}</div>
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
