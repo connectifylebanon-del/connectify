@@ -68,7 +68,7 @@ test("automatic scans: status, runs, saved listings, and a scan list that writes
   page.on("dialog", dialog => dialog.dismiss());
   try {
     await page.goto("http://127.0.0.1:" + server.address().port + "/", {waitUntil: "domcontentloaded", timeout: 60000});
-    await page.waitForFunction(() => window.LIVE && LIVE.ready && DB.units.length > 0 && typeof window.CX_MARKET_MANUAL_REQUEST === "function", null, {timeout: 60000});
+    await page.waitForFunction(() => window.LIVE && LIVE.ready && DB.units.length > 0, null, {timeout: 60000});
     // Built-in tablets and laptops are "Ask for price". Give the iPad Air a live price and stock,
     // as the owner would in the admin, so it is eligible for scans.
     await page.evaluate(() => {
@@ -79,6 +79,7 @@ test("automatic scans: status, runs, saved listings, and a scan list that writes
       };
     });
     await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); LIVE.staff = true; setAdmin(true); go("market"); });
+  await page.waitForFunction(() => typeof window.CX_MARKET_MANUAL_REQUEST === "function", null, {timeout: 60000});   // the tool is fetched once staff sign in
     await page.waitForFunction(() => document.querySelector("#marketScanStatus") && /on|off/i.test(document.querySelector("#marketScanStatus").innerText), null, {timeout: 30000});
 
     const card = await page.locator("#marketScan").innerText();
