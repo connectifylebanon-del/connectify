@@ -9941,17 +9941,18 @@ function cxRunLive(kind){
 }
 onSubmit("dfoot",e=>{e.preventDefault();
   if(cxRunLive("order"))return;
-  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=orderArea(),pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
-  fieldErr("oName",name?"":"Add your name so we know who to call");
-  fieldErr("oPhone",phone.length>=7?"":"Add a Lebanese number, like 70 123 456");
+  if(typeof window.cxPhone!=="function"){toast("Checkout is temporarily unavailable. Your cart and details are still here. Please try again in a moment.");return}
+  const name=$("oName").value.trim(),phone=cxPhone($("oPhone").value),area=orderArea(),pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
+  fieldErr("oName",cxNameOk(name)?"":"Add your name so we know who to call");
+  fieldErr("oPhone",phone?"":cxPhoneMsg());
   fieldErr("oArea",area?"":areaMsg());
   fieldErr("oAddr",address.length>=4?"":"Add your address so the driver finds you");
-  if(!name||phone.length<7||!area||address.length<4){toast("A few details are missing");return}
+  if(!cxNameOk(name)||!phone||!area||address.length<4){toast("A few details are missing");return}
   if(typeof window.cxOrderMessage!=="function"){toast("Checkout is temporarily unavailable. Your cart and details are still here. Please try again in a moment.");return}
   const id=nextCode("C");
   const snap=cart.map(i=>Object.assign({},i));
   const built=window.cxOrderMessage({id,cart:snap,form:{name,area,address},name,area,address},money,WA_SHOW);
-  DB.orders.unshift({id,type:"order",t:now(),name,phone:$("oPhone").value.trim(),area,address,pay,status:"new",items:snap.map(i=>({kind:i.kind,id:i.id,vi:i.vi,unit:i.unit,key:i.key||"",title:i.title,detail:i.detail,hex:i.hex,price:i.price}))});
+  DB.orders.unshift({id,type:"order",t:now(),name,phone:cxDigits($("oPhone").value.trim()),area,address,pay,status:"new",items:snap.map(i=>({kind:i.kind,id:i.id,vi:i.vi,unit:i.unit,key:i.key||"",title:i.title,detail:i.detail,hex:i.hex,price:i.price}))});
   save();
   showWA(built.msg,built.title,built.lead);
   cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh();
@@ -9992,9 +9993,10 @@ $("tSt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)TR
 $("tReqOpen").onclick=()=>{$("tReq").hidden=false;$("tReqOpen").hidden=true;$("tName").focus()};
 onSubmit("tReq",e=>{e.preventDefault();
   if(cxRunLive("trade"))return;
-  const name=$("tName").value.trim(),phone=$("tPhone").value.trim();
-  fieldErr("tName",name?"":"Add your name");fieldErr("tPhone",phone.replace(/\D/g,"").length>=7?"":"Add a phone number we can call");
-  if(!name||phone.replace(/\D/g,"").length<7)return;
+  if(typeof window.cxPhone!=="function"){toast("Trade-in requests are temporarily unavailable. Please try again in a moment.");return}
+  const name=$("tName").value.trim(),phone=cxDigits($("tPhone").value.trim());
+  fieldErr("tName",cxNameOk(name)?"":"Add your name");fieldErr("tPhone",cxPhone(phone)?"":cxPhoneMsg());
+  if(!cxNameOk(name)||!cxPhone(phone))return;
   const m=modelById($("tModel").value),detail=`${tPick("tSt").textContent}, ${tPick("tCd").textContent}, battery ${tPick("tBat").textContent}`,id=nextCode("T");
   DB.orders.unshift({id,type:"tradein",t:now(),name,phone,area:"",status:"new",trade:{id:m.id,title:m.name,detail,est:$("tOut").textContent}});save();
   showWA(`Hi Connectify! Trade-in request ${id}\nMy phone: ${m.name}, ${detail}\nYour estimate: ${$("tOut").textContent}\nName: ${name}`,`Trade-in ${id} saved`,`Last step: send it to us on WhatsApp (${WA_SHOW}) and we'll set up the check.`);
@@ -11054,7 +11056,7 @@ $("ap-dash").addEventListener("click",e=>{
 });
 
 /* ---------- orders ---------- */
-const waLink=p=>"https://wa.me/961"+String(p).replace(/\D/g,"").replace(/^961/,"").replace(/^0/,"");
+const waLink=p=>"https://wa.me/"+(window.cxPhone&&cxPhone(p)||"961"+String(p).replace(/\D/g,"").replace(/^961/,"").replace(/^0/,""));   // a foreign number keeps its own country code
 /* An order's prices come from the customer's device. Compare each one with what the store shows now. */
 function storePrice(i){   // undefined = can't tell, null = priced on WhatsApp
   if(i.kind=="phone"){const u=(DB.units||[]).find(x=>x.id==i.unit);return u?(u.p>0?u.p:null):undefined}
@@ -13148,6 +13150,7 @@ else{if(first&&first.redir){try{history.replaceState(history.state,"",first.redi
 window.CX_LIVE_PAGE=1;
 /* these are declared later in this function and hoisted, so both checkout paths can share them even if setup returns early */
 window.cxOrderMessage=cxOrderMessage;
+window.cxPhone=cxPhone;window.cxDigits=cxDigits;window.cxNameOk=cxNameOk;window.cxPhoneMsg=cxPhoneMsg;
 window.cxProductURL=cxProductURL;
 if(!window.supabase||!supabase.createClient)return;
 const sb=(()=>{try{return supabase.createClient("https://yxkzjwcmmtiljakttyfh.supabase.co","sb_publishable_xI4ClmxtlUFNqINxKFq2hA_QyMqbjSq",
@@ -13272,6 +13275,22 @@ function cxStrongCode(pre){
 function cxIsStrongCode(id){
   return typeof id==="string"&&/^[CT]-[0-9a-f]{18}$/.test(id);
 }
+/* Arabic digits become 0-9; the rest stays as the customer typed it */
+function cxDigits(s){return String(s==null?"":s).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0)}
+/* a phone number we can call, as international digits ("70 123 456" gives 96170123456), or "" when it can't be one.
+   Lebanon: 03 and 7x / 8x mobiles, 0x landlines, with or without +961. Abroad: + or 00, the country code and the number */
+function cxPhone(raw){
+  const t=cxDigits(raw).trim(),d=t.replace(/\D/g,""),plus=/^\+/.test(t),intl=plus?d:/^00/.test(d)?d.slice(2):"";
+  const lb=n=>/^(3\d{6}|7\d{7}|8[1-9]\d{6})$/.test(n),land=n=>/^[14-9]\d{6}$/.test(n);
+  const code=intl||(/^961\d{7,9}$/.test(d)?d:"");
+  if(/^961/.test(code)){const n=code.slice(3).replace(/^0/,"");return lb(n)||land(n)?"961"+n:""}
+  if(intl)return /^[1-9]\d{7,14}$/.test(intl)?intl:"";
+  if(lb(d))return"961"+d;
+  return /^0/.test(d)&&(lb(d.slice(1))&&d.length==8||land(d.slice(1)))?"961"+d.slice(1):"";
+}
+function cxPhoneMsg(){return "Add a number we can call, like 70 123 456. For a number outside Lebanon, start with + and the country code"}
+/* at least two letters, in any alphabet */
+function cxNameOk(n){return(String(n||"").match(/\p{L}/gu)||[]).length>=2}
 function cxFingerprint(parts){
   const f=parts.form||{};
   const items=(parts.cart||[]).map(i=>({
@@ -13292,8 +13311,8 @@ function cxFingerprint(parts){
 }
 function cxValidateOrder(form,cart){
   const errs={};
-  if(!form||!form.name) errs.oName="Add your name so we know who to call";
-  if(!form||String(form.phone||"").replace(/\D/g,"").length<7) errs.oPhone="Add a Lebanese number, like 70 123 456";
+  if(!form||!cxNameOk(form.name)) errs.oName="Add your name so we know who to call";
+  if(!form||!cxPhone(form.phoneRaw||form.phone)) errs.oPhone=cxPhoneMsg();
   if(!form||!form.area) errs.oArea="Pick your area so we can plan delivery";
   if(!form||String(form.address||"").trim().length<4) errs.oAddr="Add your address so the driver finds you";
   if(!cart||!cart.length) errs.cart="Your cart is empty";
@@ -13308,8 +13327,8 @@ function cxValidateOrder(form,cart){
 }
 function cxValidateTrade(form){
   const errs={};
-  if(!form||!form.name) errs.tName="Add your name";
-  if(!form||String(form.phone||"").replace(/\D/g,"").length<7) errs.tPhone="Add a phone number we can call";
+  if(!form||!cxNameOk(form.name)) errs.tName="Add your name";
+  if(!form||!cxPhone(form.phoneRaw||form.phone)) errs.tPhone=cxPhoneMsg();
   if(!form||!form.modelId||!form.modelName) errs.model="Pick a phone";
   return errs;
 }
@@ -14024,9 +14043,9 @@ try{CX=cxCreateController({
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
-  getOrderForm:()=>({name:$("oName").value.trim(),phone:$("oPhone").value.replace(/[^\d]/g,""),phoneRaw:$("oPhone").value.trim(),area:orderArea(),address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
+  getOrderForm:()=>({name:$("oName").value.trim(),phone:cxDigits($("oPhone").value).replace(/[^\d]/g,""),phoneRaw:cxDigits($("oPhone").value.trim()),area:orderArea(),address:$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300)}),
   setOrderForm:f=>{$("oName").value=f.name||"";$("oPhone").value=f.phoneRaw||f.phone||"";if(f.area)setArea(f.area);$("oAddr").value=f.address||""},
-  getTradeForm:()=>{const m=modelById($("tModel").value),st=tPick("tSt"),cd=tPick("tCd"),bat=tPick("tBat"),phone=$("tPhone").value.trim();
+  getTradeForm:()=>{const m=modelById($("tModel").value),st=tPick("tSt"),cd=tPick("tCd"),bat=tPick("tBat"),phone=cxDigits($("tPhone").value.trim());
     return {name:$("tName").value.trim(),phone,phoneRaw:phone,modelId:m?m.id:"",modelName:m?m.name:"",st:st?st.dataset.v:"",cd:cd?cd.dataset.v:"",bat:bat?bat.dataset.v:"",detail:m&&st&&cd&&bat?`${st.textContent}, ${cd.textContent}, battery ${bat.textContent}`:"",est:$("tOut").textContent}},
   setTradeForm:f=>{
     $("tReq").hidden=false;$("tReqOpen").hidden=true;
