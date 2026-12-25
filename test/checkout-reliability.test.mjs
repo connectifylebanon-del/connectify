@@ -526,7 +526,7 @@ test("12. WhatsApp opens only after a verified success", async () => {
   assert.equal(invalid.status, "invalid");
   assert.equal(empty.wa.length, 0);
   assert.equal(empty.inserts.length, 0);
-  assert.ok(empty.toasts.includes("Your cart is empty") || empty.toasts.includes("A few details are missing"));
+  assert.ok(empty.toasts.includes("Your bag is empty") || empty.toasts.includes("A few details are missing"));
 });
 
 test("address fallback moves delivery text into trade when the column is missing", async () => {

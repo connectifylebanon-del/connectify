@@ -1,0 +1,10 @@
+/* 47: customers read "bag" everywhere, on Samsung pages like on iPhone pages, in messages and for screen readers */
+import test from "node:test"; import assert from "node:assert/strict"; import {withStore} from "../round1/store.mjs";
+test("47: no page, label or message says cart", withStore({}, async ({page, go, nav}) => {
+  await go("/"); const m = await page.evaluate(() => { const f = b => allModels().find(m => !!m.apple === b && stockList(m).length); return typeof stockList === "function" ? [f(true)?.name, f(false)?.name] : []; }).catch(() => []);
+  const slugs = await page.evaluate(() => allModels().map(m => "/buy-" + m.name.toLowerCase().replace(/\+/g, " plus").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")));
+  const words = () => page.evaluate(() => { const out = [], T = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while (n = T.nextNode()) if (!n.parentElement.closest("script,style,.admin") && /\bcart\b/i.test(n.data)) out.push(n.data.trim().slice(0, 80)); document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(e => { if (e.closest(".admin")) return; for (const a of ["aria-label", "title", "placeholder"]) if (/\bcart\b/i.test(e.getAttribute(a) || "")) out.push(a + ": " + e.getAttribute(a)); }); return out; });
+  for (const u of ["/", ...slugs, "/used-iphone", "/used-samsung", "/apple-accessories", "/samsung-accessories", "/accessories-all", "/gift-box", "/bag", "/checkout", "/trade-in", "/how-to-order"]) { await nav(u); assert.deepEqual(await words(), [], u); }
+  await page.evaluate(() => { const p = PHI.find(p => !phHidden(p) && p.vars.some((v, i) => phV(p, i).p && phV(p, i).ok)); addPH(p, p.vars.findIndex((v, i) => phV(p, i).p && phV(p, i).ok)); }); for (const u of ["/bag", "/checkout"]) { await nav(u); assert.deepEqual(await words(), [], u + " with an item"); }
+  const said = await page.evaluate(() => [...document.scripts].map(s => s.textContent).join("\n").match(/["'`>][^"'`\n<]*\b(your|to|in your|close|open) cart\b[^"'`\n<]*/gi) || []); assert.deepEqual(said, []);
+}));

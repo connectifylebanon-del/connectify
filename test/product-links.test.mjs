@@ -520,7 +520,7 @@ test("fresh phone link opens the ordered iPhone configuration", async () => {
     assert.equal(view.cond, "new");
     assert.equal(view.sim, "psim");
     assert.match(view.price, /\$1,542/);
-    assert.match(view.add, /Add to cart/);
+    assert.match(view.add, /Add to bag/);
     assert.equal(view.ask, "");
     assert.equal(view.specs, true);
     assert.equal(view.photo, true);
@@ -552,7 +552,7 @@ test("accessory, tablet, samsung, charger, and screen protector links open the s
       assert.ok(view.desc.length > 10, title);
       if (inStock) {
         assert.match(view.price, price, title);
-        assert.match(view.add, /Add to cart/, title);
+        assert.match(view.add, /Add to bag/, title);
         assert.equal(view.ask, "", title);
       } else {
         assert.equal(view.price, "", title);
@@ -968,7 +968,7 @@ test("ask for availability carries the same product link as an order", async () 
   try {
     await waitReady(available.page, "iPhone 17 Pro Max");
     const view = await available.page.evaluate(readPhone);
-    assert.match(view.add, /Add to cart/);
+    assert.match(view.add, /Add to bag/);
     assert.equal(view.ask, "");
     const order = await available.page.evaluate(() => cxOrderMessage({
       id: "C-0123456789abcdef01",

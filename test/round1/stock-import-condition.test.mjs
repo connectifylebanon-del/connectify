@@ -28,7 +28,7 @@ test("import: customers read Ask us about condition, with no price, no bag and n
   await nav("/gift-box"); await page.click('[data-act="gp-eco"][data-v="used"]'); await page.waitForTimeout(100); assert.equal(await page.locator(".gp-used", {hasText: "iPhone 16 Pro"}).count(), 0);
   const rows = (await search("iphone 16 pro")).filter(r => r.name === "iPhone 16 Pro"); assert.ok(rows.length); for (const r of rows) { assert.match(r.note, /Ask us about condition/); assert.equal(r.price, ""); }
   await page.evaluate(() => openPhone("16pro", "Black Titanium", null)); await page.waitForTimeout(150);
-  const v = (await page.locator("#pvBody").innerText()).replace(/\s+/g, " "); assert.match(v, /Ask us about condition/); assert.doesNotMatch(v, /undefined|777|Sealed box|Add to cart/); assert.equal(await page.locator("#pvAdd").count(), 0);
+  const v = (await page.locator("#pvBody").innerText()).replace(/\s+/g, " "); assert.match(v, /Ask us about condition/); assert.doesNotMatch(v, /undefined|777|Sealed box|Add to bag/); assert.equal(await page.locator("#pvAdd").count(), 0);
   const msg = new URL(await page.locator("#pvAsk").getAttribute("href")).searchParams.get("text"); assert.match(msg, /iPhone 16 Pro/); assert.doesNotMatch(msg, /Brand new|Used|Ask us/);
 }));
 test("import: a blank row never joins brand new stock, and staff see and can set the condition", withStore({}, async ({page, go}) => {

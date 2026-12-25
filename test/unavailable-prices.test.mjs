@@ -117,7 +117,7 @@ test("unavailable products and variants show no price, in-stock products still d
     await showPhone("17promax", "Silver");
     view = await readPhone();
     assert.match(view.price, /\$1,542/);
-    assert.match(view.add, /Add to cart/);
+    assert.match(view.add, /Add to bag/);
     assert.equal(view.ask, "");
     await page.click('#pvBody [data-k="st"][data-v="1024"]');
     view = await readPhone();
@@ -133,7 +133,7 @@ test("unavailable products and variants show no price, in-stock products still d
     await page.click('#pvBody [data-k="sim"][data-v="psim"]');
     view = await readPhone();
     assert.match(view.price, /\$1,542/);
-    assert.match(view.add, /Add to cart/);
+    assert.match(view.add, /Add to bag/);
 
     const cards = await page.evaluate(() => {
       shop.cat = "apple"; shop.series = "all"; shop.q = "iPhone 11"; shop.limit = 30; renderGrid();
@@ -200,7 +200,7 @@ test("unavailable products and variants show no price, in-stock products still d
       await page.waitForSelector("#pvAdd");
       view = await readPhone();
       assert.match(view.price, /\$/);
-      assert.match(view.add, /Add to cart/);
+      assert.match(view.add, /Add to bag/);
       const switched = await page.evaluate(() => {
         const na = document.querySelector("#pvBody [data-po].na");
         if (!na) return "none";
@@ -215,7 +215,7 @@ test("unavailable products and variants show no price, in-stock products still d
           assert.equal(view.add, "");
         } else {
           assert.match(view.price, /\$/);
-          assert.match(view.add, /Add to cart/);
+          assert.match(view.add, /Add to bag/);
         }
       }
     }
@@ -260,7 +260,7 @@ test("unavailable products and variants show no price, in-stock products still d
     await showPhone("17promax", "Deep Blue");
     view = await readPhone();
     assert.match(view.price, /\$1,542/);
-    assert.match(view.add, /Add to cart/);
+    assert.match(view.add, /Add to bag/);
     await page.click('#pvBody [data-k="st"][data-v="2048"]');
     view = await readPhone();
     assert.equal(view.price, "");

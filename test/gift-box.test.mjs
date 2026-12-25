@@ -25,7 +25,7 @@ test("checkout: a gift box needs at least $79 of products inside", () => {
   assert.match(cx.cxValidateOrder(form, [giftLine, boxed(30, 1), extra]).cart, /now \$30/);
   // no gift line, no gift rule
   assert.deepEqual(cx.cxValidateOrder(form, [boxed(10, 1)]), {});
-  assert.equal(cx.cxValidateOrder(form, []).cart, "Your cart is empty");
+  assert.equal(cx.cxValidateOrder(form, []).cart, "Your bag is empty");
 });
 
 test("checkout: the saved order and the WhatsApp message carry the gift box", () => {
