@@ -20,12 +20,12 @@ const {chromium} = loadPlaywright();
 const shots = path.join("/opt/cursor/artifacts", "product-links");
 fs.mkdirSync(shots, {recursive: true});
 
-const PHONE = "https://connectifystore.vercel.app/?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim";
-const PHONE_BLUE = "https://connectifystore.vercel.app/?p=phone&id=17promax&unit=u13&color=Deep%20Blue&st=256&cond=new&sim=psim";
-const CASE_A = "https://connectifystore.vercel.app/?p=ph&id=cx11&v=0";
-const CASE_B = "https://connectifystore.vercel.app/?p=ph&id=cx11&v=2";
-const TABLET = "https://connectifystore.vercel.app/?p=ph&id=cx2&v=0";
-const TABLET_OUT = "https://connectifystore.vercel.app/?p=ph&id=cx2&v=1";
+const PHONE = "https://www.connectifylb.com/?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim";
+const PHONE_BLUE = "https://www.connectifylb.com/?p=phone&id=17promax&unit=u13&color=Deep%20Blue&st=256&cond=new&sim=psim";
+const CASE_A = "https://www.connectifylb.com/?p=ph&id=cx11&v=0";
+const CASE_B = "https://www.connectifylb.com/?p=ph&id=cx11&v=2";
+const TABLET = "https://www.connectifylb.com/?p=ph&id=cx2&v=0";
+const TABLET_OUT = "https://www.connectifylb.com/?p=ph&id=cx2&v=1";
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -113,14 +113,14 @@ test("order message is a receipt with one exact link under every item", () => {
   const urls = [
     PHONE,
     PHONE_BLUE,
-    "https://connectifystore.vercel.app/?p=phone&id=s26ultra&unit=u10&color=Black&st=256&cond=new&sim=psim",
+    "https://www.connectifylb.com/?p=phone&id=s26ultra&unit=u10&color=Black&st=256&cond=new&sim=psim",
     CASE_A,
     CASE_B,
     TABLET,
     TABLET_OUT,
-    "https://connectifystore.vercel.app/?p=ph&id=cx27&v=2",
-    "https://connectifystore.vercel.app/?p=ph&id=cx14&v=1",
-    "https://connectifystore.vercel.app/?p=acc&id=a18"
+    "https://www.connectifylb.com/?p=ph&id=cx27&v=2",
+    "https://www.connectifylb.com/?p=ph&id=cx14&v=1",
+    "https://www.connectifylb.com/?p=acc&id=a18"
   ];
   const expected = [
     "*CONNECTIFY — NEW ORDER*",
@@ -184,7 +184,8 @@ test("order message is a receipt with one exact link under every item", () => {
     "",
     "*ORDER SUMMARY*",
     "Subtotal: $4888 + delivery",
-    "Delivery to Beirut, cash on delivery",
+    "Delivery to Beirut",
+    "Payment confirmed on WhatsApp",
     "",
     "Please confirm the order details and prices. Please send real photos of: item 4, Silicone Case, iPhone 16; item 5, Silicone Case, Galaxy S24 Ultra; item 6, Galaxy Tab A11, Gray, 8GB/128GB, New; item 7, Galaxy Tab A11, Silver, 8GB/128GB, New; item 8, Tempered Glass Screen Protector, iPhone 12 Pro Max; item 9, Samsung Adapter 25W, Black 25W; item 10, Karl Lagerfeld silicone cover, iPhone 16 Pro Max, pink or black."
   ].join("\n");
@@ -210,7 +211,7 @@ test("order message is a receipt with one exact link under every item", () => {
     form: {name: "Karim", area: "Beirut", address: "Hamra street building 4"}
   }, money, "+961 71 062 768").msg;
   assert.match(bare, /\*CONNECTIFY — NEW ORDER\*\nOrder: C-aaaaaaaaaaaaaaaaaa/);
-  assert.match(bare, /\*1\. iPhone 14 Pro\*\n256GB, Space Black\nPrice: \$500\nhttps:\/\/connectifystore\.vercel\.app\/\?p=phone&id=14pro&unit=u1\n/);
+  assert.match(bare, /\*1\. iPhone 14 Pro\*\n256GB, Space Black\nPrice: \$500\nhttps:\/\/www\.connectifylb\.com\/\?p=phone&id=14pro&unit=u1\n/);
   assert.doesNotMatch(bare, /color=/);
   assert.equal((bare.match(/^\*\d+\. /gm) || []).length, 1);
 
@@ -220,15 +221,15 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(cx.cxProductURL({kind: "nope", id: "x"}), "");
   assert.equal(cx.cxProductURL(null), "");
 
-  assert.equal(cx.cxProductURL({key: "ph:cx12:0", title: "Apple Adapter 25W"}), "https://connectifystore.vercel.app/?p=ph&id=cx12&v=0");
-  assert.equal(cx.cxProductURL({kind: "ph", id: "cx14", vi: 1}), "https://connectifystore.vercel.app/?p=ph&id=cx14&v=1");
-  assert.equal(cx.cxProductURL({key: "ph:cx14:1"}), "https://connectifystore.vercel.app/?p=ph&id=cx14&v=1");
+  assert.equal(cx.cxProductURL({key: "ph:cx12:0", title: "Apple Adapter 25W"}), "https://www.connectifylb.com/?p=ph&id=cx12&v=0");
+  assert.equal(cx.cxProductURL({kind: "ph", id: "cx14", vi: 1}), "https://www.connectifylb.com/?p=ph&id=cx14&v=1");
+  assert.equal(cx.cxProductURL({key: "ph:cx14:1"}), "https://www.connectifylb.com/?p=ph&id=cx14&v=1");
   const stored = cx.cxOrderMessage({
     id: "C-bbbbbbbbbbbbbbbbbb",
     items: [{kind: "ph", id: "cx12", vi: 0, title: "Apple Adapter 25W", detail: "White, 25W", price: 38}],
     form: {name: "Karim", area: "Beirut", address: "Hamra street building 4"}
   }, money, "+961 71 062 768").msg;
-  assert.match(stored, /\*1\. Apple Adapter 25W\*\nWhite, 25W\nPrice: \$38\nhttps:\/\/connectifystore\.vercel\.app\/\?p=ph&id=cx12&v=0\n/);
+  assert.match(stored, /\*1\. Apple Adapter 25W\*\nWhite, 25W\nPrice: \$38\nhttps:\/\/www\.connectifylb\.com\/\?p=ph&id=cx12&v=0\n/);
   assert.match(stored, /Can you confirm the prices and send me real photos\?/);
   const sparse = cx.cxOrderMessage({
     id: "C-cccccccccccccccccc",
@@ -241,8 +242,8 @@ test("order message is a receipt with one exact link under every item", () => {
   assert.equal(sparse.includes("Delivery to"), false);
   assert.equal(sparse.includes("Subtotal:"), false);
   assert.equal(sparse.includes("Price:"), false);
-  assert.match(sparse, /\*1\. Karl Lagerfeld silicone cover\*\nhttps:\/\/connectifystore\.vercel\.app\/\?p=acc&id=a18\n/);
-  assert.match(sparse, /\*ORDER SUMMARY\*\nCash on delivery\n\nCan you confirm the prices and send me real photos\?/);
+  assert.match(sparse, /\*1\. Karl Lagerfeld silicone cover\*\nhttps:\/\/www\.connectifylb\.com\/\?p=acc&id=a18\n/);
+  assert.match(sparse, /\*ORDER SUMMARY\*\nPayment confirmed on WhatsApp\n\nCan you confirm the prices and send me real photos\?/);
   const counted = cx.cxOrderMessage({
     id: "C-dddddddddddddddddd",
     cart: [
@@ -279,7 +280,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
   assert.match(sealed.msg, /Please confirm the order details and prices\.$/);
   assert.equal(sealed.msg.includes("real photos"), false);
   assert.equal(sealed.lead, "Last step: send it to us on WhatsApp (+961 71 062 768). We reply to confirm the prices.");
-  assert.match(sealed.msg, /https:\/\/connectifystore\.vercel\.app\/\?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim/);
+  assert.match(sealed.msg, /https:\/\/www\.connectifylb\.com\/\?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim/);
   assert.match(sealed.msg, /Subtotal: \$1542 \+ delivery/);
 
   const charger = cx.cxOrderMessage({
@@ -289,7 +290,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
   }, money, "+961 71 062 768");
   assert.match(charger.msg, /Please confirm the order details and prices\.$/);
   assert.equal(charger.msg.includes("real photos"), false);
-  assert.match(charger.msg, /Price: \$17\.5\nhttps:\/\/connectifystore\.vercel\.app\/\?p=ph&id=cx14&v=0/);
+  assert.match(charger.msg, /Price: \$17\.5\nhttps:\/\/www\.connectifylb\.com\/\?p=ph&id=cx14&v=0/);
 
   const accessory = cx.cxOrderMessage({
     id: "C-111111111111111111",
@@ -297,7 +298,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
     form: customer
   }, money, "+961 71 062 768");
   assert.equal(accessory.msg.includes("real photos"), false);
-  assert.match(accessory.msg, /https:\/\/connectifystore\.vercel\.app\/\?p=acc&id=a18/);
+  assert.match(accessory.msg, /https:\/\/www\.connectifylb\.com\/\?p=acc&id=a18/);
 
   for (const cond of ["used", "open", "refurb", "likenew"]) {
     const older = cx.cxOrderMessage({
@@ -406,7 +407,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(bubble, /Area: Beirut/);
   assert.match(bubble, /Address: Hamra street building 4/);
   assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut, cash on delivery/);
+  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Samsung Adapter 25W/);
@@ -422,7 +423,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.equal(posted.name, "Karim");
   assert.equal(posted.area, "Beirut");
   assert.equal(posted.address, "Hamra street building 4");
-  assert.equal(posted.pay, "Cash on delivery");
+  assert.equal(posted.pay, "Payment confirmed on WhatsApp");
   assert.equal(posted.items.length, 5);
   const href = await page.evaluate(() => document.querySelector("#waGo").getAttribute("href"));
   assert.equal(new URL(href).searchParams.get("text"), bubble);
@@ -750,7 +751,7 @@ test("every orderable category gets its own link through checkout, including a c
         url = lines[j];
       } else if (lines[j] !== "") chunk.push(lines[j]);
     }
-    assert.match(url, /^https:\/\/connectifystore\.vercel\.app\/\?/, "missing link under " + lines[i]);
+    assert.match(url, /^https:\/\/www\.connectifylb\.com\/\?/, "missing link under " + lines[i]);
     assert.equal(/\s/.test(url), false, url);
     assert.equal(url.includes("%25"), false, url);
     pairs.push({item: chunk.join("\n"), url});
@@ -782,7 +783,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.match(bubble, /Address: Hamra street building 4/);
   assert.match(bubble, /\*ORDER SUMMARY\*/);
   assert.match(bubble, /Subtotal: \$/);
-  assert.match(bubble, /Delivery to Beirut, cash on delivery/);
+  assert.match(bubble, /Delivery to Beirut\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
   assert.match(photoAsk, /Apple Adapter 25W/);
@@ -803,7 +804,7 @@ test("every orderable category gets its own link through checkout, including a c
   await context.close();
 
   for (const pair of pairs) {
-    const local = pair.url.replace("https://connectifystore.vercel.app", origin);
+    const local = pair.url.replace("https://www.connectifylb.com", origin);
     const session = await openPage(local.slice(origin.length), {width: 1280, height: 900}, pair.url.includes("id=nptestone") ? async context => {
       await context.addInitScript(snapshot => localStorage.setItem("connectify-demo-v7", snapshot), storeSnapshot);
     } : null);
@@ -892,7 +893,7 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
   await page.click("#checkout");
   await page.waitForFunction(() => document.querySelector("#waModal").classList.contains("on"), null, {timeout: 20000});
   const bubble = await page.evaluate(() => document.querySelector("#bubble").textContent);
-  assert.match(bubble, /\*1\. Apple Adapter 25W\*\nWhite, 25W\nPrice: \$38\nhttps:\/\/connectifystore\.vercel\.app\/\?p=ph&id=cx12&v=0/);
+  assert.match(bubble, /\*1\. Apple Adapter 25W\*\nWhite, 25W\nPrice: \$38\nhttps:\/\/www\.connectifylb\.com\/\?p=ph&id=cx12&v=0/);
   assert.match(bubble, /Can you confirm the prices and send me real photos\?/);
   assert.equal(bubble.includes("Please confirm the order details and prices."), false);
   assert.equal(codes.length, 2);
@@ -918,16 +919,16 @@ function assertAsk(ask, product) {
   assert.equal(ask.add, "");
   assert.equal(ask.cart, 0);
   assert.match(ask.href, /^https:\/\/wa\.me\/96171062768\?text=/);
-  assert.match(ask.text, /^Hello Connectify! I'd like to ask about availability for: .+\. Could you please confirm availability and price\?\n\nProduct link: https:\/\/connectifystore\.vercel\.app\/\?/);
+  assert.match(ask.text, /^Hello Connectify! I'd like to ask about availability for: .+\. Could you please confirm availability and price\?\n\nProduct link: https:\/\/www\.connectifylb\.com\/\?/);
   assert.equal(ask.text.includes("%0A") || ask.text.includes("%3A") || ask.text.includes("https%3A"), false);
   assert.equal(ask.product, product);
-  assert.equal(new URL(ask.product).origin, "https://connectifystore.vercel.app");
+  assert.equal(new URL(ask.product).origin, "https://www.connectifylb.com");
   const params = new URL(ask.product).searchParams;
   for (const key of params.keys()) assert.ok(["p", "id", "unit", "color", "st", "cond", "sim", "v"].includes(key), key);
 }
 
 test("ask for availability carries the same product link as an order", async () => {
-  const phone = "https://connectifystore.vercel.app/?p=phone&id=17promax&color=Silver&st=1024&cond=new&sim=psim";
+  const phone = "https://www.connectifylb.com/?p=phone&id=17promax&color=Silver&st=1024&cond=new&sim=psim";
   const sold = await openPage("/?p=phone&id=17promax&color=Silver&st=1024&cond=new&sim=psim");
   try {
     await waitReady(sold.page, "iPhone 17 Pro Max");
@@ -936,14 +937,14 @@ test("ask for availability carries the same product link as an order", async () 
     assert.match(ask.text, /iPhone 17 Pro Max, Silver, 1TB, New, Nano-SIM \+ eSIM/);
     await sold.page.click('#pvBody [data-k="cond"][data-v="used"]');
     const used = await readAsk(sold.page);
-    assertAsk(used, "https://connectifystore.vercel.app/?p=phone&id=17promax&color=Silver&st=1024&cond=used&sim=psim");
+    assertAsk(used, "https://www.connectifylb.com/?p=phone&id=17promax&color=Silver&st=1024&cond=used&sim=psim");
     assert.match(used.text, /Silver, 1TB, Used, Nano-SIM \+ eSIM/);
     assertNoOrderWrites(sold);
   } finally {
     await finish(sold);
   }
 
-  const fresh = await openPage(phone.replace("https://connectifystore.vercel.app", ""), {width: 390, height: 844});
+  const fresh = await openPage(phone.replace("https://www.connectifylb.com", ""), {width: 390, height: 844});
   try {
     await waitReady(fresh.page, "iPhone 17 Pro Max");
     const view = await fresh.page.evaluate(readPhone);
@@ -975,7 +976,7 @@ test("ask for availability carries the same product link as an order", async () 
       form: {name: "Karim", area: "Beirut", address: "Hamra street building 4"}
     }, money, WA_SHOW).msg);
     assert.match(order, /\*CONNECTIFY — NEW ORDER\*\nOrder: C-0123456789abcdef01/);
-    assert.match(order, /^https:\/\/connectifystore\.vercel\.app\/\?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim$/m);
+    assert.match(order, /^https:\/\/www\.connectifylb\.com\/\?p=phone&id=17promax&unit=u12&color=Silver&st=256&cond=new&sim=psim$/m);
     assert.equal(order.includes("ask about availability"), false);
     assertNoOrderWrites(available);
   } finally {
@@ -986,7 +987,7 @@ test("ask for availability carries the same product link as an order", async () 
   try {
     await waitReady(blue.page, "iPhone 17 Pro Max");
     const ask = await readAsk(blue.page);
-    assertAsk(ask, "https://connectifystore.vercel.app/?p=phone&id=17promax&color=Deep%20Blue&st=1024&cond=new&sim=psim");
+    assertAsk(ask, "https://www.connectifylb.com/?p=phone&id=17promax&color=Deep%20Blue&st=1024&cond=new&sim=psim");
     assert.match(ask.text, /Deep Blue, 1TB/);
     assert.equal(ask.text.includes("Deep%20Blue, 1TB"), false);
     assertNoOrderWrites(blue);
@@ -995,8 +996,8 @@ test("ask for availability carries the same product link as an order", async () 
   }
 
   const cases = [
-    ["/?p=ph&id=cx2&v=1", "Galaxy Tab A11", "https://connectifystore.vercel.app/?p=ph&id=cx2&v=1", "Silver, 8GB/128GB, New"],
-    ["/?p=ph&id=cx66&v=1", "MagSafe Case", "https://connectifystore.vercel.app/?p=ph&id=cx66&v=1", "Galaxy S26 Ultra"]
+    ["/?p=ph&id=cx2&v=1", "Galaxy Tab A11", "https://www.connectifylb.com/?p=ph&id=cx2&v=1", "Silver, 8GB/128GB, New"],
+    ["/?p=ph&id=cx66&v=1", "MagSafe Case", "https://www.connectifylb.com/?p=ph&id=cx66&v=1", "Galaxy S26 Ultra"]
   ];
   for (const [urlPath, title, product, chip] of cases) {
     const session = await openPage(urlPath);
@@ -1028,7 +1029,7 @@ test("ask for availability carries the same product link as an order", async () 
     await charger.page.click('[data-ph="cx12"]');
     await waitReady(charger.page, "Apple Adapter 25W");
     const ask = await readAsk(charger.page);
-    assertAsk(ask, "https://connectifystore.vercel.app/?p=ph&id=cx12&v=0");
+    assertAsk(ask, "https://www.connectifylb.com/?p=ph&id=cx12&v=0");
     assert.match(ask.text, /Apple Adapter 25W/);
     assert.match(ask.text, /White, 25W/);
     assertNoOrderWrites(charger);
@@ -1055,7 +1056,7 @@ test("ask for availability carries the same product link as an order", async () 
       return link && new URL(link.href).searchParams.get("text").includes("id=cx66&v=1");
     });
     const ask = await readAsk(accessory.page);
-    assertAsk(ask, "https://connectifystore.vercel.app/?p=ph&id=cx66&v=1");
+    assertAsk(ask, "https://www.connectifylb.com/?p=ph&id=cx66&v=1");
     assert.match(ask.text, /Galaxy S26 Ultra/);
     await accessory.page.evaluate(() => {
       DB.accs = DB.accs || [];
@@ -1067,7 +1068,7 @@ test("ask for availability carries the same product link as an order", async () 
       return heading && heading.textContent === "Disney licensed covers" && document.querySelector("#pvAsk");
     });
     const legacy = await readAsk(accessory.page);
-    assertAsk(legacy, "https://connectifystore.vercel.app/?p=acc&id=a22");
+    assertAsk(legacy, "https://www.connectifylb.com/?p=acc&id=a22");
     assert.match(legacy.text, /Disney licensed covers/);
     assertNoOrderWrites(accessory);
   } finally {

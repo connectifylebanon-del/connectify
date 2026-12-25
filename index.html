@@ -1402,6 +1402,7 @@ footer{background:rgba(20,20,20,.72)!important;-webkit-backdrop-filter:blur(10px
 .revsum small{display:block;color:var(--mist);font-size:var(--fz13);margin-top:4px}
 .stars{color:#FFC94D;letter-spacing:2px;font-size:var(--fz21);white-space:nowrap}
 .stars i{font-style:normal;color:rgba(162,162,162,.35)}
+html[data-theme=light] .rev .stars,html[data-theme=light] #revSum .stars{color:#9A6700}   /* the yellow can't be seen on the light page */
 .revform{display:grid;gap:12px;padding:20px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03);max-width:620px}
 .revform label{display:grid;gap:6px;font-size:var(--fz13);color:var(--mist)}
 .revform input:not([type=radio]),.revform textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--ice);font:inherit;font-size:var(--fz21)}
@@ -1420,7 +1421,7 @@ footer{background:rgba(20,20,20,.72)!important;-webkit-backdrop-filter:blur(10px
 .rev{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);display:grid;gap:8px;align-content:start}
 .rev .rh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rev b{font-size:var(--fz21)}
-.rev p{color:#D4D4D4;font-size:var(--fz21);line-height:1.5;overflow-wrap:anywhere}
+.rev p{color:var(--ice);font-size:var(--fz21);line-height:1.5;overflow-wrap:anywhere}
 .rev small{color:var(--mist);font-size:var(--fz13)}
 .rev .vb{color:var(--teal);font-weight:700}
 .revempty{color:var(--mist);font-size:var(--fz21);padding:6px 0}
@@ -2010,8 +2011,6 @@ html:not([data-theme=light]) .lp-trio .lp-acc{background:radial-gradient(70% 55%
 /* trade-in */
 .lp-trade{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(20px,3vw,48px);padding:clamp(36px,4.5vw,72px)}
 .lp-trade .lp-eyebrow{font:600 var(--fz13)/1 var(--lp-font);letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin:0 0 16px}
-.lp-trade .lp-big{color:var(--ice);font:600 var(--fz89)/1 var(--lp-font);letter-spacing:-.03em;margin:6px 0 8px}
-.lp-trade .lp-big small{display:block;font:400 var(--fz21)/1.4 var(--lp-font);letter-spacing:0;color:var(--mist);margin-top:10px}
 .lp-trade .lp-pic{border-radius:16px;overflow:hidden;background:#F6F6F6}
 .lp-trade .lp-pic img{width:100%;height:auto}
 .lp-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
@@ -2140,6 +2139,7 @@ html:not([data-theme=light]) .bp-new{color:#F08A4B}
 .bp-from{font-size:var(--fz21);margin-top:12px!important}
 .bp-ref{font-size:var(--fz13);color:var(--c-mute)}
 .bp-sub{font-size:var(--fz13);color:var(--c-mute);margin-top:6px!important;max-width:52ch}
+.bp-used,.pp-cond{font-size:var(--fz13);color:var(--c-ink);margin-top:6px!important}.bp-used a{color:inherit;text-decoration:underline;text-underline-offset:3px}.bs-cond{margin-bottom:18px}.pp-cond{margin:-16px 0 26px!important}
 .bp-pills{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:24px}
 .bp-pill{background:var(--c-alt);border-radius:999px;padding:9px 16px;font-size:var(--fz13);color:var(--c-ink);text-decoration:none;white-space:nowrap}
 .bp-pill:hover{text-decoration:underline}
@@ -2384,6 +2384,7 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .ck-pop .ck-pic.sm{background:var(--c-alt)}
 .ck-mini b,.ck-pop-i b{display:block;font-size:var(--fz13);font-weight:600;color:var(--c-ink);line-height:1.3}
 .ck-mini small,.ck-pop-i small{display:block;font-size:var(--fz13);color:var(--c-mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-mini .ck-note{white-space:normal;overflow:visible;color:var(--c-ink)}
 .ck-mini em{font-style:normal;font-size:var(--fz13);font-weight:600;color:var(--c-ink);white-space:nowrap}.ck-mini em .ck-q,.ck-mini em .ck-free{font-size:var(--fz13)}
 .ck-side .ck-rows>div{font-size:var(--fz21)}.ck-side .ck-rows .ck-total{font-size:var(--fz21)}
 .ck-edit{margin-top:18px;font-size:var(--fz13)}
@@ -2396,6 +2397,9 @@ html:not([data-theme=light]) .sa-new{color:#F08A4B}
 .ck-main .frow textarea{height:auto;min-height:110px;padding:14px 16px;resize:vertical;line-height:1.45}
 .ck-main .frow input:focus,.ck-main .frow select:focus,.ck-main .frow textarea:focus{outline:2px solid #0071E3;outline-offset:0;border-color:transparent}
 .ck-main .frow [aria-invalid=true]{border-color:#E30000}
+.ck-stop{color:var(--c-ink);font-size:var(--fz13);line-height:1.5}.ck-stop a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ck-sum>.ck-stop{margin-bottom:16px!important}
+#checkout:disabled:not([aria-busy=true]){cursor:not-allowed}
 .ck-main .ferr{color:#E30000;font-weight:400;font-size:var(--fz13)}
 .ck-main .payinfo{margin-top:8px;padding:20px;border-radius:18px;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-mute);font-size:var(--fz21);gap:16px}
 .ck-main .payinfo svg{color:var(--c-ink);width:26px;height:26px}
@@ -2528,6 +2532,7 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 .us-meta{font-size:var(--fz13)}
 .us-facts{font-size:var(--fz13);color:var(--c-mute)}.us-note{font-size:var(--fz13);color:var(--c-acc)}
 .us-price{font-size:var(--fz21);font-weight:700;margin-top:6px!important}
+.us-fault{color:#B3261E;font-size:var(--fz13);font-weight:600;white-space:nowrap}html:not([data-theme=light]) .us-fault{color:#FF9C9C}.us-price .us-fault{margin-left:6px}
 .us-acts{display:grid;gap:8px;margin-top:12px}
 .us-acts .cxb{min-height:42px;font-size:var(--fz13)}
 @media (max-width:1100px){.us-grid{grid-template-columns:repeat(3,1fr)}}
@@ -3290,9 +3295,8 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <div class="lp-card lp-trade">
       <div>
         <p class="lp-eyebrow">Trade-in</p>
-        <h2 class="lp-h2" id="lpTrade" style="font:500 var(--fz34)/1.12 var(--lp-font);letter-spacing:-.015em;margin:0">Your old phone pays for the new one</h2>
-        <p class="lp-big">Up to $900<small>off your new phone, depending on the model and its condition.</small></p>
-        <p>Tell us your phone and its condition, get an offer within minutes, and hand it over when we deliver your new one.</p>
+        <h2 class="lp-h2" id="lpTrade" style="font:500 var(--fz34)/1.12 var(--lp-font);letter-spacing:-.015em;margin:0 0 13px">Your old phone pays for part of the new one</h2>
+        <p>Tell us your phone and its condition, get an estimate, and hand it over when we deliver your new one.</p>
         <div class="lp-row"><a class="lp-btn" id="lpTradeWa" href="https://wa.me/96171062768" target="_blank" rel="noopener">Contact us</a><a class="lp-btn lp-ghost" href="/trade-in">Estimate my phone</a></div>
       </div>
       <div class="lp-pic"><picture><source media="(max-width:760px)" srcset="img/landing/new/trade-1x1.webp" width="1400" height="1400"><img src="img/landing/new/trade-4x5.webp" alt="Two hands holding two iPhones side by side, an old black one and a new burgundy one" width="1280" height="1589" loading="lazy" decoding="async"></picture></div>
@@ -3404,12 +3408,10 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
       <h2>Know exactly what you're getting</h2>
       <p>Pick the condition that fits your budget. Every option is checked and covered by warranty.</p>
     </div>
-    <div class="ladder five">
-      <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>New</h3><p>Sealed in the box, official warranty.</p></div>
+    <div class="ladder" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Brand new</h3><p>Sealed in the box.</p></div>
       <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><h3>Open box</h3><p>Opened, barely used, full accessories.</p></div>
-      <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><h3>Used, like new</h3><p>No visible marks. Battery health shown.</p></div>
-      <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><h3>Used</h3><p>Light signs of use, fully working.</p></div>
-      <div class="rung"><div class="meter"><i class="on"></i><i></i><i></i><i></i><i></i></div><h3>Refurbished</h3><p>Professionally restored, authentic parts.</p></div>
+      <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><h3>Used</h3><p>Light signs of use, fully working.</p></div>
     </div>
   </div>
 </section>
@@ -3541,7 +3543,8 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
     <p class="totnote" id="pendNote" hidden></p>
     <button type="button" class="btn btn-ghost" id="pendUse" hidden>Use saved order</button>
     <button type="button" class="linkbtn" id="pendDiscard" hidden>Discard unfinished order</button>
-    <button class="btn btn-main" type="submit" id="checkout">Place order</button>
+    <p class="ck-stop" id="ckStop" role="status" hidden></p>
+    <button class="btn btn-main" type="submit" id="checkout" aria-describedby="ckStop">Place order</button>
   </form>
 </aside>
 
@@ -3865,7 +3868,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=35dfeed98e"></script>
+<script src="js/catalog.js?v=6db7d805a8"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -3974,8 +3977,12 @@ const COL={
 };
 const ST={a:[64,128,256],b:[128,256,512],c:[128,256,512,1024],d:[64,256,512],e:[256,512],f:[256,512,1024],g:[256,512,1024,2048]};
 const SIMS={psim:{label:"Nano-SIM + eSIM",tip:"Your physical SIM card plus an eSIM"},esim:{label:"eSIM only",tip:"No SIM tray, runs two eSIMs (US version)"},dual:{label:"Dual nano-SIM",tip:"Two physical SIM cards (Hong Kong / China version)"}};
-const CONDS={new:{label:"New",tip:"Sealed in the box"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"}};
-const CK=Object.keys(CONDS);
+const CONDS={new:{label:"Brand new",tip:"Sealed in the box"},open:{label:"Open box",tip:"Opened, barely used, full accessories"},likenew:{label:"Used, like new",tip:"No visible marks, battery health shown"},used:{label:"Used",tip:"Light signs of use, fully working"},refurb:{label:"Refurbished",tip:"Professionally restored, authentic parts"},ask:{label:"Ask us about condition",tip:"Message us on WhatsApp and we'll tell you its exact condition"}};
+/* the three conditions we sell phones in. The other two names stay readable for anything saved with them before */
+const CK=["new","open","used"],COND_ASK=CONDS.ask.label;
+/* "ask" = nobody has told us the condition yet (a stock import row with no condition). Such a phone is never called
+   brand new or used, never gives a price and never goes in the bag. Staff can pick it, or change it, in the admin */
+const condOpts=sel=>[...CK,"ask"].concat(CONDS[sel]&&sel!="ask"&&!CK.includes(sel)?[sel]:[]);
 const fmtGB=g=>g>=1024?(g/1024)+"TB":g+"GB";
 
 const M=(id,name,year,o)=>Object.assign({id,name,year},o);
@@ -9449,7 +9456,20 @@ const qtyOf=m=>unitsFor(m).reduce((s,u)=>s+u.qty,0);
 function status(m){const n=stockColors(m).length;return n?{k:"ok",t:"In stock",n}:m.avail?{k:"soon",avail:true,t:"Available now",n:0}:m.soon?{k:"soon",t:"Coming soon",n:0}:{k:"na",t:"Unavailable",n:0}}
 const pill=s=>`<span class="spill ${s.k}${s.avail?" avail":""}">${s.t}</span>`;   // "avail": on sale now with no units listed yet (shown green)
 const cardPill=s=>s.k=="soon"?pill(s):"";   // no customer stock badges; "Coming soon" is a launch note, not a quantity
-const matchUnits=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
+/* a phone whose note says something is broken now ("Screen is broken"). A part that was replaced is not a fault.
+   These are sold on WhatsApp only: never in the bag, never in a "from" price */
+const unitFault=u=>{const s=String(u&&u.note||"").split(/[.;,]/).find(x=>/\b(broken|cracked|shattered|smashed|damaged|faulty)\b/i.test(x)&&!/\b(no|not|never|without|replaced|repaired|fixed)\b/i.test(x));
+  return !s?"":/screen|display|lcd/i.test(s)?"Broken screen":"Damaged"};
+const sameUnit=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
+const matchUnits=(m,s)=>sameUnit(m,s).filter(u=>u.cond!="ask"&&!unitFault(u));
+const faultyUnit=(m,s)=>comboOK(m,s)?null:sameUnit(m,s).find(unitFault)||null;
+/* the phone in this bag row, when it can only be sold on WhatsApp */
+function cartFault(it){if(!it||it.kind!="phone")return null;const u=it.unit&&DB.units.find(x=>x.id==it.unit);if(u)return unitFault(u)?u:null;
+  const k=String(it.key||"").split("|"),m=k.length>=5&&modelById(k[0]);return m?faultyUnit(m,{color:k[1],st:k[2],cond:k[3],sim:k[4]}):null}
+/* the WhatsApp message about one exact phone with a fault */
+function faultAsk(m,u){const url="https://www.connectifylb.com/?"+Object.entries({p:"phone",id:m.id,unit:u.id,color:u.c,st:u.st,cond:u.cond,sim:u.sim}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+  return `Hello Connectify! I'd like to ask about this exact phone: ${joinAsk(phoneAskParts(m,{color:u.c,st:u.st,cond:u.cond,sim:u.sim}))}.\nCondition: ${unitFault(u)}.${u.p>0?`\nPrice on your site: ${fmt$(u.p)}.`:""}\n\nProduct link: ${url}`}
+const faultTag=u=>unitFault(u)?` <span class="us-fault">${unitFault(u)}</span>`:"";
 const comboOK=(m,s)=>matchUnits(m,s).length>0;
 const bestUnit=(m,s)=>matchUnits(m,s).sort((a,b)=>b.photos.length-a.photos.length||b.bat-a.bat)[0];
 const showColor=m=>(stockColors(m)[0]||m.colors[0]);
@@ -9528,7 +9548,7 @@ $("hints").innerHTML=["18 Pro Max","17 Pro","S26 Ultra","Z Flip8"].map(h=>`<butt
 /* ================= launch cards ================= */
 function renderLaunch(){
   /* only phones you can actually buy: the owner's picks that are in stock, topped up with the newest phones in stock */
-  const ok=m=>m&&status(m).k=="ok",picks=DB.content.launch.map(modelById).filter(ok);
+  const ok=m=>m&&unitsFor(m).some(u=>u.cond!="ask"),picks=DB.content.launch.map(modelById).filter(ok);
   allModels().filter(ok).sort((a,b)=>b.year-a.year||unitsFor(b).length-unitsFor(a).length).forEach(m=>{if(picks.length<4&&!picks.includes(m))picks.push(m)});
   $("lineup").innerHTML=picks.slice(0,4).map(m=>{const s=status(m),pr=unitPrice(DB.units.filter(u=>u.m==m.id)),cin=m.colors.filter(([c])=>colorOK(m,c));
     return `<article class="model" data-id="${m.id}" tabindex="0" aria-label="${esc(m.name)}">
@@ -9559,7 +9579,19 @@ const otherSeries=()=>{const L=new Map(allModels().filter(m=>phoneTab(m)=="other
 const REFCF={new:{new:1,open:.95,likenew:.9,used:.82,refurb:.85},open:{new:1.05,open:1,likenew:.94,used:.86,refurb:.88}};
 function refPrice(m,st,cond,col){const r=(window.CX_MREF||{})[m.id];if(!r||r.p[st]==null)return null;const base=(col&&r.c&&r.c[col]&&r.c[col][st])||r.p[st];return Math.round(base*((REFCF[r.b]||{})[cond]||1))}
 function refFrom(m){const r=(window.CX_MREF||{})[m.id];return r?Math.min(...Object.values(r.p)):null}
-const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0).map(u=>u.p);return ps.length?Math.min(...ps):null};
+const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&u.cond!="ask"&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
+/* what the search can offer for one phone model, each with the address that opens exactly that phone at that price:
+   brand new (or, when we have none new, the phone's page with "Ask us about condition" and no price), then open box, then used.
+   A phone with a fault is never one of them */
+function phoneOffers(m,color){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  const row=(cond,x,url,many)=>out.push({note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
+  const many=us=>new Set(us.map(u=>u.p)).size>1,buy=x=>slug+"?"+new URLSearchParams(Object.assign({color:x.c,st:x.st},x.sim?{sim:x.sim}:{}));
+  const nw=of("new");
+  if(nw.length)row(CONDS.new.label,nw[0],buy(nw[0]),many(nw));
+  else out.push({note:[COND_ASK,color].filter(Boolean).join(" · "),p:null,from:false,url:slug+(color?"?color="+encodeURIComponent(color):"")});
+  ["open","used"].forEach(k=>{const us=of(k);if(us.length)row(CONDS[k].label,us[0],`/used-${b}?unit=${encodeURIComponent(us[0].id)}`,many(us))});
+  return out}
 function renderSeries(){$("series").innerHTML=(shop.cat=="other"?otherSeries():shop.cat=="samsung"?SSERIES:SERIES).map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==shop.series}">${l}</button>`).join("")}
 renderSeries();
 $("series").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("series").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));shop.series=b.dataset.v;renderGrid()});
@@ -9574,7 +9606,7 @@ $("fitSel").innerHTML=fitOptions("");
 $("fitSel").onchange=e=>{shop.fit=e.target.value;shop.limit=24;renderGrid()};
 $("more").onclick=()=>{shop.limit+=24;renderGrid()};
 function phoneCard(m,i){const s=status(m);
-  const pr=s.k=="ok"?(unitPrice(DB.units.filter(u=>u.m==m.id))||refFrom(m)):null;
+  const pr=unitsFor(m).some(u=>u.cond!="ask")?(unitPrice(DB.units.filter(u=>u.m==m.id))||refFrom(m)):null;
   return `<article class="card pcard ${s.k=="ok"?"":"na"}" data-id="${m.id}" tabindex="0" style="animation-delay:${(i%8)*50}ms" aria-label="${esc(m.name)}">
   <div class="art">${cardPill(s)}${badgeHTML(m.id)}${mSVG(m)}</div>
   <div class="info"><h3>${esc(m.name)}</h3><div class="meta">${m.year}, ${esc(m.chip)}, ${m.size}"</div>
@@ -9726,7 +9758,7 @@ function availInquiry(parts, item){
   const text=availText(parts);
   let url="";
   try{if(typeof cxProductURL==="function")url=cxProductURL(item)||""}catch(e){url=""}
-  if(!/^https:\/\/connectifystore\.vercel\.app\/\?p=(?:phone|ph|acc)&/.test(url)||/\s/.test(url))return text;
+  if(!/^https:\/\/www\.connectifylb\.com\/\?p=(?:phone|ph|acc)&/.test(url)||/\s/.test(url))return text;
   return text+"\n\nProduct link: "+url;
 }
 function phoneAskItem(){
@@ -9736,16 +9768,16 @@ function phoneAskItem(){
   return {kind:"phone",id:m.id,key,unit:unit&&unit.id||""};
 }
 const photoText=parts=>`Hello Connectify! I'd like real photos of: ${joinAsk(parts)}. Could you please send photos of this exact one?`;
-function withCond(parts,cond){const lab=cond&&CONDS[cond]&&CONDS[cond].label;if(!lab)return parts;
-  if(parts.join(" ").toLowerCase().includes(lab.toLowerCase()))return parts;return parts.concat(lab)}
+function withCond(parts,cond){const lab=cond&&cond!="ask"&&CONDS[cond]&&CONDS[cond].label;if(!lab)return parts;
+  const said=parts.join(" ");if(said.toLowerCase().includes(lab.toLowerCase())||cond=="new"&&/\bnew\b/i.test(said))return parts;return parts.concat(lab)}
 function phoneAskParts(m,s){const parts=[];if(m&&m.name)parts.push(m.name);if(s.color)parts.push(s.color);if(s.st)parts.push(fmtGB(s.st));
-  if(s.cond&&CONDS[s.cond])parts.push(CONDS[s.cond].label);if(s.sim&&SIMS[s.sim])parts.push(SIMS[s.sim].label);return parts}
+  if(s.cond&&s.cond!="ask"&&CONDS[s.cond])parts.push(CONDS[s.cond].label);if(s.sim&&SIMS[s.sim])parts.push(SIMS[s.sim].label);return parts}
 /* exact checked-in unit still in the shop (quantity above zero). A sold or never-stocked combo is not photographable. */
 function showPhoneRealPhotos(m,s){if(!m||!PHOTO_CONDS[s.cond])return false;
   return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0)}
 function phoneActsHTML(){const m=pvs.m;if(!m)return"";
-  const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs);
-  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
+  const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs),bad=faultyUnit(m,pvs);
+  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${bad?waURL(faultAsk(m,bad)):waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}${bad?"Ask about this phone":"Ask for availability"}</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
 function bindPhoneAdd(){const a=$("pvAdd");if(!a)return;a.onclick=()=>{
   const m=pvs.m;if(!m||!comboOK(m,pvs)){renderPV();return}
   const unit=bestUnit(m,pvs);if(!unit||!(unit.qty>0)){renderPV();return}
@@ -9757,7 +9789,7 @@ function bindPhoneAdd(){const a=$("pvAdd");if(!a)return;a.onclick=()=>{
   renderCart();closeModals();openCart(true)}}
 function refreshPhoneCTA(){const box=document.querySelector("#pvBody .pvacts");if(!box||!pvs.m||PV_KIND!="phone")return;box.innerHTML=phoneActsHTML();bindPhoneAdd()}
 function renderPV(){
-  const m=pvs.m,ok=comboOK(m,pvs),s=status(m),u=ok?bestUnit(m,pvs):null;
+  const m=pvs.m,bad=faultyUnit(m,pvs),ok=comboOK(m,pvs),s=status(m),u=ok?bestUnit(m,pvs):bad;
   const test=(k,v)=>comboOK(m,Object.assign({},pvs,{[k]:v}));
   const desc=`${m.name}, ${fmtGB(pvs.st)}, ${pvs.color}, ${CONDS[pvs.cond].label}, ${SIMS[pvs.sim].label}`;
   $("pvBody").innerHTML=`
@@ -9766,16 +9798,16 @@ function renderPV(){
   <div class="opt"><h4>Color <span>${esc(pvs.color)}</span></h4>
     <div class="sws">${m.colors.map(([c,h])=>`<button class="sw2 ${colorOK(m,c)?"":"na"}" data-k="color" data-v="${esc(c)}" style="background:${h}" aria-pressed="${c==pvs.color}" aria-label="${esc(c)}" title="${esc(c)}"></button>`).join("")}</div></div>
   <div class="opt"><h4>Storage</h4><div class="chips2">${chipsHTML("st",m.st,fmtGB,v=>test("st",v))}</div></div>
-  <div class="opt"><h4>Condition</h4><div class="chips2">${chipsHTML("cond",CK,v=>CONDS[v].label,v=>test("cond",v))}</div><div class="tip">${CONDS[pvs.cond].tip}</div></div>
+  <div class="opt"><h4>Condition</h4><div class="chips2">${chipsHTML("cond",CK,v=>CONDS[v].label,v=>test("cond",v))}</div><div class="tip">${bad?unitFault(bad):pvs.cond=="new"&&!ok?COND_ASK:CONDS[pvs.cond].tip}</div></div>
   <div class="opt"><h4>SIM</h4><div class="chips2">${chipsHTML("sim",m.sims,v=>SIMS[v].label,v=>test("sim",v))}</div><div class="tip">${SIMS[pvs.sim].tip}</div></div>
   <div class="verdict" aria-live="polite">
-    ${ok&&u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
+    ${u&&u.p>0?`<div class="pvprice"><b>$${u.p}</b>${faultTag(u)}${u.cp>u.p?`<s>$${u.cp}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
     ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>$${refPrice(m,pvs.st,pvs.cond,pvs.color)}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
   </div>
   <div class="pvacts">${phoneActsHTML()}</div>
-  ${infoBlocks(pvs.cond,true)}
+  ${infoBlocks(pvs.cond,true,ok||pvs.cond!="new"&&pvs.cond!="ask")}
   ${fitsStrip(m)}
   <div class="specs-title">Specs</div>
   <div class="specs">
@@ -9900,7 +9932,7 @@ function cxRunLive(kind){
 }
 onSubmit("dfoot",e=>{e.preventDefault();
   if(cxRunLive("order"))return;
-  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Cash on delivery",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
+  const name=$("oName").value.trim(),phone=$("oPhone").value.replace(/[^\d]/g,""),area=$("oArea").value,pay="Payment confirmed on WhatsApp",address=$("oAddr").value.trim().replace(/\s+\n/g,"\n").slice(0,300);
   fieldErr("oName",name?"":"Add your name so we know who to call");
   fieldErr("oPhone",phone.length>=7?"":"Add a Lebanese number, like 70 123 456");
   fieldErr("oArea",area?"":"Pick your area so we can plan delivery");
@@ -9934,12 +9966,14 @@ function tradeStorage(keepSt){const m=modelById($("tModel").value);if(!m){$("tSt
   $("tSt").innerHTML=m.st.map(s=>`<button type="button" data-v="${s}" aria-pressed="${s==k}">${fmtGB(s)}</button>`).join("");
   $("tSt").style.gridTemplateColumns=`repeat(${m.st.length},1fr)`;tradeCalc()}
 const tPick=id=>document.querySelector(`#${id} [aria-pressed=true]`);
+/* one formula for every trade-in figure on the site: what we pay for this phone, storage, condition and battery */
+function tradeQuote(id,st,cd,bat){const v=(((DB.trade||{})[id]||{})[st]||0)*(+cd)*(+bat);return v?{lo:round5(v*.95),hi:round5(v*1.03)}:null}
 function tradeCalc(){
   const m=modelById($("tModel").value),ps=tPick("tSt"),pc=tPick("tCd"),pb=tPick("tBat");
   if(!m||!ps||!pc||!pb){$("tOut").textContent="Ask us";return}
   const s=+ps.dataset.v,c=+pc.dataset.v,b=+pb.dataset.v;
-  const base=(DB.trade[m.id]||{})[s]||0,v=base*c*b;
-  $("tOut").textContent=v?`${fmt$(round5(v*.95))} – ${fmt$(round5(v*1.03))}`:"Ask us";
+  const q=tradeQuote(m.id,s,c,b);
+  $("tOut").textContent=q?`${fmt$(q.lo)} – ${fmt$(q.hi)}`:"Ask us";
 }
 $("tModel").onchange=()=>{TRADE_PICK.m=$("tModel").value;TRADE_PICK.st="";tradeStorage()};
 $("tSt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)TRADE_PICK.st=b.dataset.v});
@@ -9960,9 +9994,9 @@ onSubmit("tReq",e=>{e.preventDefault();
 const IC={truck:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>`,
   card:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
   shield:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`};
-function infoBlocks(cond,phone){const I=DB.content.info;
+function infoBlocks(cond,phone,sure){const I=DB.content.info;
   return `<div class="pvinfo">
-  ${phone?`<details open><summary>What's in the box</summary><div class="specs"><div><span>In the box</span><b>${esc(I.box[cond])}</b></div></div></details>`:""}
+  ${phone?`<details open><summary>What's in the box</summary><div class="specs"><div><span>In the box</span><b>${sure?esc(I.box[cond]):"Confirmed on WhatsApp"}</b></div></div></details>`:""}
   ${phone&&cond!="new"?`<details><summary>What we check before selling</summary><ul class="checks">${I.checks.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></details>`:""}
   <details><summary>Delivery and payment</summary><div class="specs">
     <div><span>Beirut</span><b>${esc(I.beirut)}</b></div><div><span>Other areas</span><b>${esc(I.other)}</b></div>
@@ -9976,7 +10010,7 @@ function fitsStrip(m){
 const BYPHONE=["18promax","18pro","17promax","17pro","air","17","16promax","16pro","16","15promax","15pro","15","s26ultra","s25ultra"];
 function renderInfo(){const I=DB.content.info;
   if($("dInfo"))$("dInfo").innerHTML=`
-    <div class="dcard">${IC.truck}<h3>Delivery all over Lebanon</h3><ul><li><span>Beirut</span><b>${esc(I.beirut)}</b></li><li><span>Other areas</span><b>${esc(I.other)}</b></li><li><span>Delivery fee</span><b>${esc(I.fee)}</b></li><li><span>Days</span><b>7 days a week</b></li></ul></div>
+    <div class="dcard">${IC.truck}<h3>Delivery all over Lebanon</h3><ul><li><span>Beirut</span><b>${esc(I.beirut)}</b></li><li><span>Other areas</span><b>${esc(I.other)}</b></li><li><span>Delivery fee</span><b>${esc(I.fee)}</b></li><li><span>Days</span><b>7 days a week</b></li><li><span>Payment</span><b>Confirmed on WhatsApp</b></li></ul></div>
     ${payList().length?`<div class="dcard">${IC.card}<h3>Pay your way</h3><div class="paychips">${payList().map(p=>`<span>${esc(p)}</span>`).join("")}</div><p>No account needed to order.</p></div>`:""}`;
   const br=I.brands.split(",").map(x=>x.trim()).filter(Boolean);
   if($("brands"))$("brands").innerHTML=br.map(b=>`<span>${esc(b)}</span>`).join("");
@@ -10448,10 +10482,8 @@ $("pvBody").addEventListener("click",e=>{const c=e.target.closest("[data-pc]");i
   if(phVarIdx(pvp.p,pvp.sel)<0){const j=pvp.p.vars.findIndex(v=>(v.t||"").split(" / ")[k]==b.dataset.v);if(j>=0)pvp.sel=(pvp.p.vars[j].t||"").split(" / ")}
   const y=$("pvBody").scrollTop;renderPH(true);$("pvBody").scrollTop=y},true);
 function cxListedCond(variant,desc){
-  const fromVariant=condScan(variant);
-  if(fromVariant)return fromVariant;
-  const field=(String(desc||"").match(/condition:\s*([^\n.]+)/i)||[])[1]||"";
-  return condScan(field)||"";
+  const fromVariant=condScan(variant),field=condScan((String(desc||"").match(/condition:\s*([^\n.]+)/i)||[])[1]||"");
+  return fromVariant&&field&&fromVariant!==field?"":fromVariant||field||"";   // two different answers = not clear
 }
 function addPH(p,vi){const v=phV(p,vi),key="ph:"+p.id+":"+vi;if(!p||cartHas(key)||!v.ok||phHidden(p))return;
   const mi=isMix(p)?famPics(p,optFam(v.t),v.t)[0]:null;   // a Galaxy option of a mixed product never carries the iPhone photo
@@ -10497,7 +10529,7 @@ function giftNewModels(){
   const apple=(window.CX_NEW_IPHONES||[]).map(id=>all.find(m=>m.id==id)).filter(Boolean);
   const gal=all.filter(m=>/^galaxy/i.test(m.name)&&!m.custom),yr=Math.max(0,...gal.map(m=>m.year||0));
   return apple.concat(gal.filter(m=>m.year==yr))}
-function giftNewPrice(m,st,c){const us=(typeof DB!="undefined"&&DB.units||[]).filter(u=>u.m==m.id&&u.cond=="new"&&u.qty>0&&u.st==st&&u.c==c&&u.p>0);   // same rule as the phone pages
+function giftNewPrice(m,st,c){const us=(typeof DB!="undefined"&&DB.units||[]).filter(u=>u.m==m.id&&u.cond=="new"&&u.qty>0&&!unitFault(u)&&u.st==st&&u.c==c&&u.p>0);   // same rule as the phone pages
   if(us.length)return{p:Math.min(...us.map(u=>u.p)),stock:true};const r=typeof refPrice=="function"?refPrice(m,st,"new",c):null;return r?{p:r,stock:false}:null}
 function giftPhones(){
   const ms=giftNewModels();
@@ -10520,7 +10552,7 @@ function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
   if(GB.eco=="used"){   // used phones: one card per phone we have, newest models first; asked about on WhatsApp, never put in the box
     const all=typeof allModelsRaw=="function"?allModelsRaw():[],at=id=>{const i=all.findIndex(m=>m.id==id);return i<0?999:i};
-    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
+    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.cond!="ask"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
       .map(u=>({used:u,m:modelById(u.m)}))
       .filter(x=>!words.length||words.every(w=>(x.m.name+" "+x.used.c+" "+fmtGB(x.used.st)).toLowerCase().includes(w)))
       .sort((a,b)=>at(a.m.id)-at(b.m.id)||(a.used.p||0)-(b.used.p||0))}
@@ -10586,9 +10618,9 @@ function gbCheckout(fw,cd){
     detail:["Wrapped in the Connectify gift box"].concat(forWho?["For: "+forWho]:[]).concat(card?["Card: “"+card+"”"]:[]).join(" · "),price:0});
   GB.sel.forEach(s=>{const v=phV(s.p,s.vi);if(!v.ok||!(v.p>0))return;
     if(s.p.gph){const m=s.p.m,o=s.p.vars[s.vi],u=(DB.units||[]).filter(x=>x.m==m.id&&x.cond=="new"&&x.qty>0&&x.st==o.st&&x.c==o.c&&x.p>0).sort((a,b)=>a.p-b.p)[0],sim=u?u.sim:(m.sims||[])[0];   // a new phone; that exact unit when we have one
-      const key=`${m.id}|${o.c}|${o.st}|new|${sim}`,at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
-      const row={key,kind:"phone",id:m.id,price:v.p,title:m.name,hex:hexOf(m,o.c),detail:GB_PREFIX+`${fmtGB(o.st)}, ${o.c}, ${CONDS.new.label}${sim&&SIMS[sim]?", "+SIMS[sim].label:""}`,cond:"new",gift:true};
-      if(u)row.unit=u.id;cart.push(row);return}
+      const key=`${m.id}|${o.c}|${o.st}|${u?"new":"ask"}|${sim}`,at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
+      const row={key,kind:"phone",id:m.id,price:v.p,title:m.name,hex:hexOf(m,o.c),detail:GB_PREFIX+`${fmtGB(o.st)}, ${o.c}, ${u?CONDS.new.label:COND_ASK}${sim&&SIMS[sim]?", "+SIMS[sim].label:""}`,gift:true};
+      if(u){row.unit=u.id;row.cond="new"}cart.push(row);return}
     const key=gbKey(s.p,s.vi),at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
     const row={key,kind:"ph",id:s.p.id,vi:s.vi,title:s.p.name,detail:GB_PREFIX+(v.t||s.p.brand),price:v.p,img:phImg(hasImg(v.img)?v.img:s.p.imgs[0],160),dept:s.p.dept,gift:true};
     const listed=cxListedCond(v.t,((phO(s.p.id)||{}).desc??s.p.desc)||"");if(CONDS[listed])row.cond=listed;cart.push(row)});
@@ -10755,7 +10787,7 @@ bar.addEventListener("mouseleave",()=>{suppress=false;hideT=setTimeout(closeMega
 mega.addEventListener("mouseleave",()=>{suppress=false});
 addEventListener("scrollend",()=>{if(!bar.matches(":hover"))suppress=false});
 mega.addEventListener("mouseenter",()=>clearTimeout(hideT));mega.addEventListener("mouseleave",()=>{hideT=setTimeout(closeMega,220)});
-bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx===i)closeMega();else openMega(i,b);return}
+bar.addEventListener("click",e=>{const b=e.target.closest("[data-gi]");if(b){suppress=false;const i=+b.dataset.gi;if(openIdx!==i)openMega(i,b);else if(!e.detail)closeMega();else clearTimeout(hideT);return}   // a click never closes the menu the mouse just opened; from the keyboard, Enter still opens and closes it
   const f=e.target.closest("[data-fi]");if(f)flat(FLAT[+f.dataset.fi])});
 function flat(x){if(x.href){closeMega();closeDrawer();const el=document.querySelector(x.href);if(el)el.scrollIntoView({behavior:"smooth"});return}go(x.cat,null,x.sort)}
 mega.addEventListener("click",e=>{const k=e.target.closest("[data-pick]");if(k){pickAcc(k.dataset.pick);return}
@@ -10878,8 +10910,8 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
     if(!r){hide();return}
     let h="";
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
-    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.map(p=>{rows.push({k:"phone",p});const st=status(p.m),pr=unitPrice(DB.units.filter(u=>u.m==p.m.id));
-      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(brandName(brandOf(p.m)))}${p.colorHit?" · "+esc(p.colorHit[0]):""}${st.k=="soon"?" · "+esc(st.t):""}</small></span>${st.k=="ok"&&pr?`<span class="hspr">from ${money(pr)}</span>`:""}</button>`}).join("")}
+    if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0]).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
+      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(o.note)}</small></span>${o.p?`<span class="hspr">${(o.from?"from ":"")+fmt$(o.p)}</span>`:""}</button>`}).join("")}
     const qf=optFam(q);
     if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x,f:qf});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
@@ -10899,7 +10931,8 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   function hide(){res.hidden=true;inp.setAttribute("aria-expanded","false")}
   function closeAll(){hide();inp.blur();if(onClose)onClose()}
   function choose(i){const r=rows[i];if(!r)return;const q=inp.value.trim();closeAll();inp.value="";
-    if(r.k=="phone")cxOpenPhonePage(r.p.m.id,r.p.colorHit?r.p.colorHit[0]:null);
+    if(r.k=="phone"&&typeof cxNav=="function")cxNav(r.o.url);
+    else if(r.k=="phone")cxOpenPhonePage(r.p.m.id,r.p.colorHit?r.p.colorHit[0]:null);
     else if(r.k=="ph")openPH(r.x.id,undefined,r.f);
     else if(r.k=="cat")menuGo(r.c.cat,r.c.sub||null);
     else if(r.k=="all"){menuGo("all");$("q").value=q;shop.q=q;shop.limit=24;renderGrid(true)}}
@@ -11092,7 +11125,7 @@ function colorBlock(m,c,h){
     ${us.map(u=>`<div class="unit" data-u="${u.id}">
       <div class="ufields">
         <label><span>Storage</span><select data-f="st">${opt(m.st,fmtGB,u.st)}</select></label>
-        <label><span>Condition</span><select data-f="cond">${opt(CK,v=>CONDS[v].label,u.cond)}</select></label>
+        <label><span>Condition</span><select data-f="cond">${opt(condOpts(u.cond),v=>CONDS[v].label,u.cond)}</select></label>
         <label><span>SIM</span><select data-f="sim">${opt(m.sims,v=>SIMS[v].label,u.sim)}</select></label>
         <label><span>Battery</span><span class="tin"><input type="number" min="0" max="100" data-f="bat" value="${u.bat||""}" placeholder="?" aria-label="Battery health">%</span></label>
         <label><span>Price</span><span class="tin">$<input type="number" min="0" step="1" data-f="p" value="${u.p||""}" placeholder="ask" aria-label="Price"></span></label>
@@ -11146,7 +11179,7 @@ function ciFill(){const m=modelById($("ciModel").value);
   $("ciSt").innerHTML=m.st.map(v=>`<option value="${v}">${fmtGB(v)}</option>`).join("");
   $("ciSim").innerHTML=m.sims.map(v=>`<option value="${v}">${SIMS[v].label}</option>`).join("");
   $("ciCond").innerHTML=CK.map(v=>`<option value="${v}">${CONDS[v].label}</option>`).join("");
-  $("ciCond").value=m.year>=2025?"new":"likenew";ciPrev()}
+  $("ciCond").value=m.year>=2025?"new":"used";ciPrev()}
 function ciPrev(){const m=modelById($("ciModel").value),c=$("ciColor").value,cond=$("ciCond").value;
   $("ciBat").disabled=cond=="new";if(cond=="new")$("ciBat").value=100;
   $("ciPrev").innerHTML=`<span class="mini big">${mSVG(m,hexOf(m,c))}</span><span><b>${esc(m.name)}</b>${fmtGB(+$("ciSt").value)}, ${esc(c)}, ${CONDS[cond].label}</span>`}
@@ -11187,7 +11220,7 @@ function renderAcc(){
       <input type="text" data-af="name" value="${esc(x.name)}" aria-label="Name" maxlength="60">
       <input type="text" data-af="spec" value="${esc(x.spec)}" aria-label="Description" maxlength="80" placeholder="Short description">
       <div class="acrow2"><select data-af="cat" aria-label="Category">${Object.entries(ACC_CATS).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select>
-        <select data-af="cond" aria-label="Condition">${CK.map(k=>`<option value="${k}" ${k==x.cond?"selected":""}>${CONDS[k].label}</option>`).join("")}</select>
+        <select data-af="cond" aria-label="Condition">${condOpts(x.cond).map(k=>`<option value="${k}" ${k==x.cond?"selected":""}>${CONDS[k].label}</option>`).join("")}</select>
         <select data-abadge aria-label="Badge"><option value="">No badge</option>${Object.entries(BADGES).map(([k,l])=>`<option value="${k}" ${badgeOf(x.id)==k?"selected":""}>${l}</option>`).join("")}</select>
         <span class="cstate ${x.qty?"on":"off"}">${x.qty?x.qty+" in stock":"Unavailable"}</span></div>
       ${FIT_CATS.includes(x.cat)?`<details class="fitsed" ${adm.fitOpen==x.id?"open":""}><summary>${esc(fitsLabel(x))} <span>Edit</span></summary>
@@ -11337,7 +11370,10 @@ function parseCSV(t){const rows=[];let row=[],cell="",q=false;t=t.replace(/^﻿/
 async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(await file.text());await loadXLSX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
-const impCond=v=>{v=lc(v);if(!v)return"new";if(/refurb/.test(v))return"refurb";if(/open/.test(v))return"open";if(/like/.test(v))return"likenew";if(/used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/open/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* the same condition, with the two older names counted as used */
+const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
   if(/charg|cable|power|bank|adapter|plug|magsafe/.test(v))return"power";if(/hold|stand|mount|grip/.test(v))return"holder";if(/ipad|tablet/.test(v))return"ipad";
   if(/watch|airpod|pods|earbud|headphone|buds|max/.test(v))return"wear";return null};
@@ -11372,22 +11408,23 @@ function buildImport(rows){
     }else{
       if(!cat)return why(`Couldn't tell what “${model}” is. Fill the Type column (phone, cover, charger, holder, watch, iPad)`);
       const spec=[get(r,"color"),get(r,"storage")].filter(Boolean).join(", ");
-      const ex=DB.accs.find(a=>lc(a.name)==lc(model)&&lc(a.spec)==lc(spec));if(!ex)out.newAccs++;
+      const ex=DB.accs.find(a=>lc(a.name)==lc(model)&&lc(a.spec)==lc(spec)&&impSame(a.cond,cond));if(!ex)out.newAccs++;
       out.accs.push({cat,name:model,spec,cond,qty,note:get(r,"note"),ex:ex&&ex.id});out.pieces+=qty;
     }});
   return out}
 function renderImport(){const P=$("impPanel"),I=IMP;if(!I){P.hidden=true;return}P.hidden=false;
   if(I.err){P.innerHTML=`<div class="imphead"><h3>Import</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div><p class="imperr">${esc(I.err)}</p>`;return}
-  const pp=I.phones.reduce((s,x)=>s+x.qty,0),ap=I.accs.reduce((s,x)=>s+x.qty,0);
+  const pp=I.phones.reduce((s,x)=>s+x.qty,0),ap=I.accs.reduce((s,x)=>s+x.qty,0),na=[...I.phones,...I.accs].filter(x=>x.cond=="ask").length;
   P.innerHTML=`<div class="imphead"><h3>Ready to import “${esc(I.file)}”</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div>
     <div class="impstats"><div><b>${I.phones.length}</b><span>phone rows, ${pp} pieces</span></div><div><b>${I.accs.length}</b><span>accessory rows, ${ap} pieces${I.newAccs?`, ${I.newAccs} new products`:""}</span></div><div class="${I.probs.length?"warn":""}"><b>${I.probs.length}</b><span>rows need a fix</span></div></div>
     ${I.probs.length?`<details class="impprobs" ${I.probs.length<=8?"open":""}><summary>Rows that will be skipped</summary><ul>${I.probs.map(p=>`<li><b>Row ${p.n}</b> ${esc(p.t)}${p.raw?`<small>${esc(p.raw)}</small>`:""}</li>`).join("")}</ul></details>`:""}
+    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
     <div class="impacts"><button type="button" class="btn btn-main" data-imp="add">Add to current stock</button><button type="button" class="btn btn-ghost" data-imp="replace">Replace all stock with this file</button></div>`}
 function applyImport(mode){const I=IMP;
   if(mode=="replace"){DB.units=[];DB.accs.forEach(a=>a.qty=0)}
   I.phones.forEach(x=>{const same=DB.units.find(u=>u.m==x.m&&u.c==x.c&&u.st==x.st&&u.cond==x.cond&&u.sim==x.sim&&u.bat==x.bat&&(u.note||"")==x.note);
     if(same)same.qty+=x.qty;else DB.units.push({id:newId("u"),m:x.m,c:x.c,st:x.st,cond:x.cond,sim:x.sim,qty:x.qty,bat:x.bat,note:x.note,photos:[],added:now()})});
-  I.accs.forEach(x=>{let a=x.ex&&accById(x.ex)||DB.accs.find(y=>lc(y.name)==lc(x.name)&&lc(y.spec)==lc(x.spec));
+  I.accs.forEach(x=>{let a=x.ex&&accById(x.ex)||DB.accs.find(y=>lc(y.name)==lc(x.name)&&lc(y.spec)==lc(x.spec)&&impSame(y.cond,x.cond));
     if(a){a.qty+=x.qty;if(x.note)a.note=x.note}
     else DB.accs.push({id:newId("x"),cat:x.cat,name:x.name,spec:x.spec,cond:x.cond,note:x.note,art:DEFAULT_SHAPE[x.cat],c:"#2D2E33",qty:x.qty,photos:[],fits:FIT_CATS.includes(x.cat)?guessFits(x.name+" "+x.spec):[],custom:true})});
   const msg=`Imported ${I.pieces} pieces${mode=="replace"?", old stock replaced":""}`;IMP=null;commit(msg);renderImport()}
@@ -12139,10 +12176,11 @@ function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTi
 function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
   if(r.k=="home")setMeta("",baseDesc);
   else if(r.k=="sec")setMeta(SECTIONS[r.r].t,SECTIONS[r.r].d);
-  else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. New and sealed, delivered anywhere in Lebanon.`)}
+  else if(r.k=="buy"){startBuy(r.m,opts.q);renderBuy();setMeta(`Buy ${r.m.name}`,`Choose your ${r.m.name}: model, color, storage and trade-in. ${sealedNow()?"New and sealed, delivered":"Delivered"} anywhere in Lebanon.`)}
   else if(r.k=="gift"){renderGift(opts.q);setMeta("Gift Box","Build a Connectify gift box from $79: pick the accessories, add their name and a card, and we deliver it anywhere in Lebanon.")}
   else if(r.k=="shopa"){renderShopA();if(r.d)setMeta("Shop "+DEV[r.d].name,`Every ${DEV[r.d].name} we sell, with prices and delivery anywhere in Lebanon.`);else setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
-  else if(r.k=="used"){if(opts.q&&opts.q.get("model")){const have=new Set(usedUnits(r.b).map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U[r.b].models=new Set(want)}
+  else if(r.k=="used"){U[r.b].unit="";const one=opts.q&&opts.q.get("unit");if(one&&usedUnits(r.b).some(u=>u.id==one))Object.assign(U[r.b],{unit:one,line:"all",cond:"",st:"",models:new Set()});   // the exact phone a search result promised
+    if(opts.q&&opts.q.get("model")){const have=new Set(usedUnits(r.b).map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U[r.b].models=new Set(want)}
     renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
@@ -12218,11 +12256,11 @@ function gpAskCard(m){const cs=(m.colors||[]).map(c=>c[0]),sts=(m.st||[]).map(fm
   return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(pic(m)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">Apple</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc([sts.length?sts[0]+(sts.length>1?" to "+sts[sts.length-1]:""):"",cs.join(", ")].filter(Boolean).join(" · "))}</p><div class="gp-row"><span>Price on WhatsApp</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 /* a used phone in the box builder: its photo, condition and price, and a Contact us button that opens WhatsApp about that exact phone */
 function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
-  const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
-  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
+  const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${unitFault(u)?", "+unitFault(u):""}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
+  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}${faultTag(u)}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
-  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
+  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${p.gph?`<p class="gp-uline">${giftNewPrice(p.m,p.vars[vi].st,p.vars[vi].c)?.stock?CONDS.new.label:COND_ASK}</p>`:""}${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
 function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
 <p class="gp-lead">Pick what goes inside: chargers, cables, earbuds, cases, watches and more. We pack it all together in the Connectify gift box.</p><p class="gp-from">From $${GIFT_MIN}</p>
@@ -12305,19 +12343,22 @@ addEventListener("resize",sizeVars);
 
 /* ---------- shared helpers ---------- */
 const MONEY=n=>n==null?"":fmt$(n);
-const unitsNew=(m,f)=>(DB.units||[]).filter(u=>u.m==m.id&&u.qty>0&&u.cond=="new"&&(!f||f(u)));
+const unitsNew=(m,f)=>(DB.units||[]).filter(u=>u.m==m.id&&u.qty>0&&u.cond=="new"&&!unitFault(u)&&(!f||f(u)));
 function priceFor(m,st,color){const us=unitsNew(m,u=>u.st==st&&(!color||u.c==color)&&u.p>0);
   if(us.length)return{p:Math.min(...us.map(u=>u.p)),stock:true};
   const r=refPrice(m,st,"new",color);return r?{p:r,stock:false}:null}
-function fromPrice(m,color){let best=null;m.st.forEach(st=>{const x=priceFor(m,st,color);if(x&&(!best||x.p<best.p))best=x});return best}
+/* the lowest price of the phone: every storage in every colour, unless one colour is asked for */
+function fromPrice(m,color){let best=null;(color?[color]:m.colors.map(c=>c[0])).forEach(c=>m.st.forEach(st=>{const x=priceFor(m,st,c);if(x&&(!best||x.p<best.p))best=x}));return best}
 const pic=(m,c)=>{const cp=colourPic(m,c||showColor(m)[0]);return cp?cp.u:mPic(m)};
 const familyOf=m=>{const base=m.name.replace(/\s+(Max|Plus)$/,"");return models().filter(x=>brandOf(x)==brandOf(m)&&!x.custom&&x.name.replace(/\s+(Max|Plus)$/,"")==base).sort((a,b)=>parseFloat(a.size)-parseFloat(b.size))};
 const lineOf=m=>{const n=m.name;let key=/Z (Fold|Flip)/.test(n)?"Z"+m.year:(n.match(/Galaxy S(\d+)/)||[])[1]?"S"+n.match(/Galaxy S(\d+)/)[1]:m.id;
   return models().filter(x=>brandOf(x)=="samsung"&&!x.custom&&(/Z (Fold|Flip)/.test(x.name)?"Z"+x.year:(x.name.match(/Galaxy S(\d+)/)||[])[1]?"S"+x.name.match(/Galaxy S(\d+)/)[1]:x.id)==key)};
 const TRADE_CD=[["1","Like new"],[".85","Light scratches"],[".6","Cracked screen"]],TRADE_BAT=[["1","90% or more"],[".93","80 to 89%"],[".84","Under 80%"]];
-function tradeTop(){let top=0;Object.values(DB.trade||{}).forEach(o=>Object.values(o||{}).forEach(v=>{if(v>top)top=v}));return top?round5(top*1.03):0}
-function tradeEstimate(t){const m=modelById(t.m);if(!m)return null;const base=(DB.trade[m.id]||{})[t.st]||0,v=base*(+t.cd)*(+t.bat);
-  return v?{lo:round5(v*.95),hi:round5(v*1.03)}:null}
+/* a trade-in that can be worth more than the new phone: we never promise what happens to the rest */
+const TRADE_OVER="We'll confirm the difference on WhatsApp.";
+const tradeOver=(hi,p)=>hi>0&&p>0&&hi>p;
+const tradeOverNow=()=>{const x=B&&B.trade&&summaryPrice();return !!(x&&tradeOver(B.trade.hi,x.p))};
+function tradeEstimate(t){return modelById(t.m)?tradeQuote(t.m,t.st,t.cd,t.bat):null}
 const info=()=>DB.content.info;
 
 /* ===================== buy pages ===================== */
@@ -12325,15 +12366,24 @@ let B=null;   // the buyer's choices on the open buy page
 function startBuy(m,q){let fam=brandOf(m)=="apple"?familyOf(m):[m];
   if(brandOf(m)=="apple"&&fam.length>1){const nf=fam.filter(x=>newIphones().includes(x.id));if(nf.includes(m))fam=nf}
   const qm=q&&q.get&&q.get("model")&&modelById(q.get("model"));if(qm&&fam.includes(qm))m=qm;
-  if(B&&B.m==m&&B.fam.length==fam.length&&B.fam.every((x,i)=>x==fam[i]))return;   // same page again (back button, fresh stock): keep the choices
+  const asked=q&&q.get?["color","st","sim"].map(k=>q.get(k)||"").join("|"):"||";   // an address can ask for one exact phone
+  if(B&&B.m==m&&B.fam.length==fam.length&&B.fam.every((x,i)=>x==fam[i])&&(asked=="||"||asked==B.asked))return;   // same page again (back button, fresh stock): keep the choices
   const color=q&&q.get&&q.get("color"),okColor=color&&m.colors.some(c=>c[0]==color);
   const apple=brandOf(m)=="apple";
-  B={m,fam,apple,color:okColor?color:showColor(m)[0],st:m.st[0],sim:m.sims[0],trade:null,tradeOn:null,tr:null,
+  B={m,fam,apple,asked,color:okColor?color:showColor(m)[0],st:m.st[0],sim:m.sims[0],trade:null,tradeOn:null,tr:null,
     /* both pages arrive on a complete configuration in full colour; the buyer changes what they want */
     picked:{model:true,color:true,st:true,sim:true}}
   const inStock=m.st.find(st=>unitsNew(m,u=>u.st==st&&u.c==B.color).length);if(inStock)B.st=inStock;   // open on a storage we actually have
+  const st=q&&q.get&&+q.get("st"),sim=q&&q.get&&q.get("sim");if(st&&m.st.includes(st))B.st=st;if(sim&&m.sims.includes(sim))B.sim=sim;
 }
 const sel=()=>({color:B.color,st:B.st,cond:"new",sim:B.sim});
+/* the condition of the phone picked on a buy page: brand new only when that exact phone is in our stock list as new */
+const sealedNow=()=>!!B&&comboOK(B.m,sel());
+const condLine=()=>sealedNow()?"New and sealed in the box.":COND_ASK+".";
+const boxLine=()=>sealedNow()?info().box.new:"We confirm what's in the box with you on WhatsApp";
+/* the same model used or open box, when we have one without a fault */
+function otherConds(m){return["open","used"].map(k=>{const us=(DB.units||[]).filter(u=>u.m==m.id&&u.cond==k&&u.qty>0),p=unitPrice(us);
+  return p?`<p class="bp-used"><a href="/used-${brandOf(m)=="samsung"?"samsung":"iphone"}?model=${m.id}">${CONDS[k].label} from ${fmt$(p)}</a></p>`:""}).join("")}
 const allPicked=()=>B.picked.model&&B.picked.color&&B.picked.st&&B.picked.sim;
 function summaryPrice(){const s=sel();if(comboOK(B.m,s)){const u=bestUnit(B.m,s);if(u&&u.p>0)return{p:u.p,stock:true,u}}const x=priceFor(B.m,B.st,B.color);return x?{p:x.p,stock:false}:null}
 function addToBag(){const m=B.m,s=sel();if(!allPicked())return;
@@ -12341,42 +12391,42 @@ function addToBag(){const m=B.m,s=sel();if(!allPicked())return;
   const unit=bestUnit(m,s);if(!unit||!(unit.qty>0)){orderOnWA();return}
   const key=`${m.id}|${s.color}|${s.st}|${s.cond}|${s.sim}`;if(cartHas(key)){openCart(true);return}
   let detail=`${fmtGB(s.st)}, ${s.color}, ${CONDS.new.label}, ${SIMS[s.sim].label}`;
-  if(B.trade)detail+=`. Trade-in: ${B.trade.label}, estimate ${B.trade.est}`;
+  if(B.trade)detail+=`. Trade-in: ${B.trade.label}, estimate ${B.trade.est}${tradeOverNow()?". "+TRADE_OVER:""}`;
   cart.push({key,kind:"phone",id:m.id,unit:unit.id,price:unit.p>0?unit.p:null,title:m.name,hex:hexOf(m,s.color),detail,cond:"new"});
   renderCart();openCart(true);renderBuy()}
-function orderOnWA(){const m=B.m,s=sel(),parts=phoneAskParts(m,s),x=summaryPrice();
-  const msg=`Hello Connectify! I'd like to order: ${parts.join(", ")}.${B.trade?`\nTrade-in: ${B.trade.label}, your estimate ${B.trade.est}.`:""}${x?`\nReference price on your site: ${fmt$(x.p)}.`:""}\nCould you confirm the price and when you can deliver it?`;
+function orderOnWA(){const m=B.m,s=sel(),known=sealedNow(),parts=phoneAskParts(m,known?s:Object.assign({},s,{cond:""})),x=summaryPrice();
+  const msg=`Hello Connectify! I'd like to order: ${parts.join(", ")}.${B.trade?`\nTrade-in: ${B.trade.label}, your estimate ${B.trade.est}.${tradeOverNow()?" "+TRADE_OVER:""}`:""}${x?`\nReference price on your site: ${fmt$(x.p)}.`:""}\nCould you confirm the ${known?"price":"condition, the price"} and when you can deliver it?`;
   showWA(msg,"Order this phone on WhatsApp",`We confirm this one with you first. This opens WhatsApp with your choice ready to send to Connectify (${WA_SHOW}).`)}
 
 /* trade-in, shared by both buy pages */
 function tradeHTML(apple){const t=B.tr||(B.tr={m:"",st:"",cd:"1",bat:"1"});
   const ms=TRADE_MODELS();const grp=b=>ms.filter(m=>brandOf(m)==b).sort((x,y)=>y.year-x.year||y.name.localeCompare(x.name)).map(m=>`<option value="${m.id}" ${m.id==t.m?"selected":""}>${esc(m.name)}</option>`).join("");
   const tm=t.m&&modelById(t.m);if(tm&&!tm.st.includes(+t.st))t.st=String(tm.st[0]);
-  const est=tm&&tradeEstimate(t);
+  const est=tm&&tradeEstimate(t),now=summaryPrice(),over=!!(est&&now&&tradeOver(est.hi,now.p));
   return `<div class="tq">
     <label class="tq-f"><span>Your phone</span><select data-tr="m"><option value="">Choose your phone</option><optgroup label="iPhone">${grp("apple")}</optgroup><optgroup label="Samsung Galaxy">${grp("samsung")}</optgroup></select></label>
     ${tm?`<div class="tq-f"><span>Storage</span><div class="tq-seg">${tm.st.map(s=>`<button type="button" data-tr="st" data-v="${s}" aria-pressed="${String(s)==t.st}">${fmtGB(s)}</button>`).join("")}</div></div>
     <div class="tq-f"><span>Condition</span><div class="tq-seg">${TRADE_CD.map(([v,l])=>`<button type="button" data-tr="cd" data-v="${v}" aria-pressed="${v==t.cd}">${l}</button>`).join("")}</div></div>
     <div class="tq-f"><span>Battery health</span><div class="tq-seg">${TRADE_BAT.map(([v,l])=>`<button type="button" data-tr="bat" data-v="${v}" aria-pressed="${v==t.bat}">${l}</button>`).join("")}</div></div>
-    <div class="tq-out" aria-live="polite"><small>Estimated credit</small><b>${est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"We quote it on WhatsApp"}</b><small>Confirmed after a quick check when we deliver your new phone.</small></div>
+    <div class="tq-out" aria-live="polite"><small>Estimated credit</small><b>${est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"We quote it on WhatsApp"}</b><small>Confirmed after a quick check when we deliver your new phone.${over?` ${TRADE_OVER}`:""}</small></div>
     <div class="tq-acts"><button type="button" class="cxb cxb-main" data-act="trade-use">${B.trade?"Update trade-in":"Use this trade-in"}</button>${B.trade?`<button type="button" class="cxb cxb-link" data-act="trade-clear">Remove trade-in</button>`:""}</div>`:""}
   </div>`}
 
 function renderBuy(){if(!B||cur.k!="buy")return;page.className="cxpage cxp "+(B.apple?"bp-a":"bp-s");page.innerHTML=B.apple?appleHTML():samsungHTML();wireSticky()}
 
 /* ---------- Apple-style buy page ---------- */
-function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Boolean).sort((a,b)=>a.p-b.p)[0]||null,top=tradeTop(),famName=fam[0].name+(fam.length>1?` and ${fam[fam.length-1].name}`:"");
+function appleHTML(){const m=B.m,fam=B.fam,fp=fromPrice(m);   // the page carries the name and price of the model that is picked
   const step=(on,html)=>`<div class="bp-step">${html}</div>`;
   const sp=summaryPrice(),inStock=allPicked()&&comboOK(m,sel()),inCart=allPicked()&&cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`);
   const colorOn=B.picked.model,stOn=colorOn&&B.picked.color,simOn=stOn&&B.picked.st,restOn=simOn&&B.picked.sim;
-  const isNew=fam.some(x=>x.tag);
+  const isNew=m.tag&&(m.tag!="New"||sealedNow());   // "New" beside a phone reads as its condition
   return `
   <div class="bp-bar" aria-hidden="true"><div class="bp-wrap"><b>${esc(B.picked.model?m.name:fam[0].name)}</b><span>${sp&&allPicked()?fmt$(sp.p):fp?`From ${fmt$(fp.p)}`:""}</span></div></div>
   <div class="bp-wrap">
     <header class="bp-head">
-      <div>${isNew?`<p class="bp-new">New</p>`:""}<h1>Buy ${esc(fam[0].name)}</h1>
+      <div>${isNew?`<p class="bp-new">${esc(m.tag)}</p>`:""}<h1>Buy ${esc(m.name)}</h1>
         <p class="bp-from">${fp?`From ${fmt$(fp.p)}`:"Price on WhatsApp"}${fp&&!fp.stock?` <span class="bp-ref">reference price</span>`:""}</p>
-        <p class="bp-sub">New and sealed in the box. Delivered anywhere in Lebanon.</p></div>
+        <p class="bp-sub">${condLine()} Delivered anywhere in Lebanon.</p>${otherConds(m)}</div>
       <div class="bp-pills"></div>
     </header>
     <div class="bp-grid">
@@ -12402,12 +12452,12 @@ function appleHTML(){const m=B.m,fam=B.fam,fp=fam.map(x=>fromPrice(x)).filter(Bo
     <section class="bp-sum${allPicked()?"":" dim"}" id="bpSum">
       <div><h2>Your new ${esc(B.picked.model?m.name:fam[0].name)}. Make it yours.</h2>
         <p class="bp-sumline">${allPicked()?esc(`${fmtGB(B.st)}, ${B.color}, ${SIMS[B.sim].label}`):"Choose your model, finish, storage and SIM above."}</p>
-        ${B.trade?`<p class="bp-sumline">Trade-in estimate: ${esc(B.trade.est)}, taken off when we collect your ${esc(B.trade.short)}.</p>`:""}</div>
+        ${B.trade?`<p class="bp-sumline">Trade-in estimate: ${esc(B.trade.est)}, ${tradeOverNow()?`checked when we collect your ${esc(B.trade.short)}. ${TRADE_OVER}`:`taken off when we collect your ${esc(B.trade.short)}.`}</p>`:""}</div>
       <div class="bp-sumr"><p class="bp-total">${sp&&allPicked()?fmt$(sp.p):fp?`From ${fmt$(fp.p)}`:""}</p>
         ${allPicked()?(inStock?`<p class="bp-stock">Delivered ${esc(info().beirut.toLowerCase())} in Beirut.</p>`:`<p class="bp-stock">${sp?"Reference price, confirmed on WhatsApp.":"We confirm the price with you on WhatsApp."}</p>`):""}
         <button type="button" class="cxb cxb-main cxb-lg" data-act="${inStock?"add":"wa"}" ${allPicked()?"":"disabled"} ${inCart?"disabled":""}>${inCart?"In your bag":inStock?"Add to bag":"Confirm on WhatsApp"}</button></div>
     </section>
-    <section class="bp-wide bp-box"><h2>What's in the box</h2><div class="bp-boxrow"><img src="${esc(pic(m,B.color))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><p>${esc(m.name)}<br><span>${esc(info().box.new)}</span></p></div></section>
+    <section class="bp-wide bp-box"><h2>What's in the box</h2><div class="bp-boxrow"><img src="${esc(pic(m,B.color))}" data-fb="${esc(mPic(m))}" alt="" loading="lazy"><p>${esc(m.name)}<br><span>${esc(boxLine())}</span></p></div></section>
     ${compareHTML(m)}
   </div>`}
 function compareHTML(m){const NEWS=newIphones(),list=NEWS.map(modelById).filter(x=>x&&!familyOf(m).includes(x)).filter((x,i,a)=>a.findIndex(y=>familyOf(y)[0]==familyOf(x)[0])==i).slice(0,4);if(!list.length)return"";
@@ -12423,33 +12473,34 @@ function samsungNav(m){const all=models().filter(x=>brandOf(x)=="samsung"&&!x.cu
   return `<nav class="bs-tabs" aria-label="Samsung Galaxy phones"><div class="bp-wrap">
     <label class="bs-ser"><span>Choose series</span><select data-act="series" aria-label="Choose series">${groups.map(([label])=>`<option value="${esc(label)}" ${label==curG[0]?"selected":""}>${esc(label)}</option>`).join("")}</select></label>
     <div class="bs-tg bs-tgp">${curG[1].map(x=>`<a href="/${buySlug(x)}" ${x==m?"aria-current=\"page\"":""}><span class="ps-pic">${pic(x)?`<img src="${esc(fitPic(pic(x)))}" data-fb="${esc(fitPic(mPic(x)))}" alt="" loading="lazy">`:""}</span>${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</div></div></nav>`}
-function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`),top=tradeTop();
+function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),inCart=cartHas(`${m.id}|${B.color}|${B.st}|new|${B.sim}`);
   const feats=[[m.display.split(",")[0],"Display"],[m.camera.split("+")[0].trim(),"Camera"],[m.chip,"Processor"]];
   const acc=goesWith(m);
   return `
   ${samsungNav(m)}
-  <div class="bs-bar"><div class="bp-wrap"><div class="bs-name"><h1>${esc(m.name)}</h1>${m.tag?`<span class="bs-badge">${esc(m.tag)}</span>`:""}<p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}</p></div>
+  <div class="bs-bar"><div class="bp-wrap"><div class="bs-name"><h1>${esc(m.name)}</h1>${m.tag&&(m.tag!="New"||sealedNow())?`<span class="bs-badge">${esc(m.tag)}</span>`:""}<p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}</p></div>
     <div class="bs-price"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b>${sp&&!sp.stock?`<small>Reference price</small>`:""}</div>
     <a class="cxb cxb-main" href="#bpSum">Continue</a></div></div>
-  ${top?`<div class="bs-deal"><div class="bp-wrap">Trade in your old phone and get up to ${fmt$(top)} off. Delivery anywhere in Lebanon.</div></div>`:""}
+  <div class="bs-deal"><div class="bp-wrap">Trade in your old phone: get an estimate below. Delivery anywhere in Lebanon.</div></div>
   <div class="bp-wrap bs-grid">
     <div class="bs-gal"><div class="bs-galbox"><img src="${esc(fitPic(pic(m,B.color)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(m.name)} in ${esc(B.color)}" decoding="async"></div></div>
     <div class="bs-col">
+      <div class="bs-cond"><p class="bp-sub">${condLine()}</p>${otherConds(m)}</div>
       <div class="bs-feats">${feats.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>
       <section class="bs-sec"><h2>Storage</h2><div class="bs-opts">${m.st.map(st=>{const x=priceFor(m,st,B.color);return `<button type="button" class="bs-opt" data-act="st" data-v="${st}" aria-pressed="${st==B.st}"><b>${fmtGB(st)}</b><span>${x?fmt$(x.p):"Price on WhatsApp"}</span></button>`}).join("")}</div></section>
       <section class="bs-sec"><h2>Color <span>${esc(B.color)}</span></h2><div class="bs-sws">${m.colors.map(([c,h])=>`<button type="button" class="bs-sw" data-act="color" data-v="${esc(c)}" aria-pressed="${c==B.color}" title="${esc(c)}"><i style="background:${h}"></i><span>${esc(c)}</span></button>`).join("")}</div></section>
       <section class="bs-sec"><h2>Connectivity</h2><div class="bs-opts">${m.sims.map(v=>`<button type="button" class="bs-opt" data-act="sim" data-v="${v}" aria-pressed="${v==B.sim}"><b>${esc(SIMS[v].label)}</b><span>${esc(SIMS[v].tip)}</span></button>`).join("")}</div>
         <p class="bs-ship">${inStock?`Get it ${esc(info().beirut.toLowerCase())} in Beirut, ${esc(info().other)} elsewhere.`:"We get this one for you. Confirm it with us on WhatsApp."}</p></section>
       <section class="bs-sec" id="bpTrade"><h2>Trade-in</h2><div class="bs-opts bs-two">
-        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>${top?`Up to ${fmt$(top)} credit`:"Get credit"}</span></button>
+        <button type="button" class="bs-opt" data-act="trade-on" aria-pressed="${B.tradeOn===true}"><b>Yes, trade in</b><span>Get an estimate</span></button>
         <button type="button" class="bs-opt" data-act="trade-off" aria-pressed="${B.tradeOn===false}"><b>No trade-in</b><span>&nbsp;</span></button></div>
         ${B.tradeOn?tradeHTML(false):""}${B.trade?`<p class="bp-note">Trade-in added: ${esc(B.trade.label)}, estimate ${esc(B.trade.est)}.</p>`:""}</section>
     </div>
   </div>
   <div class="bp-wrap">
     ${acc?`<section class="bs-wide"><h2>Goes great with your ${esc(m.name)}</h2>${acc}</section>`:""}
-    <section class="bs-wide"><h2>Your purchase will also include:</h2><div class="bs-incl"><div><b>In the box</b><small>${esc(info().box.new)}.</small></div><div><b>Delivery, 7 days a week</b><small>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}.</small></div></div></section>
-    <section class="bs-sum" id="bpSum"><div><p class="bs-sumname">${esc(m.name)}</p><p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}${B.trade?` | Trade-in estimate ${esc(B.trade.est)}`:""}</p></div>
+    <section class="bs-wide"><h2>Your purchase will also include:</h2><div class="bs-incl"><div><b>In the box</b><small>${esc(boxLine())}.</small></div><div><b>Delivery, 7 days a week</b><small>Beirut: ${esc(info().beirut)}. Other areas: ${esc(info().other)}.</small></div></div></section>
+    <section class="bs-sum" id="bpSum"><div><p class="bs-sumname">${esc(m.name)}</p><p>${esc(fmtGB(B.st))} | ${esc(B.color)} | ${esc(SIMS[B.sim].label)}${B.trade?` | Trade-in estimate ${esc(B.trade.est)}`:""}</p>${tradeOverNow()?`<p>${TRADE_OVER}</p>`:""}</div>
       <div class="bs-sumr"><b>${sp?fmt$(sp.p):"Price on WhatsApp"}</b><button type="button" class="cxb cxb-main cxb-lg" data-act="${inStock?"add":"wa"}" ${inCart?"disabled":""}>${inCart?"In your cart":inStock?"Add to cart":"Confirm on WhatsApp"}</button></div></section>
   </div>`}
 function goesWith(m){if(typeof PHI=="undefined"||typeof phOK!="function")return"";
@@ -12479,7 +12530,7 @@ page.addEventListener("click",e=>{
   else if(a=="trade-on"){B.tradeOn=true}
   else if(a=="trade-off"){B.tradeOn=false;B.trade=null}
   else if(a=="trade-use"){const t=B.tr,tm=t&&modelById(t.m);if(!tm)return;const est=tradeEstimate(t);
-    B.trade={label:`${tm.name} ${fmtGB(+t.st)}, ${TRADE_CD.find(x=>x[0]==t.cd)[1].toLowerCase()}, battery ${TRADE_BAT.find(x=>x[0]==t.bat)[1]}`,short:tm.name,est:est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"quoted on WhatsApp"}}
+    B.trade={label:`${tm.name} ${fmtGB(+t.st)}, ${TRADE_CD.find(x=>x[0]==t.cd)[1].toLowerCase()}, battery ${TRADE_BAT.find(x=>x[0]==t.bat)[1]}`,short:tm.name,hi:est?est.hi:0,est:est?`${fmt$(est.lo)} – ${fmt$(est.hi)}`:"quoted on WhatsApp"}}
   else if(a=="trade-clear"){B.trade=null}
   else if(a=="add"){addToBag();return}
   else if(a=="wa"){orderOnWA();return}
@@ -12496,8 +12547,8 @@ page.addEventListener("change",e=>{const s=e.target.closest("[data-tr]");if(!s||
 page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if(!s||!B)return;B.tr[s.dataset.tr]=s.dataset.v;const y=scrollY;renderBuy();jump(y)});
 
 /* ===================== used phones ===================== */
-const U={apple:{line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{line:"all",cond:"",st:"",sort:"low",models:new Set()}};
-const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
+const U={apple:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()}};
+const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
 const sorter=k=>k=="high"?(a,b)=>(b.p||0)-(a.p||0):k=="new"?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>(a.p||1e9)-(b.p||1e9);
 const unitKey=u=>`${u.m}|${u.c}|${u.st}|${u.cond}|${u.sim}`;
@@ -12513,8 +12564,9 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
     :lines.filter(v=>v!="other").sort((x,y)=>(y=="air"?17.5:+y)-(x=="air"?17.5:+x)).map(v=>[v,v=="air"?"iPhone Air":"iPhone "+v]));
   if(st.line!="all"&&!lines.includes(st.line))st.line="all";
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
-  const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||usedLine(b,m)==st.line)&&(!st.models.size||st.models.has(u.m))&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
-  const filtered=st.line!="all"||st.cond||st.st||st.models.size,who=b=="samsung"?"Galaxy":"iPhone";
+  if(st.unit&&!all.some(u=>u.id==st.unit))st.unit="";
+  const list=all.filter(u=>{const m=modelById(u.m);if(st.unit)return u.id==st.unit;return(st.line=="all"||usedLine(b,m)==st.line)&&(!st.models.size||st.models.has(u.m))&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
+  const filtered=st.unit||st.line!="all"||st.cond||st.st||st.models.size,who=b=="samsung"?"Galaxy":"iPhone";
   return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us and graded honestly.</p>
     <nav class="uv-brands" aria-label="Brand"><a href="/used-iphone"${b=="apple"?' aria-current="page"':""}>Apple</a><a href="/used-samsung"${b=="samsung"?' aria-current="page"':""}>Samsung</a></nav></header></div>
   <div class="us-band"><div class="bp-wrap">
@@ -12528,9 +12580,9 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
     <div class="us-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="us-card"><h3>${esc(m.name)}</h3>${u.cond!="used"?`<span class="us-tag">${esc(CONDS[u.cond].label)}</span>`:""}
       <div class="us-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
       <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
-      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
-      <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
-      <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+      <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note&&!(unitFault(u)&&!/[.;,]\s*\S/.test(u.note))?`<p class="us-note">${esc(u.note)}</p>`:""}
+      <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}${faultTag(u)}</p>
+      <div class="us-acts">${unitFault(u)?`<a class="cxb cxb-main" href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:`<button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`}<button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used ${who} ${filtered?"matches":"phones"} right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="${b}">Message us</button></div>`}</div>
   </div></div>`}
 function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
@@ -12578,13 +12630,15 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
       <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your cart":"Add to cart"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used Galaxy matches right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="samsung">Message us</button></div>`}</div>
   </div></div>`}
+/* leaving the single phone a search result opened: back to the full page, also in the address */
+function oneOff(ss){if(!ss.unit)return;ss.unit="";try{history.replaceState(history.state,"",location.pathname)}catch(e){}shownAt=location.pathname+location.search}
 function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
   if(a=="uf"){const k=b.dataset.k,raw=b.dataset.v,v=k=="st"?+raw:raw;st[k].has(v)?st[k].delete(v):st[k].add(v)}
   else if(a=="ureset"){st.models.clear();st.conds.clear();st.st.clear()}
   else if(a=="ftog"){st.open=!st.open}
-  else if(a=="sline"){ss.line=b.dataset.v}
-  else if(a=="sreset"){ss.line="all";ss.cond="";ss.st="";ss.models.clear()}
-  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
+  else if(a=="sline"){ss.line=b.dataset.v;oneOff(ss)}
+  else if(a=="sreset"){ss.line="all";ss.cond="";ss.st="";ss.models.clear();oneOff(ss)}
+  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0)||unitFault(u))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
   else if(a=="uphotos"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!m)return;
@@ -12594,6 +12648,7 @@ function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
   const y=scrollY;renderUsed(cur.b);jump(y)}
 page.addEventListener("change",e=>{const s=e.target.closest("select[data-act]");if(!s||cur.k!="used")return;const a=s.dataset.act;
   const us=U[cur.b]||U.samsung;if(a=="scond")us.cond=s.value;else if(a=="sst")us.st=s.value;else if(a=="ssort")us.sort=s.value;else return;
+  if(a!="ssort")oneOff(us);
   const y=scrollY;renderUsed(cur.b);jump(y)});
 
 /* Apple's colour photos come from its image server; if that can't be reached, our own photo of the model stands in */
@@ -12637,7 +12692,7 @@ function accSSRank(label){const m=models().filter(x=>accFam(x)==label),n=+((labe
 const accPic=p=>{const l=p.imgs.filter(phAvail);return l.length?l[0]:p.imgs[0]};
 const prodSlug=p=>"p-"+accSlug(p.h||p.name)+(p.h?"":"-"+String(p.id).toLowerCase());
 let PSLUG=null;
-function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)}
+function prodBySlug(s){if(!PSLUG){PSLUG=new Map();PHI.forEach(p=>PSLUG.set(prodSlug(p),p))}return PSLUG.get(s)||PSLUG.get(s.replace("phonehub","connectify"))}   // links shared before the address changed still work
 const prodUrl=p=>"/"+prodSlug(p);
 const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung")?"samsung":"others"};
 
@@ -12762,6 +12817,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
         ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
+        ${p.sub=="Phones"?(k=>`<p class="pp-cond">${CONDS[k]?"Condition: "+CONDS[k].label:COND_ASK}</p>`)(cxListedCond(v.t,desc0)):""}
         ${dv?dopts:opts}
         
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
@@ -12867,13 +12923,30 @@ const ckSum=()=>{const priced=cart.filter(i=>i.price!=null);return{sum:priced.re
 const ckInfo=()=>{try{return DB.content.info}catch(e){return{}}};
 function ckLink(it){if(it.kind=="ph"){const p=PHmap.get(it.id);if(p&&!phHidden(p))return prodUrl(p)}
   if(it.kind=="phone"){const m=modelById(it.id);if(m&&!m.custom)return"/"+buySlug(m)}return""}
+/* a phone in the bag: its own photo if it has one, else the photo of the colour that was chosen */
+function phonePic(it){const m=modelById(it.id);if(!m)return"";
+  const u=it.unit&&(DB.units||[]).find(x=>x.id==it.unit),key=String(it.key||"").split("|"),c=u?u.c:key.length>=5&&m.colors.some(k=>k[0]==key[1])?key[1]:"";
+  if(!c)return mSVG(m,it.hex);
+  return`<img class="mpic" src="${esc(u?unitPic(m,u):pic(m,c))}" data-fb="${esc(mPic(m))}" alt="${esc(m.name)} in ${esc(c)}" loading="lazy" decoding="async">`}
+window.cxCartPic=phonePic;
 function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span>`;
-  if(it.kind=="phone"){const m=modelById(it.id);return m?mSVG(m,it.hex):""}
+  if(it.kind=="phone")return phonePic(it);
   if(it.kind=="ph"){const p=PHmap.get(it.id);if(p){const v=phV(p,it.vi),i=isMix(p)?famPics(p,optFam(v.t),v.t)[0]:hasImg(v.img)&&phAvail(v.img)?v.img:accPic(p);
       if(i!=null&&hasImg(i))return`<img onload="this.style.visibility=''" src="${phImg(i,w)}" alt="" loading="lazy">`;if(isMix(p))return`<span class="ck-emoji">${DEPT_ICON[p.dept]||"✨"}</span>`}
     return it.img?`<img src="${it.img}" alt="">`:`<span class="ck-emoji">${DEPT_ICON[it.dept]||"✨"}</span>`}
   const a=typeof accById=="function"&&accById(it.id);return a?art(a):""}
-const ckPrice=it=>it.kind=="gift"?`<span class="ck-free">Free gift wrapping</span>`:it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
+/* the gift box needs $79 of products inside: how much is missing (0 = fine, or no gift box in the bag) */
+const ckGiftShort=()=>cart.some(i=>i.kind=="gift")?Math.max(0,Math.round((GIFT_MIN-cart.filter(i=>i.gift).reduce((s,i)=>s+(Number(i.price)||0),0))*100)/100):0;
+/* why this bag can't be ordered yet, or "" */
+function ckStopHTML(){const short=ckGiftShort(),it=cart.find(cartFault);
+  if(it){const u=cartFault(it),m=modelById(u.m);return `The ${esc(m.name)} with ${unitFault(u)=="Damaged"?"damage":"a "+unitFault(u).toLowerCase()} is sold on WhatsApp only. <a href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask about it on WhatsApp</a>, and remove it from your bag to order the rest.`}
+  if(short)return `Add ${money(short)} more to your gift box to reach the $${GIFT_MIN} minimum. <a href="/gift-box">Add items</a>`;
+  return""}
+/* Place order is off for as long as there is a reason, and the reason shows above it */
+function ckGate(){const b=$i("checkout"),n=$i("ckStop"),why=cart.length?ckStopHTML():"";if(!b||!n)return;
+  n.hidden=!why;if(n.innerHTML!==why)n.innerHTML=why;if(b.getAttribute("aria-busy")!="true")b.disabled=!!why}
+window.ckGate=ckGate;
+const ckPrice=it=>it.kind=="gift"?(ckGiftShort()?`<span class="ck-q">Add ${money(ckGiftShort())} more</span>`:`<span class="ck-free">Free gift wrapping</span>`):it.price!=null?money(it.price):`<span class="ck-q">Price on WhatsApp</span>`;
 /* the same product added more than once shows as one line with a quantity: the bag keeps one entry per unit,
    so totals, the saved order and the WhatsApp message stay exactly as before */
 function ckGroups(){const g=[],at=new Map();cart.forEach((it,i)=>{const k=it.key||("#"+i);if(at.has(k))g[at.get(k)].idx.push(i);else{at.set(k,g.length);g.push({it,idx:[i]})}});return g}
@@ -12901,13 +12974,19 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     return `<li class="ck-line"><${u?`a href="${u}"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
+        ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
         <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
-  <section class="ck-sum">${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
+  <section class="ck-sum">${ckStopHTML()?`<p class="ck-stop">${ckStopHTML()}</p>`:""}${ckTotals(`<a class="cxb cxb-main cxb-lg ck-wide" href="/checkout">Check out</a>`)}
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
+/* what the shopper must still see in the order summary, where the long description is cut short */
+function ckNotes(it){const out=[],q=String(it.detail||"").match(/estimate \$[\d,]+ – \$([\d,]+)/);
+  if(cartFault(it))out.push(unitFault(cartFault(it))+". Sold on WhatsApp only.");
+  if(q&&tradeOver(+q[1].replace(/,/g,""),it.price))out.push(TRADE_OVER);
+  return out}
 function ckSide(){return `<h2>Order summary</h2>
-  <ul class="ck-mini">${ckGroups().map(g=>{const it=g.it,n=g.idx.length;return `<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${n>1?`${n} × `:""}${esc(it.title)}</b><small>${esc(it.detail||"")}</small></div><em>${it.price!=null&&n>1&&it.kind!="gift"?money(it.price*n):ckPrice(it)}</em></li>`}).join("")}</ul>
+  <ul class="ck-mini">${ckGroups().map(g=>{const it=g.it,n=g.idx.length;return `<li><span class="ck-pic sm${it.kind=="phone"?" ph":""}">${ckPic(it,160)}</span><div><b>${n>1?`${n} × `:""}${esc(it.title)}</b><small>${esc(it.detail||"")}</small>${ckNotes(it).map(t=>`<small class="ck-note">${esc(t)}</small>`).join("")}</div><em>${it.price!=null&&n>1&&it.kind!="gift"?money(it.price*n):ckPrice(it)}</em></li>`}).join("")}</ul>
   ${ckTotals()}<a class="cxb cxb-link ck-edit" href="/bag">Edit bag</a>`}
 let ckDone=false;
 function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
@@ -12920,7 +12999,7 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
   <header class="ck-head ck-left"><h1>Checkout</h1><p>We confirm everything with you on WhatsApp first.</p></header>
   <div class="ck2"><section class="ck-main"><h2 class="ck-step">Where should we deliver your order?</h2><div id="ckFormSlot"></div></section>
     <aside class="ck-side" id="ckSide">${ckSide()}</aside></div></div>`;
-  const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}}
+  const f=ckForm();if(f){$i("ckFormSlot").appendChild(f);f.style.display="grid"}ckGate()}
 function ckRefresh(){if(!cart.length){if($i("waModal")&&$i("waModal").classList.contains("on"))ckDone=true;renderCheckout();return}
   const s=$i("ckSide");if(s)s.innerHTML=ckSide();else renderCheckout()}
 page.addEventListener("click",e=>{
@@ -12947,6 +13026,7 @@ function ckShowAdded(){const it=cart[cart.length-1];if(!it||ckQuiet||cur.k=="bag
     <button type="button" class="ck-pop-x" aria-label="Close">✕</button>`;
   ckPop.hidden=false;requestAnimationFrame(()=>ckPop.classList.add("on"));clearTimeout(ckPopT);ckPopT=setTimeout(ckHideAdded,7000)}
 function ckHideAdded(){ckPop.classList.remove("on");clearTimeout(ckPopT);ckPopT=setTimeout(()=>{if(!ckPop.classList.contains("on"))ckPop.hidden=true},300)}
+ckPop.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName=="IMG"&&im.dataset.fb&&!im.src.endsWith(im.dataset.fb)){im.style.visibility="";im.src=im.dataset.fb}},true);   // same stand-in photo as on the pages
 ckPop.addEventListener("click",e=>{if(e.target.closest(".ck-pop-x")||e.target.closest("a"))ckHideAdded()});
 ckPop.addEventListener("mouseenter",()=>clearTimeout(ckPopT));ckPop.addEventListener("mouseleave",()=>{ckPopT=setTimeout(ckHideAdded,3000)});
 if(typeof openCart=="function"){openCart=function(o){if(o)ckShowAdded();else ckHideAdded()}}
@@ -12960,7 +13040,7 @@ function ckLoad(){if(cart.length)return;
     if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
     if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
-{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();return r}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);ckSave();ckGate();return r}}
 setTimeout(ckLoad,0);
 /* the gift box's "Continue to checkout" goes straight to the checkout page */
 let ckQuiet=false;
@@ -13199,6 +13279,7 @@ function cxValidateOrder(form,cart){
   if(!form||!form.area) errs.oArea="Pick your area so we can plan delivery";
   if(!form||String(form.address||"").trim().length<4) errs.oAddr="Add your address so the driver finds you";
   if(!cart||!cart.length) errs.cart="Your cart is empty";
+  else if(cart.some(i=>i&&i.waOnly)) errs.cart="A phone in your bag is sold on WhatsApp only. Remove it to place your order.";
   else if(cart.some(i=>i&&i.kind==="gift")){
     // a gift box needs at least $79 of products inside it
     const min=typeof GIFT_MIN!=="undefined"?GIFT_MIN:79;
@@ -13312,7 +13393,7 @@ function cxProductURL(item){
     if(!id&&pipe.length>=5) id=pipe[0];
     if(!id) return "";
     add("p","phone");add("id",id);add("unit",unit);
-    if(pipe.length>=5&&pipe[0]===String(id)){add("color",pipe[1]);add("st",pipe[2]);add("cond",pipe[3]);add("sim",pipe[4])}
+    if(pipe.length>=5&&pipe[0]===String(id)){add("color",pipe[1]);add("st",pipe[2]);if(pipe[3]!=="ask")add("cond",pipe[3]);add("sim",pipe[4])}
   }else if(kind==="ph"){
     if(!id) return "";
     add("p","ph");add("id",id);
@@ -13321,7 +13402,7 @@ function cxProductURL(item){
     if(!id) return "";
     add("p","acc");add("id",id);
   }else return "";
-  return out.length?"https://connectifystore.vercel.app/?"+out.join("&"):"";
+  return out.length?"https://www.connectifylb.com/?"+out.join("&"):"";
 }
 function cxOrderMessage(p,money,waShow){
   const cart=(p.cart&&p.cart.length)?p.cart:(p.items||[]);
@@ -13341,7 +13422,8 @@ function cxOrderMessage(p,money,waShow){
   const priced=cart.filter(i=>i.price!=null);
   const summary=[];
   if(priced.length)summary.push("Subtotal: "+money(priced.reduce((s,i)=>s+(Number(i.price)||0),0))+" + delivery");
-  summary.push(area?"Delivery to "+area+", cash on delivery":"Cash on delivery");
+  if(area)summary.push("Delivery to "+area);
+  summary.push("Payment confirmed on WhatsApp");
   const customer=[];
   if(name)customer.push("Name: "+name);
   if(area)customer.push("Area: "+area);
@@ -13385,7 +13467,7 @@ function cxDbOrder(p){
   const f=p.form||{};
   const o={id:p.id,type:p.type,t:p.t||p.updated,name:f.name||p.name||"",phone:f.phoneRaw||p.phone||"",area:p.type==="tradein"?"":(f.area||p.area||""),status:"new",sent:1,checkout:1};
   if(p.type==="tradein") o.trade=p.trade||{id:f.modelId,title:f.modelName,detail:f.detail,est:f.est};
-  else{o.address=f.address||p.address||"";o.pay="Cash on delivery";o.items=p.items||cxItems(p.cart||[]);}
+  else{o.address=f.address||p.address||"";o.pay="Payment confirmed on WhatsApp";o.items=p.items||cxItems(p.cart||[]);}
   return o;
 }
 function cxCreateController(env){
@@ -13429,7 +13511,7 @@ function cxCreateController(env){
       items:type==="order"?cxItems(cart):[],
       trade:type==="tradein"?{id:form.modelId,title:form.modelName,detail:form.detail,est:form.est}:null,
       name:form.name,phone:form.phoneRaw||form.phone,area:type==="order"?(form.area||""):"",
-      address:type==="order"?(form.address||""):"",pay:type==="order"?"Cash on delivery":"",
+      address:type==="order"?(form.address||""):"",pay:type==="order"?"Payment confirmed on WhatsApp":"",
       t:env.now(),updated:env.now(),attempted:0,uncertain:0,stuck:0,state:"saving",uiShown:0,replaced:[],flight:0
     };
   }
@@ -13920,7 +14002,7 @@ try{CX=cxCreateController({
   storage:localStorage,now,timeoutMs:20000,money,waShow:WA_SHOW,
   insert:row=>cxInsertWithFallback(r=>sb.from("orders").insert(r).then(({error})=>({error:error||null})),row),
   toast,confirm:m=>window.confirm(m),
-  getCart:()=>cart.map(i=>Object.assign({},i)),
+  getCart:()=>cart.map(i=>Object.assign({},i,typeof cartFault=="function"&&cartFault(i)?{waOnly:1}:{})),
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
@@ -13941,7 +14023,7 @@ try{CX=cxCreateController({
     if(type==="order"){fieldErr("oName",errs.oName||"");fieldErr("oPhone",errs.oPhone||"");fieldErr("oArea",errs.oArea||"");fieldErr("oAddr",errs.oAddr||"")}
     else{fieldErr("tName",errs.tName||"");fieldErr("tPhone",errs.tPhone||"")}
   },
-  setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order"},
+  setOrderButton:busy=>{const b=$("checkout");b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving order…":"Place order";if(!busy&&window.ckGate)ckGate()},
   setTradeButton:busy=>{const b=$("tReq").querySelector("[data-submit]");if(!b)return;b.disabled=!!busy;b.setAttribute("aria-busy",busy?"true":"false");b.textContent=busy?"Saving request…":"Send trade-in request"},
   setNote:(type,text)=>{const el=$(type==="order"?"pendNote":"tPendNote");if(!el)return;el.hidden=!text;el.textContent=text||""},
   setActions:(type,on)=>{const u=$(type==="order"?"pendUse":"tPendUse"),d=$(type==="order"?"pendDiscard":"tPendDiscard");if(u)u.hidden=!on;if(d)d.hidden=!on},
