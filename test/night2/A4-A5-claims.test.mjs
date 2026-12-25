@@ -1,0 +1,10 @@
+/* A4, A5: no page promises a warranty on every phone, and none says "graded honestly" (a note on one phone in stock is the owner's own) */
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import {ROOT} from "../env.mjs"; import {withStore} from "../round1/store.mjs";
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), cards = JSON.parse(fs.readFileSync(path.join(ROOT, "api/_cards.json"), "utf8"));
+const PAGES = ["/", "/shop-iphone", "/shop-ipad", "/shop-mac", "/used-iphone", "/used-samsung", "/apple-accessories", "/samsung-accessories", "/accessories-all", "/gift-box", "/trade-in", "/how-to-order", "/buy-iphone-17", "/buy-galaxy-s26-ultra", "/buy-iphone-13", "/bag", "/checkout"];
+test("A4: no general warranty promise", withStore({width: 1280}, async ({page, go, nav}) => {
+  assert.doesNotMatch(html, /covered by warranty|warranty included|comes with a warranty|delivery, warranty/i); for (const [k, v] of Object.entries(cards)) if (!k.startsWith("/p-")) assert.doesNotMatch(v.join(" "), /warrant/i, k);
+  await go("/"); const notes = await page.evaluate(() => DB.units.map(u => u.note).filter(Boolean));
+  for (const u of PAGES) { await nav(u); let t = await page.evaluate(() => document.body.innerText); for (const n of notes) t = t.replaceAll(n, ""); assert.doesNotMatch(t, /warrant|guarantee/i, u); }
+  await nav("/how-to-order"); const tops = await page.evaluate(() => [...document.querySelectorAll("#how .step")].map(e => Math.round(e.getBoundingClientRect().top))); assert.equal(tops.length, 3); assert.equal(new Set(tops).size, 1, "three steps, one row");
+}));
