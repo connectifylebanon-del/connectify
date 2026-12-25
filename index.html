@@ -11490,7 +11490,8 @@ async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(awai
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
 /* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
-const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/open/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* "unsealed" is an open box; "renewed" can mean many things, so it asks until the owner decides */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK)||/renew/.test(v))return"ask";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
 /* the same condition, with the two older names counted as used */
 const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
@@ -11537,7 +11538,7 @@ function renderImport(){const P=$("impPanel"),I=IMP;if(!I){P.hidden=true;return}
   P.innerHTML=`<div class="imphead"><h3>Ready to import “${esc(I.file)}”</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div>
     <div class="impstats"><div><b>${I.phones.length}</b><span>phone rows, ${pp} pieces</span></div><div><b>${I.accs.length}</b><span>accessory rows, ${ap} pieces${I.newAccs?`, ${I.newAccs} new products`:""}</span></div><div class="${I.probs.length?"warn":""}"><b>${I.probs.length}</b><span>rows need a fix</span></div></div>
     ${I.probs.length?`<details class="impprobs" ${I.probs.length<=8?"open":""}><summary>Rows that will be skipped</summary><ul>${I.probs.map(p=>`<li><b>Row ${p.n}</b> ${esc(p.t)}${p.raw?`<small>${esc(p.raw)}</small>`:""}</li>`).join("")}</ul></details>`:""}
-    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
+    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no clear condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
     <div class="impacts"><button type="button" class="btn btn-main" data-imp="add">Add to current stock</button><button type="button" class="btn btn-ghost" data-imp="replace">Replace all stock with this file</button></div>`}
 function applyImport(mode){const I=IMP;
   if(mode=="replace"){DB.units=[];DB.accs.forEach(a=>a.qty=0)}
