@@ -29,7 +29,6 @@ if(t=="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.c
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest?v=2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="fetch" href="models/connectify-gift-box.glb?v=1" crossorigin>
 
 <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDz8V1s.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9V1s.ttf" as="font" type="font/ttf" crossorigin>
@@ -3065,9 +3064,13 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 :is(.cxb,.lp-btn,.gp-add,.ap-add,.gbgo):disabled{opacity:.45!important}
 </style>
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
-<link rel="preload" href="models/poster-boxc.webp?v=1" as="image" fetchpriority="high">
-<script src="js/hero3d.js?v=2e8c84e239" async onerror="dispatchEvent(new Event('hero3fail'))"></script>
-<link rel="preload" href="img/cx/giftbox-sleeve.webp?v=1" as="image" crossorigin>
+<script>
+/* the 3D gift box lives on the home page, so its engine and its model are fetched only when the home page shows */
+window.cxHero3D=function(){if(cxHero3D.on)return;cxHero3D.on=1;var h=document.head,l=document.createElement("link"),s=document.createElement("script"),fail=function(){if(!window.HERO3)dispatchEvent(new Event("hero3fail"))};
+l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/models/connectify-gift-box.glb?v=1";h.appendChild(l);
+s.async=true;s.src="/js/hero3d.js?v=2e8c84e239";s.onerror=fail;h.appendChild(s);setTimeout(fail,20000)};
+if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cxGreyToBlack" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.0944" intercept="-0.0944"/><feFuncG type="linear" slope="1.0944" intercept="-0.0944"/><feFuncB type="linear" slope="1.0991" intercept="-0.0991"/></feComponentTransfer></filter></svg>
@@ -3877,7 +3880,7 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/catalog.js?v=44232d63a7"></script>
+<script src="js/catalog.js?v=ff04d5304c"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -10163,7 +10166,7 @@ document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!="IMG
   const i=+(m[1]||m[2]);im.dataset.phi=i;const tried=(im.dataset.tried||"").split("|");tried.push(cur,cs);if(tried.length>12){im.style.visibility="hidden";return}im.dataset.tried=tried.join("|");
   const next=[PH_CDN!==false?phCDN(i,600):"",PH_LOCAL!==false?`img/ph/${i}.webp`:"",window.PH_T&&PH_T[i]?phThumb(i):""].find(x=>x&&!tried.includes(x));
   if(next)im.src=next;else im.style.visibility="hidden"},true);
-const PHI=PH.items.map(a=>({id:"ph"+a[0],h:a[1],name:a[2],brand:a[3]||"",dept:a[4],sub:a[5],desc:a[6],c:a[7],imgs:a[8],opts:a[9],
+const PHI=PH.items.map(a=>({id:"ph"+a[0],h:a[1],name:a[2],brand:a[3]||"",dept:a[4],sub:a[5],desc:typeof a[6]=="number"?"":a[6],far:typeof a[6]=="number"?a[6]:null,c:a[7],imgs:a[8],opts:a[9],
   vars:a[10].map(v=>({t:v[0],p:v[1],cp:v[2],ok:!!v[3],img:v[4]})),fits:a[11],fl:a[12],ph:1}));
 /* Connectify's real stock (owner's Excel): his quantities on the shared-catalogue items he also sells, 0 on everything else,
    plus his own products the shared catalogue does not carry (prices are set by the owner in the admin) */
@@ -10233,6 +10236,19 @@ const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
 PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice();p.imgs=[l[k]].concat(l.filter((_,j)=>j!=k))}});
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
+/* long descriptions are kept apart, 64 products a file (js/text), and fetched when a product is opened, so a first visit stays light.
+   p.far is the file's number until its text has arrived. cxText(p) brings one product's, cxText() all of them (the admin needs them) */
+const TEXTS={};
+function textFile(n){return TEXTS[n]||(TEXTS[n]=fetch(`/js/text/${n}.json?v=${window.CX_TEXT_V||1}`).then(r=>{if(!r.ok)throw new Error("text "+r.status);return r.json()})
+  .then(t=>{for(const id in t){const p=PHmap.get("ph"+id);if(p&&p.far===n){p.desc=t[id];p.far=null}}textFill();return true})
+  .catch(e=>{console.warn(e);delete TEXTS[n];textFill(n);return false}))}
+window.cxText=p=>p?p.far==null?Promise.resolve(true):textFile(p.far):Promise.all([...new Set(PHI.map(x=>x.far).filter(n=>n!=null))].map(textFile));
+/* the place a description goes: the text itself, or a short wait that fills in when it arrives */
+function descBox(p,cls,ef){const own=(phO(p.id)||{}).desc,d=own??p.desc;if(d)return`<div class="${cls}">${descHTML(ef?descFor(d,ef):d)}</div>`;if(own!=null||p.far==null)return"";cxText(p);return`<div class="${cls}" data-text="${p.id}" data-ef="${ef||""}" aria-busy="true"><p>Loading the details…</p></div>`}
+function textFill(failed){document.querySelectorAll("[data-text]").forEach(e=>{const p=PHmap.get(e.dataset.text);if(!p)return;
+  if(p.far==null){e.innerHTML=descHTML(e.dataset.ef?descFor(p.desc,e.dataset.ef):p.desc);e.removeAttribute("data-text");e.removeAttribute("aria-busy");if(window.cxProdMeta)cxProdMeta(p)}
+  else if(p.far===failed)e.innerHTML=`<p>The details didn't load. <button type="button" class="cxb cxb-link" data-textagain>Try again</button></p>`})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-textagain]");if(!b)return;const p=PHmap.get(b.closest("[data-text]").dataset.text);b.closest("p").textContent="Loading the details…";if(p)cxText(p)});
 /* a description is written line by line: short lines are headings, "•" starts a list item, and "Specifications" is a label and its value on
    two lines. Shown that way, with every word kept */
 const DESC_HEAD=/^((key )?features|specifications?|(what's )?in the box|who it's (not )?for|good to know|buy in lebanon|why (buy|you).*|what it's .*|what to use it for)$/i;
@@ -10536,7 +10552,7 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
   ${ok&&(window.PH_COLORASK||[]).includes(p.id.slice(2))?`<p class="tip">Colors change fast: confirm yours on WhatsApp.</p>`:""}
   <div class="pvacts">${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${cartHas(key)?"disabled":""}>${cartHas(key)?"In your cart":(v.p==null?"Add to cart":`Add to cart · ${money(v.p)}`)}</button>`:`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,{kind:"ph",id:p.id,vi,key}))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}</div>
   ${p.fits.length?`<div class="specs"><div><span>Fits</span><b>${esc(p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean).join(", "))}</b></div></div>`:""}
-  ${(()=>{const d=(phO(p.id)||{}).desc??p.desc;return d?`<div class="specs-title">About this product</div><div class="pdesc pd">${descHTML(d)}</div>`:""})()}
+  ${(b=>b&&`<div class="specs-title">About this product</div>${b}`)(descBox(p,"pdesc pd"))}
   ${infoBlocks("new",false)}`;
   $("pvClose").onclick=closeModals;
   const a=$("pvAdd");if(a)a.onclick=()=>{const now=phV(p,vi);if(!now.ok||phHidden(p)){renderPH(false);return}addPH(p,vi);closeModals()};
@@ -11583,9 +11599,11 @@ function rowHTML(p){const vs=phVars(p),hid=phHidden(p),open=cadm.open.has(p.id),
           <button type="button" class="switch" role="switch" aria-checked="${v.ok}" data-cok="${i}" aria-label="In stock"></button><span class="okl">${v.ok?"In stock":"Sold out"}</span></div>`}).join("")}
           ${vs.length>4?`<button type="button" class="linkbtn" data-copen>${open?"Show less":`Show all ${vs.length} options`}</button>`:""}</div>
         <details class="cdesc priv"><summary>🔒 Private note${privP(p.id).note?" · has a note":""}</summary><textarea data-cpnote rows="2" maxlength="300" placeholder="Only staff see this: supplier, where it's stored, reorder info…">${esc(privP(p.id).note||"")}</textarea></details>
-        <details class="cdesc"><summary>Description${(phO(p.id)||{}).desc!=null?" · edited":""}</summary><textarea data-cdesc rows="3" placeholder="What customers read on the product page">${esc((phO(p.id)||{}).desc??p.desc??"")}</textarea></details></div>
+        <details class="cdesc"><summary>Description${(phO(p.id)||{}).desc!=null?" · edited":""}</summary><textarea data-cdesc rows="3" ${p.far!=null&&(phO(p.id)||{}).desc==null?`disabled placeholder="Loading the description…"`:`placeholder="What customers read on the product page"`}>${esc((phO(p.id)||{}).desc??p.desc??"")}</textarea></details></div>
       <div class="cside"><label class="abtn cpic">${((phO(p.id)||{}).pics||[]).length?"Add photo":"Upload photo"}<input type="file" accept="image/*" multiple data-cpic hidden></label>${((phO(p.id)||{}).pics||[]).length?`<button type="button" class="abtn" data-cpicdel>Remove my photos (${phO(p.id).pics.length})</button>`:""}${phDel(p)?`<button type="button" class="abtn" data-prest>Restore</button>`:`<button type="button" class="abtn danger" ${p.np?"data-npdel":"data-pdel"}>Delete</button><button type="button" class="abtn" data-chide>${hid?"Show on store":"Hide"}</button>`}${phEdited(p)?`<button type="button" class="abtn" data-creset>Reset</button>`:""}</div></div>`}
 function renderCatalog(){
+  /* staff edit the descriptions here, so all of them are brought first; until then the boxes are locked */
+  if(PHI.some(p=>p.far!=null)&&!renderCatalog.ask){renderCatalog.ask=1;cxText().then(()=>{renderCatalog.ask=PHI.some(p=>p.far!=null)?0:1;if(adm.page=="cat"&&!PHI.some(p=>p.far!=null)&&!(document.activeElement&&document.activeElement.closest("#ap-cat [data-c]")))renderCatalog()})}
   if(!$("cDept").options.length)$("cDept").innerHTML=`<option value="">All departments</option>`+PH.depts.map(([d,l])=>`<option value="${d}">${esc(l)}</option>`).join("");
   const gone=PHI.filter(p=>!isTablet(p)&&phDel(p)).length,all=PHI.filter(p=>!isTablet(p)&&!phDel(p)),list=catList();
   {const db=$("cFilter").querySelector('[data-v=deleted]');if(db)db.textContent="Deleted ("+gone+")"}
@@ -11617,7 +11635,8 @@ el.addEventListener("change",e=>{const row=e.target.closest("[data-c]");if(!row)
   if(t.dataset.cp!=null){const v=t.value===""?null:Math.max(0,Math.round((+t.value||0)*100)/100);phSet(p,+t.dataset.cp,"p",v);commit(`${p.name.slice(0,40)}: ${v==null?"price on WhatsApp":money(v)}`)}
   if(t.dataset.ccost!=null){const o=privP(p.id,true),i=+t.dataset.ccost,v=t.value===""?0:Math.max(0,+t.value||0);o.cost=o.cost||{};if(v)o.cost[i]=v;else delete o.cost[i];cleanPriv();commit(v?`Cost $${v} saved (only staff see it)`:"Cost removed");return}
   if(t.dataset.cpnote!=null){const o=privP(p.id,true),v=t.value.trim();if(v)o.note=v;else delete o.note;cleanPriv();commit("Private note saved");return}
-  if(t.dataset.cdesc!=null){const o=DB.ph[p.id]||(DB.ph[p.id]={}),v=t.value.trim();if(v===(p.desc||""))delete o.desc;else o.desc=v;if(!Object.keys(o).length)delete DB.ph[p.id];commit(`${p.name.slice(0,40)}: description saved`)}
+  if(t.dataset.cdesc!=null){if(p.far!=null&&(phO(p.id)||{}).desc==null)return;   // its text hasn't arrived: nothing to compare with
+    const o=DB.ph[p.id]||(DB.ph[p.id]={}),v=t.value.trim();if(v===(p.desc||""))delete o.desc;else o.desc=v;if(!Object.keys(o).length)delete DB.ph[p.id];commit(`${p.name.slice(0,40)}: description saved`)}
   if(t.dataset.cq!=null){const v=Math.max(0,Math.floor(+t.value||0));phSet(p,+t.dataset.cq,"q",v);phSet(p,+t.dataset.cq,"ok",v>0);commit(`${p.name.slice(0,40)}: ${v} in stock`)}
   if(t.dataset.ccp!=null){const v=t.value===""?0:Math.max(0,+t.value);phSet(p,+t.dataset.ccp,"cp",v);commit(v?`Old price ${money(v)} shown crossed out`:"Old price removed")}});
 el.addEventListener("click",e=>{const row=e.target.closest("[data-c]");if(!row)return;const p=PHmap.get(row.dataset.c);
@@ -12201,7 +12220,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
     const toQ=d=>new T.Quaternion().setFromEuler(new T.Euler(...d.map(T.MathUtils.degToRad),"XYZ"));
     S={p:new T.Vector3(0,-.13,0),q:toQ([90,0,0]),s:1};E={p:new T.Vector3(.012,-.084,-.009),q:toQ([46.7,-4.7,13.6]),s:.528};
     sizeGL();
-    new H3.GLTFLoader().load("models/connectify-gift-box.glb?v=1",g=>{
+    new H3.GLTFLoader().load("/models/connectify-gift-box.glb?v=1",g=>{
       // the studio light is built once, after the model arrives, so it never competes with the first paint
       const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new H3.RoomEnvironment(),.04).texture;pm.dispose();
       box=g.scene.getObjectByName("GiftBox")||g.scene;
@@ -12221,8 +12240,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   layout();
   if(window.HERO3)setup();
-  else{addEventListener("hero3ready",setup,{once:true});addEventListener("hero3fail",fallback,{once:true});
-    setTimeout(()=>{if(!window.HERO3&&!ready)fallback()},20000)}
+  else{addEventListener("hero3ready",setup,{once:true});addEventListener("hero3fail",fallback,{once:true})}
 })();
 
 (function(){const a=document.getElementById("lpTradeWa");if(a&&typeof WA_NUM!="undefined")a.href="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent("Hi Connectify, I'd like to trade in my phone. It's a ")})();
@@ -12269,7 +12287,7 @@ function resolve(path){path=(path||"/").replace(/\/index\.html$/,"/").replace(/\
   return null}
 let cur={k:"home"};
 function setVisible(r){
-  const isHome=r.k=="home";
+  const isHome=r.k=="home";if(isHome)cxHero3D();
   const bt=$i("cxBackTop"),bf=$i("cxBackFl");if(bt)bt.hidden=isHome;if(bf){bf.hidden=isHome;bf.classList.remove("on")}
   home().forEach(el=>el.hidden=!isHome);
   routeBoxes().forEach(b=>b.hidden=!(r.k=="sec"&&b.dataset.route==r.r));
@@ -12281,6 +12299,7 @@ function renderNone(seg){page.className="cxpage cxp ck-page";const what=seg.star
   page.innerHTML=`<div class="bp-wrap ck"><header class="ck-head"><h1>We couldn't find this ${what}.</h1>
     <p>The link may be incomplete, or the ${what} may no longer be on the site. Send us the link and we'll help you find it.</p>
     <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hi Connectify, I'm looking for this ${what}: https://www.connectifylb.com/${seg}`)}" target="_blank" rel="noopener">Ask us on WhatsApp</a><a class="cxb cxb-ghost cxb-lg" href="${what=="phone"?"/shop-iphone":"/accessories-all"}">${what=="phone"?"Shop iPhone":"Shop accessories"}</a></div></header></div>`}
+window.cxProdMeta=p=>{if(cur.k!="prod"||cur.p!==p)return;const l=String(p.desc||"").split("\n").map(x=>x.trim()).filter(Boolean)[0]||`${p.name}, delivered anywhere in Lebanon.`;setMeta(p.name,l.length<=155?l:l.slice(0,155).replace(/\s+\S*$/,"")+"…")};
 function setMeta(title,desc){document.title=title?`${title} | Connectify`:baseTitle;if(metaD)metaD.content=desc||baseDesc}
 function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceState(history.state,"",r.redir)}catch(e){}r={k:r.k}}cur=r;shownAt=location.pathname+location.search;setVisible(r);
   {let m=document.querySelector('meta[name="robots"]');if(r.k!="none"){if(m)m.remove()}else if(!m){m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}}
@@ -12297,7 +12316,7 @@ function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceStat
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
   else if(r.k=="bag"){renderBag();setMeta("Bag","Review your bag. Delivery all over Lebanon.")}
   else if(r.k=="checkout"){renderCheckout();setMeta("Checkout","Your details and delivery address.")}
-  else if(r.k=="prod"){startProd(r.p,opts.q);renderProd();setMeta(r.p.name,(r.p.desc||`${r.p.name}, delivered anywhere in Lebanon.`).slice(0,155))}
+  else if(r.k=="prod"){startProd(r.p,opts.q);renderProd();cxProdMeta(r.p)}
   if(r.k=="sec"&&r.r=="shop"&&opts.q){const c=opts.q.get("cat");if(c&&typeof setShopCat=="function")setShopCat(c,opts.q.get("sort")||undefined)}
   if(opts.restoreY!=null){const y=opts.restoreY;const se=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior="auto";
     jump(y);requestAnimationFrame(()=>{jump(y);setTimeout(()=>{jump(y);document.documentElement.style.scrollBehavior=se},60)})}
@@ -12924,7 +12943,6 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const fits=(p.fits||[]).map(id=>modelById(id)).filter(m=>m&&(!ef||famIn(m.name,ef))).map(m=>m.name);
   const desc0=(phO(p.id)||{}).desc??p.desc;
-  const desc=mix&&ef&&desc0?descFor(desc0,ef):desc0;
   const dv=devOf(p),dopts=dv?devOptsHTML(p,vi):"";
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
@@ -12944,7 +12962,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
         <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
           :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
-        ${desc?`<div class="pp-sec"><h2>About this product</h2><div class="pd">${descHTML(desc)}</div></div>`:""}
+        ${(b=>b&&`<div class="pp-sec"><h2>About this product</h2>${b}</div>`)(descBox(p,"pd",mix&&ef?ef:""))}
       </div></div>
     ${more.length?`<section class="pp-more"><h2><b>More ${esc(dv?DEV[dv].name:p.sub.toLowerCase())}.</b></h2><div class="ap-grid">${more.map(x=>accCard(x,dv?"dev":"")).join("")}</div></section>`:""}</div>`}
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}

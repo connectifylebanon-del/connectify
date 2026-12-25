@@ -2,7 +2,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import {withStore} from "./store.mjs";
 const COPIES = {ph15444016267331: "Whoop 5.0 Peak 1:1", ph7762306138179: "PS4 DualShock 4", ph7727288418371: "X-Sport Boyol Pop"};
 test("copies show no brand, and nothing that calls itself a copy is branded Connectify", withStore({}, async ({page, go, nav}) => {
-  await go("/");
+  await go("/"); await page.evaluate(() => cxText());
   const r = await page.evaluate(ids => ({brand: Object.fromEntries(ids.map(id => [id, PHmap.get(id).brand])), h: Object.fromEntries(ids.map(id => [id, PHmap.get(id).h])),
     wrong: PHI.filter(p => /connectify/i.test(p.brand) && /\b1:1|\bA\+|\bAAA\b|replica|\bcopy\b|\bstyle a17\b/i.test([p.name, p.desc].join("\n"))).map(p => p.name)}), Object.keys(COPIES));
   for (const [id, name] of Object.entries(COPIES)) assert.equal(r.brand[id], "", name);
