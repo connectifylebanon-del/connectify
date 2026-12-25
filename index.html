@@ -3238,7 +3238,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="lp-card lp-used">
       <h3>Shop used iPhone</h3>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660" loading="lazy" decoding="async">
-      <p>Every used iPhone is checked by us and graded honestly, so your budget goes further.</p>
+      <p>Every used iPhone is checked by us, so your budget goes further.</p>
       <a class="lp-btn" href="/used-iphone">Explore</a>
     </div>
   </section>
@@ -3266,7 +3266,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="lp-card lp-used lp-used-s">
       <h3>Shop used Galaxy</h3>
       <img src="img/landing/galaxy-used-fan.webp" alt="Used Galaxy phones: Galaxy S25, Z Flip and S25 Ultra" width="1100" height="360" loading="lazy" decoding="async">
-      <p>Every used Galaxy is checked by us and graded honestly, so your budget goes further.</p>
+      <p>Every used Galaxy is checked by us, so your budget goes further.</p>
       <a class="lp-btn" href="/used-samsung">Explore</a>
     </div>
   </section>
@@ -12313,7 +12313,7 @@ function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceStat
   else if(r.k=="shopa"){renderShopA();if(r.d)setMeta("Shop "+DEV[r.d].name,`Every ${DEV[r.d].name} we sell, with prices and delivery anywhere in Lebanon.`);else setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){U[r.b].unit="";const one=opts.q&&opts.q.get("unit");if(one&&usedUnits(r.b).some(u=>u.id==one))Object.assign(U[r.b],{unit:one,line:"all",cond:"",st:"",models:new Set()});   // the exact phone a search result promised
     if(opts.q&&opts.q.get("model")){const have=new Set(usedUnits(r.b).map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U[r.b].models=new Set(want)}
-    renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
+    renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
   else if(r.k=="bag"){renderBag();setMeta("Bag","Review your bag. Delivery all over Lebanon.")}
@@ -12704,7 +12704,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
   if(st.unit&&!all.some(u=>u.id==st.unit))st.unit="";
   const list=all.filter(u=>{const m=modelById(u.m);if(st.unit)return u.id==st.unit;return(st.line=="all"||usedLine(b,m)==st.line)&&(!st.models.size||st.models.has(u.m))&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
   const filtered=st.unit||st.line!="all"||st.cond||st.st||st.models.size,who=b=="samsung"?"Galaxy":"iPhone";
-  return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us and graded honestly.</p>
+  return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us.</p>
     <nav class="uv-brands" aria-label="Brand"><a href="/used-iphone"${b=="apple"?' aria-current="page"':""}>Apple</a><a href="/used-samsung"${b=="samsung"?' aria-current="page"':""}>Samsung</a></nav></header></div>
   <div class="us-band"><div class="bp-wrap">
     ${tabs.length>2?`<div class="us-series" role="tablist" aria-label="${who} models">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>`:""}
@@ -12730,7 +12730,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
   return `
   <div class="ua-local"><div class="bp-wrap"><b>Used iPhone</b><a href="/shop#grades" data-shoplink>How we grade</a></div></div>
   <div class="bp-wrap">
-    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
+    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span></span>
       <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
@@ -12749,7 +12749,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
   const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||lineKey(m)==st.line)&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
   const tabs=[["all","All Galaxy"],["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]],filtered=st.line!="all"||st.cond||st.st;
-  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us and graded honestly.</p>
+  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us.</p>
       <p class="us-new">Looking for a new one? ${models().filter(x=>brandOf(x)=="samsung"&&x.year>=2026).slice(0,4).map(x=>`<a href="/${buySlug(x)}">${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</p></header></div>
   <div class="us-band"><div class="bp-wrap">
     <div class="us-series" role="tablist" aria-label="Galaxy series">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>

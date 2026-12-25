@@ -8,3 +8,7 @@ test("A4: no general warranty promise", withStore({width: 1280}, async ({page, g
   for (const u of PAGES) { await nav(u); let t = await page.evaluate(() => document.body.innerText); for (const n of notes) t = t.replaceAll(n, ""); assert.doesNotMatch(t, /warrant|guarantee/i, u); }
   await nav("/how-to-order"); const tops = await page.evaluate(() => [...document.querySelectorAll("#how .step")].map(e => Math.round(e.getBoundingClientRect().top))); assert.equal(tops.length, 3); assert.equal(new Set(tops).size, 1, "three steps, one row");
 }));
+test("A5: graded honestly is gone, from the pages and from what a shared link shows", withStore({}, async ({page, go, nav}) => {
+  assert.doesNotMatch(html, /graded honestly|honest/i); assert.doesNotMatch(JSON.stringify(cards), /graded honestly/i);
+  await go("/"); for (const u of ["/", "/used-iphone", "/used-samsung"]) { await nav(u); assert.match(await page.evaluate(() => document.body.innerText), /checked by us[.,]/i, u); assert.match(await page.evaluate(() => document.querySelector('meta[name="description"]').content), /\S/); }
+}));
