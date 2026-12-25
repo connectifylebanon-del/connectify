@@ -15,3 +15,7 @@ test("26: on the page, in both themes and on a small phone, and safe with odd te
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true); assert.equal(await page.evaluate(() => [...document.querySelectorAll(".pp-sec h2,.pp-sec h3,.pp-sec p,.pp-sec li,.pp-sec dt,.pp-sec dd")].every(e => ["13px", "21px", "34px"].includes(getComputedStyle(e).fontSize))), true, "on the type scale");
   assert.equal(await page.evaluate(() => descHTML("<img src=x onerror=1> & more")), "<p>&lt;img src=x onerror=1&gt; &amp; more</p>"); assert.equal(await page.evaluate(() => descHTML("")), "");
 }));
+test("26: a product made for iPhone and Galaxy keeps its lists when only one brand's lines are shown", withStore({}, async ({page, go, nav}) => {
+  await go("/"); const l = await page.evaluate(() => PHI.filter(p => isMix(p) && /\n•\n/.test(p.desc) && !phHidden(p)).slice(0, 12).flatMap(p => [...mixFams(p)].filter(f => f !== "other").slice(0, 2).map(f => "/p-" + p.h + "?for=" + f))); assert.ok(l.length >= 6);
+  for (const u of l) { await nav(u); const r = await page.evaluate(() => { const d = document.querySelector(".pp-sec .pd"); return {li: d.querySelectorAll("li").length, bullets: /•/.test(d.textContent), empty: [...d.querySelectorAll("li,p,dd,dt")].some(e => !e.textContent.trim())}; }); assert.ok(r.li > 0, u); assert.equal(r.bullets, false, u); assert.equal(r.empty, false, u); }
+}));

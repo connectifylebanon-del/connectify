@@ -10236,6 +10236,16 @@ const PHmap=new Map(PHI.map(p=>[p.id,p]));
 /* a description is written line by line: short lines are headings, "•" starts a list item, and "Specifications" is a label and its value on
    two lines. Shown that way, with every word kept */
 const DESC_HEAD=/^((key )?features|specifications?|(what's )?in the box|who it's (not )?for|good to know|buy in lebanon|why (buy|you).*|what it's .*|what to use it for)$/i;
+/* only the lines and sentences that are not about another brand, with the rest of the layout kept */
+function descFor(text,ef){const out=[],L=String(text).split(/\r?\n/).map(l=>l.trim()).filter(Boolean),end=specEnd(L);
+  const keep=l=>l.split(/(?<=[.!?])\s+/).filter(z=>!Object.keys(OPT_RX).some(f=>f!=ef&&OPT_RX[f].test(z))).join(" ");
+  for(let i=0;i<L.length;i++){if(end&&i>=end[0]&&i<end[1]){const a=keep(L[i]),b=keep(L[i+1]);if(a&&b)out.push(a,b);i++;continue}   // a fact goes with its label
+    const k=keep(L[i]);if(k)out.push(k);else if(out[out.length-1]=="•")out.pop()}
+  return out.join("\n")}
+/* where the "label, value" lines under Specifications start and end, or null */
+function specEnd(L){const at=L.findIndex(l=>/^specifications?$/i.test(l));if(at<0||!L[at+1]||/^•/.test(L[at+1]))return null;let e=at+1;
+  while(e<L.length&&!DESC_HEAD.test(L[e])&&!/^•/.test(L[e])&&!/^•/.test(L[e+1]||""))e++;
+  if((e-at-1)%2&&/[.!]$/.test(L[e-1])&&L[e-1].length>40)e--;return e>at+1&&(e-at-1)%2==0?[at+1,e]:null}
 function descHTML(text){const L=String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean),out=[];let list=null,i=0;
   const flush=()=>{if(list){out.push(`<ul>${list.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`);list=null}};
   const dot=l=>/^•/.test(l),head=k=>{const l=L[k],n=L[k+1];if(!l||dot(l)||k==0&&L.length<2)return false;if(DESC_HEAD.test(l))return true;return k>0&&l.length<=45&&!/[.!,:;]$/.test(l)&&!!n&&(dot(n)||n.length>60)};
@@ -12914,7 +12924,7 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const fits=(p.fits||[]).map(id=>modelById(id)).filter(m=>m&&(!ef||famIn(m.name,ef))).map(m=>m.name);
   const desc0=(phO(p.id)||{}).desc??p.desc;
-  const desc=mix&&ef&&desc0?String(desc0).split(/(?<=[.!?])\s+/).filter(z=>!Object.keys(OPT_RX).some(f=>f!=ef&&OPT_RX[f].test(z))).join(" "):desc0;
+  const desc=mix&&ef&&desc0?descFor(desc0,ef):desc0;
   const dv=devOf(p),dopts=dv?devOptsHTML(p,vi):"";
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
   return `<div class="bp-wrap pp">
