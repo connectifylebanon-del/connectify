@@ -11509,7 +11509,7 @@ $("expBtn").onclick=()=>{const rows=[IMP_COLS];
 /* open/close without relying on the address bar (the iPhone preview has none) */
 let ADMIN_ON=false;
 function setAdmin(on){ADMIN_ON=on;$("admin").classList.toggle("on",on);document.body.style.overflow=on?"hidden":"";
-  try{history.replaceState(null,"",on?"#admin":location.pathname+location.search)}catch(e){}
+  try{history.replaceState(history.state,"",on?"#admin":location.pathname+location.search)}catch(e){}
   if(on){$("admin").scrollTop=0;showAdmin()}}
 function route(){setAdmin(location.hash=="#admin")}
 window.openAdmin=()=>setAdmin(true);
@@ -12764,14 +12764,16 @@ const accEcoOf=p=>{const e=ecoOf(p);return e.has("apple")?"apple":e.has("samsung
 
 /* ---------- the accessories page ---------- */
 const AP={eco:"apple",cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:24};
-function startAcc(eco,q){Object.assign(AP,{eco,cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:24});
-  if(!q)return;const c=q.get("c");if(c&&ACC_DEPT[c])AP.cat=c;if(q.get("q"))AP.q=q.get("q");
+function startAcc(eco,q){Object.assign(AP,{eco,cat:"",sub:"",ss:"",q:"",sort:"featured",all:true,limit:Math.max(24,+(history.state&&history.state.n)||0)});
+  if(!q)return;if(["new","low","high"].includes(q.get("sort")))AP.sort=q.get("sort");const c=q.get("c");if(c&&ACC_DEPT[c])AP.cat=c;if(q.get("q"))AP.q=q.get("q");
   const s=q.get("s"),ss=q.get("ss"),items=accItems();
   if(s){const x=items.find(i=>(!AP.cat||i.dept==AP.cat)&&accSlug(i.sub)==s);if(x){AP.sub=x.sub;AP.cat=x.dept}}
   if(ss&&AP.sub){const l=[...new Set(items.filter(i=>i.sub==AP.sub).flatMap(i=>accSS(i,eco)))].find(l=>accSlug(l)==ss);if(l)AP.ss=l}
   if(!accFiltered().length)AP.all=true}   // a category with nothing in stock opens on everything we list in it
 function accItems(){return storeItems().filter(x=>ecoHas(x,AP.eco)).map(x=>famView(x,AP.eco))}
-function accSync(){const u=accUrl(AP.eco,AP.cat,AP.sub,AP.ss);try{history.replaceState(history.state,"",u)}catch(e){}shownAt=location.pathname+location.search}
+/* the address carries the category, the search and the sort, and the history entry how far "Show more" went, so Back and a refresh find the same list */
+function accSync(){const base=accUrl(AP.eco,AP.cat,AP.sub,AP.ss),x=new URLSearchParams();if(AP.q.trim())x.set("q",AP.q.trim());if(AP.sort!="featured")x.set("sort",AP.sort);
+  const u=x.toString()?base+(base.includes("?")?"&":"?")+x:base,st=Object.assign({},history.state,{n:AP.limit});try{history.replaceState(st,"",u)}catch(e){}shownAt=location.pathname+location.search}
 function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
   let list=all.filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat)&&(!AP.sub||x.sub==AP.sub)&&(!AP.ss||accSS(x,AP.eco).includes(AP.ss))
     &&(!q||siteMatch(x,q)));
@@ -12823,10 +12825,10 @@ page.addEventListener("click",e=>{if(cur.k!="acc")return;
   const s=e.target.closest("[data-aps]");if(s){AP.sub=s.dataset.aps;AP.ss="";AP.limit=24;accSync();accRedraw();return}
   const ss=e.target.closest("[data-apss]");if(ss){AP.ss=ss.dataset.apss;AP.limit=24;accSync();accRedraw();return}
   if(e.target.closest("[data-apall]")){AP.all=!AP.all;AP.limit=24;accRedraw(true);return}
-  if(e.target.closest("[data-apmore]")){AP.limit+=24;const y=scrollY;accRedraw();jump(y);return}
+  if(e.target.closest("[data-apmore]")){AP.limit+=24;accSync();const y=scrollY;accRedraw();jump(y);return}
   const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const p=PHmap.get(a.dataset.apadd);if(p){const vi=phVars(p).findIndex(v=>v.ok);if(vi>=0)addPH(p,vi)}return}});
-page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accRedraw()});
-page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accRedraw()});
+page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accSync();accRedraw()});
+page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accSync();accRedraw()});
 
 /* ---------- one page per product (instead of the pop-up) ---------- */
 const PR={p:null,sel:[],photo:0,fam:null};
