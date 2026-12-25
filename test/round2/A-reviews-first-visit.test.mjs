@@ -8,7 +8,7 @@ for (const slow of [0, 3500]) test(`A: reviews show when the database code comes
 }));
 let calls = 0;
 test("A: a failed read is tried again and never says there are no reviews", withStore({db: {reviews: () => ++calls < 2 ? null : ROWS}}, async ({page, go}) => {
-  await go("/how-to-order"); await page.waitForTimeout(900); assert.doesNotMatch(await sum(page), /No reviews yet/);
+  await go("/how-to-order"); await page.waitForTimeout(900); assert.doesNotMatch(await sum(page), /Write the first review/);
   await page.waitForFunction(() => document.querySelectorAll("#revList .rev").length === 2, null, {timeout: 9000});
 }));
-test("A: with no approved review it still invites the first one", withStore({db: {reviews: []}}, async ({page, go}) => { await go("/how-to-order"); await page.waitForTimeout(900); assert.match(await sum(page), /No reviews yet/); }));
+test("A: with no approved review it still invites the first one", withStore({db: {reviews: []}}, async ({page, go}) => { await go("/how-to-order"); await page.waitForTimeout(900); assert.match(await sum(page), /Write the first review/); }));

@@ -3500,7 +3500,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="revs" id="reviews">
       <div class="revtop">
         <div class="revsum" id="revSum"></div>
-        <button class="btn btn-main" id="revOpen" type="button">★ Write a review</button>
+        <button class="btn btn-main" id="revOpen" type="button">Write a review</button>
       </div>
       <form class="revform" id="revForm" hidden novalidate>
         <div class="cihead"><h3>How was your experience?</h3><button type="button" class="x" id="revClose" aria-label="Close review form">✕</button></div>
@@ -11814,7 +11814,7 @@ async function loadPublic(){
 function renderPublic(){const L=RV.list,n=L.length;
   if(n){const avg=L.reduce((s,r)=>s+r.rating,0)/n;
     $("revSum").innerHTML=`<span class="big">${avg.toFixed(1)}</span><span>${starsHTML(avg)}<small>${n} review${n>1?"s":""} from Connectify customers</small></span>`}
-  else $("revSum").innerHTML=`<span>${starsHTML(0)}<small>No reviews yet. Bought from us? Be the first.</small></span>`;
+  else $("revSum").innerHTML=`<span><small>Bought from us? Write the first review.</small></span>`;   // no reviews: no stars, no rating, no count, only the invitation
   $("revList").innerHTML=L.slice(0,RV.shown).map(r=>`<article class="rev"><div class="rh"><b>${esc(r.name)}</b>${starsHTML(r.rating)}</div>${r.body?`<p>${esc(r.body)}</p>`:""}<small>${when(r.t)}${r.verified?` · <span class="vb">✓ Verified order</span>`:""}</small></article>`).join("");
   $("revMore").hidden=n<=RV.shown}
 $("revMore").onclick=()=>{RV.shown+=6;renderPublic()};
@@ -12261,7 +12261,7 @@ const routeBoxes=()=>[...document.querySelectorAll(".cxroute")];
 const metaD=document.querySelector('meta[name="description"]'),baseDesc=metaD?metaD.content:"";const baseTitle=document.title;
 const SECTIONS={shop:{t:"Shop phones and accessories",d:"Every iPhone and Galaxy we carry, and 1,300+ accessories, with live stock and delivery anywhere in Lebanon."},
   "trade-in":{t:"Trade in your phone",d:"Get an estimate for your old phone in seconds. We collect it when we deliver your new one."},
-  "how-to-order":{t:"How to order",d:"From search to doorstep: delivery, warranty and reviews."}};
+  "how-to-order":{t:"How to order",d:"From search to doorstep: how to order, how we deliver and how you pay."}};
 const HASH2PATH={top:"/",shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const ID2PATH={shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const models=()=>typeof allModels=="function"?allModels():[];
