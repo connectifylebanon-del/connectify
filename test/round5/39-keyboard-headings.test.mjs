@@ -27,3 +27,7 @@ test("39: on a phone, sorting is on the screen and Remove, Edit bag and ✕ have
   await add(page); const area = s => page.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), a = getComputedStyle(e, "::after"); return Math.round(Math.min(parseFloat(a.height), parseFloat(a.width))); }, s);
   await page.waitForTimeout(400); assert.ok(await area(".ck-pop-x") >= 44); await nav("/bag"); assert.ok(await area(".ck-rm") >= 44); await nav("/checkout"); assert.ok(await area(".ck-edit") >= 44);
 }));
+test("39: the home page has its main heading even where the browser can't draw the 3D box", withStore({}, async ({page, go}) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+  await go("/"); await page.waitForTimeout(1500); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("h1")].filter(e => e.getClientRects().length).map(e => e.innerText)), ["Christmas Gift Box"]);
+}));
