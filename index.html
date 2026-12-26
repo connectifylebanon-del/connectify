@@ -10859,7 +10859,8 @@ const itemHTML=(sec,it,cls)=>it.href?`<a class="${cls}${it.small?" small":""}" h
   :`<button type="button" class="${cls}${it.small?" small":""}" data-cat="${it.cat||sec.cat}"${it.dept?"":` data-sub="${esc(it.sub)}"`}${it.eco?` data-eco="${it.eco}"`:""}>${esc(it.label)}</button>`;
 const headHTML=(sec,cls)=>sec.cat&&!window.CX_SHOP_PAGE?`<a class="${cls}" href="${accUrl(sec.eco||"others",sec.cat)}">${esc(sec.title)}</a>`:sec.cat?`<button type="button" class="${cls}" data-cat="${sec.cat}"${sec.eco?` data-eco="${sec.eco}"`:""}>${esc(sec.title)}</button>`:sec.href?`<a class="${cls}" href="${esc(sec.href)}">${esc(sec.title)}</a>`:`<p class="${cls}">${esc(sec.title)}</p>`;
 const secHTML=(sec,i)=>`<div class="msec${i===0?" big":""}">${headHTML(sec,"mh")}${sec.items.map(it=>itemHTML(sec,it,"mm")).join("")}</div>`;
-function openMega(i,btn){clearTimeout(hideT);const g=G[i];if(!g){closeMega();return}
+let openY=0;
+function openMega(i,btn){clearTimeout(hideT);openY=scrollY;const g=G[i];if(!g){closeMega();return}
   openIdx=i;bar.querySelectorAll(".cb").forEach(b=>b.setAttribute("aria-expanded",b===btn?"true":"false"));
   mega.className="megamenu"+(g.wide?" wide":"")+(g.gn?" gn":"")+(g.accMenu?" acc":"")+(g.secs.length>1&&!g.wide?" cols":"");
   accPick="";mega.innerHTML=megaBody(g);
@@ -10887,7 +10888,7 @@ mega.addEventListener("click",e=>{const k=e.target.closest("[data-pick]");if(k){
   const p=e.target.closest("[data-pid]");if(p){suppress=true;closeMega();openPH(p.dataset.pid);return}
   if(e.target.closest("a[href]")){suppress=true;closeMega();return}
   const b=e.target.closest("[data-cat]");if(b)go(b.dataset.cat,b.dataset.sub||null,null,b.dataset.eco||"")});
-addEventListener("scroll",()=>{if(!mega.hidden)closeMega()},{passive:true});
+addEventListener("scroll",()=>{if(!mega.hidden&&Math.abs(scrollY-openY)>3)closeMega()},{passive:true});   // Safari reports a scroll that is already over: only a page that really moved closes the menu
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeMega();closeDrawer()}});
 document.addEventListener("click",e=>{if(!mega.hidden&&!e.target.closest("#megaMenu,#catbar"))closeMega()});
 /* ---- phone menu: apple.com's full-screen menu. Big words; a tap slides to that section's own page, with a back arrow.
