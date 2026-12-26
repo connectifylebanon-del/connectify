@@ -9503,6 +9503,8 @@ const ago=t=>{const d=now()-t;return d<HOUR?`${Math.max(1,Math.round(d/6e4))} mi
 let toastT;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2800)}
 /* hooks the live (database) version replaces */
 let track=(kind,key)=>{};
+/* from a visit to an order: the live code below replaces this one and catches up on what came before it */
+window.cxStep=k=>{(cxStep.q=cxStep.q||[]).push(k)};
 let nextCode=pre=>pre+"-"+(DB.seq++);
 function logView(m,c){DB.logs.views[m.id]=(DB.logs.views[m.id]||0)+1;track("view",m.id);if(c&&!colorOK(m,c)){const k=`${m.id}|${c}`;DB.logs.demand[k]=(DB.logs.demand[k]||0)+1;track("want",k)}save()}
 
@@ -13148,6 +13150,7 @@ function renderCheckout(){ckPark();page.className="cxpage cxp ck-page";
       <p>Last step: send it to us on WhatsApp, and we'll confirm the price, real photos and delivery time.</p>`
       :`<h1>Your bag is empty.</h1><p>Add something to your bag first, then check out here.</p>`}
       <div class="ck-go"><a class="cxb cxb-main cxb-lg" href="/">Continue shopping</a></div></header></div>`;return}
+  cxStep("checkout");
   page.innerHTML=`<div class="bp-wrap ck">
   <header class="ck-head ck-left"><h1>Checkout</h1><p>We confirm everything with you on WhatsApp first.</p></header>
   <div class="ck2"><section class="ck-main"><h2 class="ck-step">Where should we deliver your order?</h2><div id="ckFormSlot"></div></section>
@@ -13194,7 +13197,7 @@ function ckLoad(){if(cart.length)return;
     if(it.kind=="ph"){const p=PHmap.get(it.id);if(!p||phHidden(p))return false;const v=phV(p,it.vi);if(!v||!v.ok)return false;it.price=v.p;return true}
     if(it.kind=="phone"){if(!modelById(it.id))return false;if(it.unit){const u=(typeof DB!="undefined"&&DB.units||[]).find(x=>x.id==it.unit);return!!(u&&u.qty>0)}return true}return it.kind=="gift"});
   if(l.length){l.forEach(it=>cart.push(it));renderCart();if(typeof renderGrid=="function")renderGrid()}}
-{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);if(cart.length)ckUndo=null;ckSave();ckGate();return r}}
+{const rc1=renderCart;renderCart=function(){const r=rc1.apply(this,arguments);if(cart.length){ckUndo=null;cxStep("bag")}ckSave();ckGate();return r}}
 setTimeout(ckLoad,0);
 /* the gift box's "Continue to checkout" goes straight to the checkout page */
 let ckQuiet=false;
@@ -13750,6 +13753,7 @@ function cxCreateController(env){
   }
   function finishSuccess(pending,type){
     rememberConfirmed(pending);
+    if(type==="order")try{cxStep("order")}catch(e){console.warn(e)}
     presentConfirmed(pending,type);
   }
   function once(pending){
@@ -14037,6 +14041,28 @@ let evq=[],evT=null;const seen=new Set();
 track=(kind,key)=>{if(L.staff||!key)return;const k=kind+"|"+key;if(seen.has(k))return;seen.add(k);
   evq.push({kind,key:String(key).slice(0,80)});clearTimeout(evT);evT=setTimeout(()=>{const b=evq;evq=[];sb.from("events").insert(b).then(({error})=>{if(error)console.warn(error)})},4000)};
 
+/* ---------- from a visit to an order ----------
+   How many visits put something in the bag, reach the checkout and end in a saved order. Each step is one row with a random
+   code made up for that visit in that tab. No name, phone, address, product or search text goes with it, and the page views
+   and searches above don't carry the code. A visit ends after 30 quiet minutes. Previews, robots and signed-in staff don't count.
+   The steps are sent on their own, so a problem here can never lose the page views. */
+const STEPS=["visit","bag","checkout","order"],VISIT_KEY="cx-visit",VISIT_MS=30*6e4;
+const stepsOn=/^(www\.)?connectifylb\.com$/.test(location.hostname)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent);
+let visitMem=null,visitLeft=false,stepLine=Promise.resolve();
+addEventListener("pagehide",()=>{visitLeft=true});addEventListener("pageshow",()=>{visitLeft=false});   // a request cut short by leaving did arrive
+function visitNow(){let v=visitMem;if(!v)try{v=JSON.parse(sessionStorage.getItem(VISIT_KEY))}catch(e){}
+  if(!v||!/^[a-z0-9]{16}$/.test(v.code)||!Array.isArray(v.sent)||!(now()-v.at<VISIT_MS))v={code:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join(""),sent:[],at:now()};
+  return visitMem=v}
+function visitKeep(v){visitMem=v;try{sessionStorage.setItem(VISIT_KEY,JSON.stringify(v))}catch(e){}}
+if(stepsOn)["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{if(visitMem&&now()-visitMem.at<VISIT_MS){visitMem.at=now();visitKeep(visitMem)}},{passive:true,capture:true}));
+const staffFirst=checkStaff().catch(()=>false);
+function sendStep(k){if(!stepsOn||!STEPS.includes(k))return;
+  stepLine=stepLine.then(()=>staffFirst).then(async()=>{if(L.staff)return;
+    const v=visitNow(),miss=STEPS.slice(0,STEPS.indexOf(k)+1).filter(x=>!v.sent.includes(x));v.at=now();v.sent.push(...miss);visitKeep(v);if(!miss.length)return;   // noted first, so leaving the page can't send it twice
+    const{error}=await sb.from("events").insert(miss.map(x=>({kind:x,key:"step",visit:v.code})));
+    if(error&&!visitLeft){console.warn(error);v.sent=v.sent.filter(x=>!miss.includes(x));visitKeep(v)}}).catch(e=>console.warn(e))}
+{const early=cxStep.q||[];window.cxStep=sendStep;["visit",...early].forEach(sendStep)}
+
 /* ---------- reading the store ---------- */
 async function pullState(force){const read=await readStoreRows();const data=read&&read.data,error=read&&read.error;if(error||!Array.isArray(data)){console.warn(error||"store read");return null}
   if(dirty()&&L.staff&&!force)return false;   // don't overwrite edits that are still being saved
@@ -14160,7 +14186,7 @@ function cxApplyProductLink(){
 }
 /* ---------- start ---------- */
 pullState().then(ok=>{if(ok)rerender();L.ready=true;cxApplyProductLink()}).catch(()=>{L.ready=true;cxApplyProductLink()});
-checkStaff().then(s=>{if(s)refreshStaff().then(()=>{if(ADMIN_ON)showAdmin();if(window.reviewsRefresh)reviewsRefresh()})});
+staffFirst.then(s=>{if(s)refreshStaff().then(()=>{if(ADMIN_ON)showAdmin();if(window.reviewsRefresh)reviewsRefresh()})});
 sb.auth.onAuthStateChange((ev)=>{if(ev=="SIGNED_OUT"){L.staff=false;if(ADMIN_ON)showAdmin()}
   /* "reset password" email link lands here: let the owner pick a new password */
   if(ev=="PASSWORD_RECOVERY")setTimeout(async()=>{let np=null;
