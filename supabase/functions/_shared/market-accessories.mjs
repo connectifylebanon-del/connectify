@@ -80,7 +80,7 @@ export function accessoryCategory(text) {
   const watchy = /\b(watch|smartwatch)\b/.test(s);
   if (watchy && /\b(protector|protection|case|bumper|cover|glass|film)\b/.test(s)) return "watch_protection";
   if (watchy && /\b(band|strap|bracelet|loop)\b/.test(s)) return "band";
-  if (/screen\s*protect|tempered\s*glass|privacy\s*(screen|glass|protector)|glass\s*protector|\bscreen\s*guard|\bhydrogel\b|caseless\s*screen|\bog\s*screen/.test(s)) return "screen";
+  if (/screen\s*protect|tempered\s*glass|privacy\s*(screen|glass|protector)|glass\s*protector|\bglass\s*screen\b|\bscreen\s*glass\b|\bscreen\s*guard|\bhydrogel\b|caseless\s*screen|\bog\s*screen/.test(s)) return "screen";
   if (/lens\s*protect|camera\s*(lens|protector|glass|ring)|lens\s*(glass|cover)/.test(s)) return "lens";
   if (/\b(case|cover|bumper|folio|sleeve|wallet\s*case)\b/.test(s)) return "case";
   if (/power\s*bank|powerbank|\b\d{4,5}\s*mah\b/.test(s) && !/\b(fan|speaker|light|lamp)\b/.test(s)) return "powerbank";

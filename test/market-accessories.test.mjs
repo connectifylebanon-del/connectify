@@ -25,6 +25,8 @@ test("categories: what each accessory is", () => {
     "USB-C to Lightning cable 1m": "cable",
     "Transparent case iPhone 17 Pro Max": "case",
     "Tempered glass screen protector iPhone 16": "screen",
+    "iPad Glass Screen": "screen",
+    "Screen glass for Galaxy Tab A11": "screen",
     "HDTV adapter Lightning": "other",
     "Car phone holder": "holder"
   };
