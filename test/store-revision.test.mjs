@@ -108,7 +108,7 @@ test("two staff tabs cannot overwrite a newer inventory revision", async () => {
       const page = await context.newPage({viewport: {width: 1280, height: 900}});
       await page.goto("http://127.0.0.1:" + server.address().port + "/", {waitUntil: "domcontentloaded", timeout: 60000});
       await page.waitForFunction(() => window.LIVE && Array.isArray(DB.units) && DB.units.some(unit => unit.id === "u-stage-1" && unit.p === 900), null, {timeout: 60000});
-      await page.evaluate(() => { LIVE.staff = true; });
+      await page.evaluate(async () => { await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; });
       return page;
     };
     const tabA = await openTab();
