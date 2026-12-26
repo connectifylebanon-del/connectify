@@ -122,7 +122,7 @@ footer .logo{--wm-h:28px}.lbox .logo{--wm-h:28px}
 
 /* PROMISES */
 .promises{border-block:1px solid var(--line);background:var(--deep)}
-.promises .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.promises .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
 .promise{display:flex;gap:14px;align-items:center;padding:26px 20px;border-left:1px solid var(--line)}
 .promise:first-child{border-left:0}
 .promise svg{flex:none;color:var(--teal)}
@@ -225,7 +225,7 @@ select{appearance:none;height:52px;border-radius:var(--r-sm);border:1px solid va
 .result strong{display:block;font-family:Poppins,sans-serif;font-size:var(--fz34);font-weight:800;letter-spacing:-.03em;margin:2px 0}
 
 /* STEPS */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
 .step{padding:28px;border-radius:var(--r-lg);border:1px solid var(--line)}
 .step::before{counter-increment:s;content:counter(s);font-family:Poppins,sans-serif;font-weight:800;font-size:var(--fz55);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(232,232,236,.6);display:block;margin-bottom:18px}
 .step h3{font-size:var(--fz21);margin-bottom:8px}
@@ -1951,8 +1951,9 @@ body{overflow-x:clip}
 .gx-word{z-index:1;font:400 233px/.92 var(--lp-font);letter-spacing:-.025em;color:rgba(255,255,255,.12);white-space:nowrap;pointer-events:none}
 .gx-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;opacity:0;transition:opacity .8s ease}
 .gx.ready .gx-canvas{opacity:1}
-.gx-poster{display:none;position:absolute;left:50%;top:50%;width:min(46vw,560px);transform:translate(-50%,-55%);z-index:2;border-radius:6px;box-shadow:0 40px 80px -30px #000}
-.gx.nogl .gx-poster{display:block}.gx.nogl .gx-canvas{display:none}
+/* the still picture: the same box, in the pose the 3D one comes to rest in (the box is 62% of the picture's width, around 49.7% / 48.6%) */
+.gx-poster{display:none;position:absolute;left:50%;top:54%;width:min(66vw,880px);max-width:none;height:auto;transform:translate(-49.7%,-48.6%);z-index:2}
+.gx.still .gx-poster{display:block}.gx.still .gx-canvas,.gx.still .gx-hint{display:none}
 .gx .lp-btn{background:#fff;color:#111}
 .gx .lp-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .gx .lp-ghost:hover{box-shadow:inset 0 0 0 1.5px #fff}
@@ -1960,7 +1961,7 @@ body{overflow-x:clip}
 .gx-hint i{width:1.5px;height:34px;background:linear-gradient(rgba(255,255,255,.7),transparent);animation:gxCue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes gxCue{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 @media (max-width:1279px){.gx-word{font-size:144px}}
-@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:89px}.gx-poster{width:78vw}}   /* the big Gift Box word: Fibonacci 233 / 144 / 89 */
+@media (max-width:760px){.gx{height:150vh}.gx-word{font-size:89px}.gx-poster{width:128vw;top:51%}}   /* the big Gift Box word: Fibonacci 233 / 144 / 89 */
 .gx.static{height:auto}.gx.static .gx-stick{position:relative}
 
 /* ---------- sections ---------- */
@@ -3069,7 +3070,9 @@ html:not([data-theme=light]){--cx-blue-text:#2997FF}
 <link rel="preconnect" href="https://store.storeimages.cdn-apple.com">
 <script>
 /* the 3D gift box lives on the home page, so its engine and its model are fetched only when the home page shows */
-window.cxHero3D=function(){if(cxHero3D.on)return;cxHero3D.on=1;var h=document.head,l=document.createElement("link"),s=document.createElement("script"),fail=function(){if(!window.HERO3)dispatchEvent(new Event("hero3fail"))};
+window.cx3D=function(){if(cx3D.is==null){try{var g=document.createElement("canvas").getContext("webgl2")||document.createElement("canvas").getContext("webgl");cx3D.is=!!g;var x=g&&g.getExtension("WEBGL_lose_context");if(x)x.loseContext()}catch(e){cx3D.is=false}}return cx3D.is};   // can this device draw 3D at all?
+window.cxHero3D=function(){if(cxHero3D.on)return;cxHero3D.on=1;if(!cx3D())return;   // it can't: the still picture shows, and the engine and the model are never downloaded
+var h=document.head,l=document.createElement("link"),s=document.createElement("script"),fail=function(){if(!window.HERO3){cxHero3D.failed=1;dispatchEvent(new Event("hero3fail"))}};
 l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/models/connectify-gift-box.glb?v=1";h.appendChild(l);
 s.async=true;s.src="/js/hero3d.js?v=2e8c84e239";s.onerror=fail;h.appendChild(s);setTimeout(fail,20000)};
 if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
@@ -3189,7 +3192,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <p class="gx-kicker">Merry &amp; Connected</p>
     <div class="gx-word" aria-hidden="true">Gift Box</div>
     <canvas class="gx-canvas" id="gxCanvas" role="img" aria-label="The Connectify gift box in its Merry &amp; Connected band"></canvas>
-    <img class="gx-poster" loading="lazy" src="img/landing/box-front.webp" alt="The Connectify gift box in its Merry &amp; Connected band" width="1600" height="1340">
+    <img class="gx-poster" loading="lazy" src="models/poster-boxc.webp?v=1" alt="The Connectify gift box in its Merry &amp; Connected band" width="889" height="1050">
     <div class="gx-hint" aria-hidden="true">Scroll<i></i></div>
   </div>
 </section>
@@ -3238,7 +3241,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="lp-card lp-used">
       <h3>Shop used iPhone</h3>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660" loading="lazy" decoding="async">
-      <p>Every used iPhone is checked by us and graded honestly, so your budget goes further.</p>
+      <p>Every used iPhone is checked by us, so your budget goes further.</p>
       <a class="lp-btn" href="/used-iphone">Explore</a>
     </div>
   </section>
@@ -3266,7 +3269,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="lp-card lp-used lp-used-s">
       <h3>Shop used Galaxy</h3>
       <img src="img/landing/galaxy-used-fan.webp" alt="Used Galaxy phones: Galaxy S25, Z Flip and S25 Ultra" width="1100" height="360" loading="lazy" decoding="async">
-      <p>Every used Galaxy is checked by us and graded honestly, so your budget goes further.</p>
+      <p>Every used Galaxy is checked by us, so your budget goes further.</p>
       <a class="lp-btn" href="/used-samsung">Explore</a>
     </div>
   </section>
@@ -3340,7 +3343,6 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 <div class="promises">
   <div class="wrap">
     <div class="promise"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>100% authentic</b><span>Real photos of your exact phone on request</span></div></div>
-    <div class="promise"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><div><b>Warranty included</b><span>On every phone we sell</span></div></div>
     <div class="promise"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><b>All over Lebanon</b><span>Delivering 7 days, Sundays too</span></div></div>
     <div class="promise"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><div><b>Order on WhatsApp</b><span>We confirm every order with you</span></div></div>
   </div>
@@ -3421,7 +3423,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
   <div class="wrap">
     <div class="head">
       <h2>Know exactly what you're getting</h2>
-      <p>Pick the condition that fits your budget. Every option is checked and covered by warranty.</p>
+      <p>Pick the condition that fits your budget. Every option is checked.</p>
     </div>
     <div class="ladder" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
       <div class="rung"><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Brand new</h3><p>Sealed in the box.</p></div>
@@ -3476,7 +3478,6 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
       <div class="step"><h3>Search your iPhone</h3><p>Find your model and color in seconds.</p></div>
       <div class="step"><h3>Pick the details</h3><p>Storage, condition and SIM type. Ask us and we send the price plus real photos of the exact phone.</p></div>
       <div class="step"><h3>We deliver to you</h3><p>Anywhere in Lebanon, 7 days a week. Trading in? Our driver takes your old phone on the spot.</p></div>
-      <div class="step"><h3>Covered by warranty</h3><p>Every phone we sell comes with a warranty.</p></div>
     </div>
   </div>
 </section>
@@ -3500,7 +3501,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <div class="revs" id="reviews">
       <div class="revtop">
         <div class="revsum" id="revSum"></div>
-        <button class="btn btn-main" id="revOpen" type="button">★ Write a review</button>
+        <button class="btn btn-main" id="revOpen" type="button">Write a review</button>
       </div>
       <form class="revform" id="revForm" hidden novalidate>
         <div class="cihead"><h3>How was your experience?</h3><button type="button" class="x" id="revClose" aria-label="Close review form">✕</button></div>
@@ -11490,7 +11491,8 @@ async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(awai
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
 /* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
-const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/open/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* "unsealed" is an open box; "renewed" can mean many things, so it asks until the owner decides */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK)||/renew/.test(v))return"ask";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
 /* the same condition, with the two older names counted as used */
 const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
@@ -11537,7 +11539,7 @@ function renderImport(){const P=$("impPanel"),I=IMP;if(!I){P.hidden=true;return}
   P.innerHTML=`<div class="imphead"><h3>Ready to import “${esc(I.file)}”</h3><button type="button" class="x" data-imp="cancel" aria-label="Close">✕</button></div>
     <div class="impstats"><div><b>${I.phones.length}</b><span>phone rows, ${pp} pieces</span></div><div><b>${I.accs.length}</b><span>accessory rows, ${ap} pieces${I.newAccs?`, ${I.newAccs} new products`:""}</span></div><div class="${I.probs.length?"warn":""}"><b>${I.probs.length}</b><span>rows need a fix</span></div></div>
     ${I.probs.length?`<details class="impprobs" ${I.probs.length<=8?"open":""}><summary>Rows that will be skipped</summary><ul>${I.probs.map(p=>`<li><b>Row ${p.n}</b> ${esc(p.t)}${p.raw?`<small>${esc(p.raw)}</small>`:""}</li>`).join("")}</ul></details>`:""}
-    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
+    ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no clear condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
     <div class="impacts"><button type="button" class="btn btn-main" data-imp="add">Add to current stock</button><button type="button" class="btn btn-ghost" data-imp="replace">Replace all stock with this file</button></div>`}
 function applyImport(mode){const I=IMP;
   if(mode=="replace"){DB.units=[];DB.accs.forEach(a=>a.qty=0)}
@@ -11814,7 +11816,7 @@ async function loadPublic(){
 function renderPublic(){const L=RV.list,n=L.length;
   if(n){const avg=L.reduce((s,r)=>s+r.rating,0)/n;
     $("revSum").innerHTML=`<span class="big">${avg.toFixed(1)}</span><span>${starsHTML(avg)}<small>${n} review${n>1?"s":""} from Connectify customers</small></span>`}
-  else $("revSum").innerHTML=`<span>${starsHTML(0)}<small>No reviews yet. Bought from us? Be the first.</small></span>`;
+  else $("revSum").innerHTML=`<span><small>Bought from us? Write the first review.</small></span>`;   // no reviews: no stars, no rating, no count, only the invitation
   $("revList").innerHTML=L.slice(0,RV.shown).map(r=>`<article class="rev"><div class="rh"><b>${esc(r.name)}</b>${starsHTML(r.rating)}</div>${r.body?`<p>${esc(r.body)}</p>`:""}<small>${when(r.t)}${r.verified?` · <span class="vb">✓ Verified order</span>`:""}</small></article>`).join("");
   $("revMore").hidden=n<=RV.shown}
 $("revMore").onclick=()=>{RV.shown+=6;renderPublic()};
@@ -12159,7 +12161,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   const sec=document.getElementById("top");if(!sec||!sec.classList.contains("gx"))return;
   const stick=sec.querySelector(".gx-stick"),cv=document.getElementById("gxCanvas"),kick=sec.querySelector(".gx-kicker"),
         word=sec.querySelector(".gx-word"),hint=sec.querySelector(".gx-hint"),nav=document.querySelector("nav.nav");
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
   const TAN=Math.tan(15*Math.PI/180);          // half of the 30° vertical field of view from the handoff
   let W=1,H=1,navH=90,kH=40,wH=200,target=0,cur=-1,last=0,raf=0,onScreen=true;
@@ -12209,7 +12211,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
       if(w>.88)E.s*=.88/w;
       E.p.x-=mid*TAN*camera.aspect*depth}
     box.position.copy(save[0]);box.quaternion.copy(save[1]);box.scale.copy(save[2]);box.updateMatrixWorld(true)}   // on a narrow screen the camera backs off, so the resting box grows back to a readable size
-  function fallback(){sec.classList.add("nogl");window.__giftOff=1}
+  function fallback(){reduce=true;sec.classList.add("still","static");window.__giftOff=1;layout()}   // no 3D: the titles and the picture, already in their resting place
   function setup(){
     const H3=window.HERO3;if(!H3){fallback();return}
     T=H3.THREE;
@@ -12243,6 +12245,7 @@ let lastX=0,t0=performance.now(),holdT=-1e9,swayT=0;
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
   layout();
   if(window.HERO3)setup();
+  else if(!cx3D()||cxHero3D.failed)fallback();
   else{addEventListener("hero3ready",setup,{once:true});addEventListener("hero3fail",fallback,{once:true})}
 })();
 
@@ -12261,7 +12264,7 @@ const routeBoxes=()=>[...document.querySelectorAll(".cxroute")];
 const metaD=document.querySelector('meta[name="description"]'),baseDesc=metaD?metaD.content:"";const baseTitle=document.title;
 const SECTIONS={shop:{t:"Shop phones and accessories",d:"Every iPhone and Galaxy we carry, and 1,300+ accessories, with live stock and delivery anywhere in Lebanon."},
   "trade-in":{t:"Trade in your phone",d:"Get an estimate for your old phone in seconds. We collect it when we deliver your new one."},
-  "how-to-order":{t:"How to order",d:"From search to doorstep: delivery, warranty and reviews."}};
+  "how-to-order":{t:"How to order",d:"From search to doorstep: how to order, how we deliver and how you pay."}};
 const HASH2PATH={top:"/",shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const ID2PATH={shop:"/shop",grades:"/shop",launch:"/shop",store:"/shop",byph:"/shop",trade:"/trade-in",how:"/how-to-order",deliver:"/how-to-order",reviews:"/how-to-order"};
 const models=()=>typeof allModels=="function"?allModels():[];
@@ -12314,7 +12317,7 @@ function show(r,opts){opts=opts||{};ckPark();if(r.redir){try{history.replaceStat
   else if(r.k=="shopa"){renderShopA();if(r.d)setMeta("Shop "+DEV[r.d].name,`Every ${DEV[r.d].name} we sell, with prices and delivery anywhere in Lebanon.`);else setMeta("Shop iPhone","Every iPhone we carry, new and used, with prices, trade-in and delivery anywhere in Lebanon.")}
   else if(r.k=="used"){U[r.b].unit="";const one=opts.q&&opts.q.get("unit");if(one&&usedUnits(r.b).some(u=>u.id==one))Object.assign(U[r.b],{unit:one,line:"all",cond:"",st:"",models:new Set()});   // the exact phone a search result promised
     if(opts.q&&opts.q.get("model")){const have=new Set(usedUnits(r.b).map(u=>u.m)),want=opts.q.get("model").split(",").filter(id=>have.has(id));U[r.b].models=new Set(want)}
-    renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us and graded honestly. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us and graded honestly. Delivered anywhere in Lebanon.")}
+    renderUsed(r.b);setMeta(r.b=="apple"?"Used phones: iPhone":"Used phones: Samsung Galaxy",r.b=="apple"?"Used iPhones checked by us. Delivered anywhere in Lebanon.":"Used Galaxy phones checked by us. Delivered anywhere in Lebanon.")}
   else if(r.k=="acc"){startAcc(r.eco,opts.q);renderAcc();setMeta("Shop all "+ACC_TXT[r.eco].meta.toLowerCase(),ACC_TXT[r.eco].d)}
   else if(r.k=="accs"){AS.eco=r.eco;AS.tab=null;renderAccStory();setMeta(ACC_TXT[r.eco].meta,ACC_TXT[r.eco].d)}
   else if(r.k=="bag"){renderBag();setMeta("Bag","Review your bag. Delivery all over Lebanon.")}
@@ -12705,7 +12708,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
   if(st.unit&&!all.some(u=>u.id==st.unit))st.unit="";
   const list=all.filter(u=>{const m=modelById(u.m);if(st.unit)return u.id==st.unit;return(st.line=="all"||usedLine(b,m)==st.line)&&(!st.models.size||st.models.has(u.m))&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
   const filtered=st.unit||st.line!="all"||st.cond||st.st||st.models.size,who=b=="samsung"?"Galaxy":"iPhone";
-  return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us and graded honestly.</p>
+  return `<div class="bp-wrap"><header class="uv-head"><h1>Used phones.</h1><p>Checked by us.</p>
     <nav class="uv-brands" aria-label="Brand"><a href="/used-iphone"${b=="apple"?' aria-current="page"':""}>Apple</a><a href="/used-samsung"${b=="samsung"?' aria-current="page"':""}>Samsung</a></nav></header></div>
   <div class="us-band"><div class="bp-wrap">
     ${tabs.length>2?`<div class="us-series" role="tablist" aria-label="${who} models">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>`:""}
@@ -12731,7 +12734,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
   return `
   <div class="ua-local"><div class="bp-wrap"><b>Used iPhone</b><a href="/shop#grades" data-shoplink>How we grade</a></div></div>
   <div class="bp-wrap">
-    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us and graded honestly.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
+    <header class="ua-hero"><div><h1>Used iPhone</h1><p>Every used iPhone is checked by us.</p><a class="ua-more" href="/shop#grades" data-shoplink>What each condition means</a></div>
       <img src="img/landing/iphone-used-fan.webp" alt="Used iPhones in different colours" width="1100" height="660"></header>
     <div class="ua-tools"><button type="button" class="ua-ftog" data-act="ftog" aria-expanded="${st.open}">Filter${st.models.size+st.conds.size+st.st.size?` (${st.models.size+st.conds.size+st.st.size})`:""}</button><span></span>
       <label class="ua-sort us-pill">Sort by <b class="us-pl" aria-hidden="true">${sortName(st)}</b><select data-act="usort"><option value="low" ${st.sort=="low"?"selected":""}>Price: Low to High</option><option value="high" ${st.sort=="high"?"selected":""}>Price: High to Low</option><option value="new" ${st.sort=="new"?"selected":""}>Newest</option></select></label></div>
@@ -12750,7 +12753,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
   const conds=[...new Set(all.map(u=>u.cond))].filter(c=>CONDS[c]),sts=[...new Set(all.map(u=>u.st))].sort((a,b)=>a-b);
   const list=all.filter(u=>{const m=modelById(u.m);return(st.line=="all"||lineKey(m)==st.line)&&(!st.cond||u.cond==st.cond)&&(!st.st||String(u.st)==st.st)}).sort(sorter(st.sort));
   const tabs=[["all","All Galaxy"],["s","Galaxy S"],["z","Galaxy Z"],["a","Galaxy A"]],filtered=st.line!="all"||st.cond||st.st;
-  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us and graded honestly.</p>
+  return `<div class="bp-wrap"><header class="us-head"><h1>Used Galaxy phones</h1><p>Checked by us.</p>
       <p class="us-new">Looking for a new one? ${models().filter(x=>brandOf(x)=="samsung"&&x.year>=2026).slice(0,4).map(x=>`<a href="/${buySlug(x)}">${esc(x.name.replace(/^Galaxy /,""))}</a>`).join("")}</p></header></div>
   <div class="us-band"><div class="bp-wrap">
     <div class="us-series" role="tablist" aria-label="Galaxy series">${tabs.map(([v,l])=>`<button type="button" role="tab" data-act="sline" data-v="${v}" aria-selected="${st.line==v}">${l}</button>`).join("")}</div>

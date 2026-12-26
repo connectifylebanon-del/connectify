@@ -12,7 +12,7 @@ test("import: a blank condition is never read as brand new", withStore({}, async
   const I = await load(page, ROWS); assert.deepEqual(I.probs, []);
   assert.deepEqual(I.phones.map(p => p.cond), ["ask", "ask", "new", "used", "open"]); assert.deepEqual(I.accs.map(a => a.cond), ["ask", "new"]);
   assert.deepEqual(I.phones.slice(0, 2).map(p => p.bat), [0, 0], "no battery figure is made up");
-  assert.match(await page.locator("#impPanel").textContent(), /3 rows have no condition/);
+  assert.match(await page.locator("#impPanel").textContent(), /3 rows have no clear condition/);
   const none = await load(page, "Model,Color,Storage\niPhone 16 Pro,Black Titanium,256GB\n"); assert.deepEqual(none.phones.map(p => p.cond), ["ask"], "no Condition column at all");
   const words = await page.evaluate(() => ["", " ", "\u00a0", null, undefined, "New", "sealed", "Brand new", "Used", "like new", "Open box", "Ask us about condition", "???"].map(impCond));
   assert.deepEqual(words, ["ask", "ask", "ask", "ask", "ask", "new", "new", "new", "used", "used", "open", "ask", null]);
