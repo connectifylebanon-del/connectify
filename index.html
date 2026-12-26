@@ -2255,7 +2255,7 @@ html:not([data-theme=light]) .bp-s{--c-sel:#fff}
 .bs-static{flex-direction:column;align-items:flex-start;cursor:default}.bs-static small{font-size:var(--fz13);color:var(--c-mute)}
 .bs-incl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .bs-incl div{background:var(--c-alt);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:6px}.bs-incl b{font-size:var(--fz21)}.bs-incl small{font-size:var(--fz13);color:var(--c-mute);line-height:1.5}
-.bs-acc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.bs-acc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,282px);gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .bs-acccard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--c-alt);border:0;border-radius:8px;padding:14px;cursor:pointer;color:var(--c-ink);font:inherit}
 .bs-accpic{display:grid;place-items:center;aspect-ratio:1;background:#fff;border-radius:6px;overflow:hidden}.bs-accpic img{width:100%;height:100%;object-fit:contain}
 .bs-acccard b{font-size:var(--fz13);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bs-acccard span{font-size:var(--fz13);font-weight:700}.bs-acccard em{font-style:normal;font-size:var(--fz13);text-decoration:underline}
@@ -2280,6 +2280,7 @@ html:not([data-theme=light]) .cxback:hover{background:#2C2C2E}
   box-shadow:0 10px 30px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s .25s}
 .cxback-fl.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s,transform .25s}
 .cxback-top[hidden],.cxback-fl[hidden]{display:none!important}
+body:has(.cxback-fl:not([hidden])) footer{padding-bottom:80px}   /* room for the floating Back button under the last line */
 html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 /* Samsung page: every Galaxy we carry, grouped by series */
 .bs-tabs .bp-wrap{flex-wrap:wrap;gap:6px 34px;align-items:baseline;padding-block:6px}
