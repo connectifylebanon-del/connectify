@@ -11017,7 +11017,7 @@ function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const 
     toks.forEach(t=>{if(it.name.includes(t))s+=2;else if(it.hay.includes(t))s+=1});
     if(it.x.ok)s+=1.5;   // in stock first among equals
     items.push({it,s})});
-  items.sort((a,b)=>b.s-a.s||(a.it.x.off>b.it.x.off?-1:1));
+  items.sort((a,b)=>b.s-a.s||(b.it.x.off||0)-(a.it.x.off||0));   // equals keep the store's own order: without a 0 here each browser ordered them its own way
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
   const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text);
   return{phones,items,cats,want,miss}}
