@@ -14210,11 +14210,16 @@ sendOrders();
 })();
 </script>
 <script>
-/* the competitor price tool belongs to staff: it is fetched only once a member of staff is signed in, so customers never download it */
+/* the competitor price tool belongs to staff: the server hands it over only to a signed-in member of staff (api/staff-tool.mjs), so nobody else can open its files */
 (function(){
 if(!PAGES.market)PAGES.market=["Market pricing",""];
 let tool=null,ready=false;
-function load(){return tool||(tool=import("/market/admin.js").then(()=>{ready=true;if(ADMIN_ON&&adm.page=="market")go("market")}).catch(e=>{tool=null;console.warn(e);if(adm.page=="market")$("marketRoot").textContent="The price tool didn't load. Open this page again to retry."}))}
+async function fetchTool(){let t="";try{t=(await LIVE.sb.auth.getSession()).data.session.access_token}catch(e){}
+  const r=await fetch("/api/staff-tool",{headers:t?{authorization:"Bearer "+t}:{},cache:"no-store"});if(!r.ok)throw new Error("price tool: "+r.status);
+  const at={};let last="";   // each file becomes a module of this page, after the ones it imports
+  for(const f of(await r.json()).files)last=at[f.name]=URL.createObjectURL(new Blob([f.source.replace(/(["'])cx:([^"']+)\1/g,(a,q,n)=>q+at[n]+q)+"\n//# sourceURL="+f.name],{type:"text/javascript"}));
+  return import(last)}
+function load(){return tool||(tool=fetchTool().then(()=>{ready=true;if(ADMIN_ON&&adm.page=="market")go("market")}).catch(e=>{tool=null;console.warn(e);if(adm.page=="market")$("marketRoot").textContent="The price tool didn't load. Open this page again to retry."}))}
 const r0=renderPage;renderPage=function(){if(adm.page=="market"&&!ready){$("marketRoot").textContent="Loading…";load();return}r0()};
 const s0=showAdmin;showAdmin=function(){s0();if(isAuthed())load()};
 })();

@@ -3,6 +3,9 @@
   "functions": {
     "api/card.mjs": {
       "includeFiles": "api/_cards.json"
+    },
+    "api/staff-tool.mjs": {
+      "includeFiles": "api/_staff-tool.json"
     }
   },
   "headers": [

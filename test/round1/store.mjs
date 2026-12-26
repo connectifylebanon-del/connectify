@@ -1,6 +1,6 @@
 /* Shared page for the round-1 checks: the real site from this folder, no database, no outside sites.
    The site then uses its built-in list of phones. Every write to the database is recorded and blocked. */
-import {CHROME, ROOT, loadPlaywright} from "../env.mjs";
+import {CHROME, ROOT, loadPlaywright, staffTool} from "../env.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -15,6 +15,7 @@ export async function openStore({width = 1280, height = 860, storage = null, slo
   /* slow: the page arrives in two parts with a pause just before the database code, like a first visit on a slow line.
      db: answers for reads, e.g. {reviews: [...]}; a function can count calls or return null for a failed read */
   const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
     let name = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (name === "/" || PAGES.some(r => r.test(name))) name = "/index.html";
     const file = path.join(ROOT, name);

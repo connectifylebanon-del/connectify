@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
+import {staffTool} from "./env.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -46,6 +47,7 @@ function projectFile(pathname) {
 function startServer() {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
       const url = new URL(req.url, "http://127.0.0.1");
       const file = projectFile(url.pathname);
       if (!file) { res.writeHead(403); res.end(); return; }

@@ -1,4 +1,4 @@
-import {ROOT, CHROME, playwrightRequire} from "./env.mjs";
+import {ROOT, CHROME, playwrightRequire, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -12,6 +12,7 @@ const {chromium} = require("playwright");
 function startServer() {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
       const url = new URL(req.url, "http://127.0.0.1");
       const name = decodeURIComponent(url.pathname);
       const file = name === "/" ? ROOT + "/index.html" : path.join(ROOT, name);

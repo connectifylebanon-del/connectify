@@ -1,6 +1,6 @@
 // Every accessory is shown under the right brand, with only that brand's options and photos.
 // Fails if a Galaxy or Infinix shelf, card or page ever offers an iPhone option or shows an iPhone photo (or the other way round).
-import {CHROME, loadPlaywright} from "./env.mjs";
+import {CHROME, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -14,6 +14,7 @@ const {chromium} = loadPlaywright();
 
 function startServer() {
   const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
     const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     const file = path.resolve(root, "." + pathname);
     if (!/\.[a-z0-9]+$/i.test(pathname) || pathname === "/index.html") {   // every page address is the one page

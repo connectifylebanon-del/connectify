@@ -1,4 +1,4 @@
-import {CHROME, loadPlaywright} from "./env.mjs";
+import {CHROME, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,6 +12,7 @@ const {chromium} = loadPlaywright();
 
 function startServer() {
   const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
     const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     const file = path.resolve(root, "." + pathname);
     if (pathname === "/" || pathname === "/index.html") {

@@ -1,4 +1,4 @@
-import {ROOT, CHROME} from "./env.mjs";
+import {ROOT, CHROME, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -168,6 +168,7 @@ test("missing competitor specifications are not invented and cannot become a ver
 function startServer() {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
       const url = new URL(req.url, "http://127.0.0.1");
       const name = decodeURIComponent(url.pathname);
       const file = name === "/" ? root + "/index.html" : path.join(root, name);

@@ -1,6 +1,6 @@
 /* Browser test for the "Automatic scans" card and the accessory picker, on the real index.html
    with the full catalog. Supabase is mocked; nothing leaves the machine. */
-import {CHROME, ROOT, loadPlaywright} from "./env.mjs";
+import {CHROME, ROOT, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -12,6 +12,7 @@ const {chromium} = loadPlaywright();
 function startServer() {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
       const name = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
       const file = name === "/" ? path.join(ROOT, "index.html") : path.join(ROOT, name);
       if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }

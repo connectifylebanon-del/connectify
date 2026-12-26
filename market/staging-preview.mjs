@@ -319,7 +319,8 @@ export function createPreviewServer({html, root = repoRoot, port = 0, host = "12
       res.end(html);
       return;
     }
-    const file = safeFile(root, url.pathname);
+    /* on this computer the price tool is handed over without the staff check that api/staff-tool.mjs makes on the website */
+    const file = safeFile(root, url.pathname === "/api/staff-tool" ? "/api/_staff-tool.json" : url.pathname);
     if (!file) { res.writeHead(404); res.end(); return; }
     try {
       const body = readFileSync(file);

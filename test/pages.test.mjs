@@ -1,7 +1,7 @@
 /* The site's own pages: the landing ends at "One box, made personal", the store, trade-in and how-to-order
    live at their own addresses, phones open an Apple- or Samsung-style buy page, and used phones have their own pages.
    Front end only: every database write is blocked and must not happen. */
-import {CHROME, ROOT, loadPlaywright} from "./env.mjs";
+import {CHROME, ROOT, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,6 +15,7 @@ const PAGE = /^\/(shop|shop-iphone|shop-ipad|shop-mac|shop-galaxy-tab|bag|checko
 
 function startServer() {
   const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
     let name = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     if (name === "/" || PAGE.test(name)) name = "/index.html";   // the same pages vercel.json sends to index.html
     const file = path.join(ROOT, name);
