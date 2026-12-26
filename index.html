@@ -1224,6 +1224,8 @@ html.refract .lg{-webkit-backdrop-filter:var(--lgf) blur(3px) saturate(1.9) brig
 /* section auras: slow drifting color under the glass */
 .aura{position:relative;isolation:isolate;overflow-x:clip}
 .aura .blob{opacity:.75;animation:drift 26s ease-in-out infinite alternate;will-change:transform}
+/* Safari's engine left the words out when the moving colour sat below them with a negative z-index: colour at 0, words at 1 */
+.aura .blob{z-index:0}.aura>:not(.blob){position:relative;z-index:1}
 .dcard.lg{border-radius:26px}
 .fitbar select.lg{box-shadow:inset 0 1px 1px var(--glass-hi),0 10px 30px -14px rgba(0,0,0,.6)!important}
 
