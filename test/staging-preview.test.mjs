@@ -296,7 +296,7 @@ test("the preview page blocks price and approval calls and never requests produc
     await page.goto("http://127.0.0.1:" + port + "/#admin", {waitUntil: "domcontentloaded"});
     await page.waitForFunction(() => window.CX_STAGING_PREVIEW && window.CX_STAGING_PREVIEW.writes === false && window.LIVE && window.LIVE.sb);
     const blocked = await page.evaluate(async () => {
-      window.LIVE.staff = true;
+      await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); window.LIVE.staff = true;
       const saved = await window.CX_STAFF_SAVE();
       const rpc = await window.LIVE.sb.rpc("market_decide", {p_sku: "unit:u-stage-1", p_status: "applied", p_target: 890, p_previous: 900, p_apply_key: "preview", p_proposal: {}, p_mode: "manual"});
       const upsert = await window.LIVE.sb.from("store_state").upsert({key: "units", data: []});

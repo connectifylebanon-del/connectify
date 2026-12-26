@@ -57,6 +57,14 @@ test("menu counts include every visible listing and ignore stock", async () => {
   });
   await page.goto(origin, {waitUntil: "domcontentloaded", timeout: 30000});
   await page.waitForSelector("#catbar .cb");
+  // accessories sell with no stock notice (owner's rule, December 2026), so the sold-out ones this test needs are set the way staff set them
+  const soldOut = await page.evaluate(() => {
+    const out = p => { const o = DB.ph[p.id] || (DB.ph[p.id] = {}); o.v = o.v || {}; p.vars.forEach((_, i) => { o.v[i] = Object.assign({}, o.v[i], {q: 0, ok: false}); }); };
+    const of = (d, s) => PHI.filter(p => p.dept === d && (!s || p.sub === s) && !phHidden(p)), audio = of("audio"), whole = of("holders")[0].sub;
+    audio.slice(0, 5).forEach(out); of("holders", whole).forEach(out); window.menuRefresh();
+    return {audio: storeItems().filter(x => x.dept === "audio" && !x.ok).length, whole: storeItems().filter(x => x.dept === "holders" && x.sub === whole).every(x => !x.ok)};
+  });
+  assert.deepEqual(soldOut, {audio: 5, whole: true});
 
   const readMenus = () => page.evaluate(() => {
     const badge = el => {

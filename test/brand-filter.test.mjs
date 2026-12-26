@@ -82,7 +82,8 @@ test("each brand's shelf, cards and pages show only that brand's options and pho
     // every brand version of every product made for several brands, as a customer opens it
     const mixed = await page.evaluate(() => PHI.filter(p => isAccessory(p) && isMix(p) && !phHidden(p))
       .map(p => ({id: p.id, url: "/p-" + accSlug(p.h || p.name) + (p.h ? "" : "-" + String(p.id).toLowerCase()), fams: [...mixFams(p)]})));
-    assert.ok(mixed.length >= 10, "the products made for several brands are found");
+    // the 16 December catalogue has three of them (it had more before): each must be found, or this test checks nothing
+    for (const name of [/^UAG Civilian/, /^Matte Shockproof Case with MagSafe/, /^Santa Barbara Bear/]) assert.ok(await page.evaluate(([src, ids]) => ids.some(id => new RegExp(src).test(PHmap.get(id).name)), [name.source, mixed.map(m => m.id)]), "found: " + name);
     for (const m of mixed) for (const f of m.fams) {
       await page.evaluate(u => cxNav(u), m.url + "?for=" + f);
       await page.waitForSelector(".pp-main");

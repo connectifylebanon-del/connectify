@@ -114,7 +114,7 @@ async function openAdmin({installed, settingsDelayMs = 0, quoteHandler}) {
   const page = await context.newPage({viewport: {width: 1280, height: 900}});
   await page.goto("http://127.0.0.1:" + server.address().port + "/", {waitUntil: "domcontentloaded", timeout: 60000});
   await page.waitForFunction(() => window.LIVE && LIVE.ready && DB.units.length > 0, null, {timeout: 60000});
-  await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); LIVE.staff = true; setAdmin(true); go("market"); });
+  await page.evaluate(async () => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; setAdmin(true); go("market"); });
   await page.waitForFunction(() => typeof window.CX_MARKET_MANUAL_REQUEST === "function", null, {timeout: 60000});   // the tool is fetched once staff sign in
   async function close() {
     await browser.close();

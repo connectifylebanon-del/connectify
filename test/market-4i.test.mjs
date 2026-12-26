@@ -502,7 +502,9 @@ test("checkout, WhatsApp ordering, and the storefront are untouched by Task 4I",
   // market-check was later upgraded on purpose for the scan-only scheduler (owner-approved);
   // its read-only guarantees are tested in test/market-scan.test.mjs.
   // index.html later changed on purpose for the gift box (owner request); see test/gift-box.test.mjs.
-  const changed = execFileSync("git", ["diff", "--name-only", "ffbad78a8505830d48aef69107b0bd464aafacb6", "--", "supabase/migrations"], {maxBuffer: 256 * 1024 * 1024, cwd: ROOT, encoding: "utf8"}).trim();
+  // This compared with a commit that is no longer in the repository. The folder never existed in any commit that is, so the same promise reads: it still doesn't, now or in the history.
+  const git = args => execFileSync("git", args, {maxBuffer: 256 * 1024 * 1024, cwd: ROOT, encoding: "utf8"}).trim();
+  const changed = git(["log", "--format=%h", "HEAD", "--", "supabase/migrations"]) + git(["ls-files", "--cached", "--others", "supabase/migrations"]);
   assert.equal(changed, "");
 });
 

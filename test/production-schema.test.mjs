@@ -113,7 +113,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     await page.evaluate(() => {
       openPhone("17promax", "Silver");
       document.querySelector("#pvAdd").click();
-      openCart(true);
+      cxNav("/checkout");
       document.querySelector("#oName").value = "Karim";
       document.querySelector("#oPhone").value = "70 123 456";
       const area = document.querySelector("#oArea");
@@ -130,7 +130,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     assert.equal(calls.filter(call => call.startsWith("POST") && call.includes("/orders")).length, 1);
 
     const saved = await page.evaluate(async () => {
-      LIVE.staff = true;
+      await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true;
       DB.units.find(unit => unit.id === "u-stage-1").qty = 6;
       return CX_STAFF_SAVE();
     });
@@ -139,7 +139,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     assert.equal(store.units.find(unit => unit.id === "u-stage-1").p, 900);
     assert.equal(calls.some(call => call.startsWith("PATCH") && call.includes("/store_state")), false);
 
-    await page.evaluate(() => { LIVE.staff = true; setAdmin(true); go("market"); });
+    await page.evaluate(async () => { await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; setAdmin(true); go("market"); });
     await page.waitForFunction(() => { const note = document.querySelector(".mktnote"); return note && /not installed/.test(note.textContent); }, null, {timeout: 20000});
     const beforeMarket = calls.length;
     // On a database without the pricing tables, those tools start collapsed; staff can still open them.
@@ -176,7 +176,7 @@ test("an unrelated store read error does not fall back or write inventory", asyn
     const storeCalls = calls.filter(call => call.includes("/store_state"));
     assert.equal(storeCalls.every(call => call.startsWith("GET") && selectedColumns(call.split(" ").slice(1).join(" ")).join() === "*"), true, "only the ordinary read, never a second kind of read");
     const saved = await page.evaluate(async () => {
-      LIVE.staff = true;
+      await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true;
       const unit = DB.units.find(item => item.m === "17promax" && item.p === 1542);
       unit.p = 1111;
       return CX_STAFF_SAVE();
@@ -243,7 +243,7 @@ test("upgraded staging keeps revision protection and does not fall back after a 
     const page = await openPage(context, server.address().port);
     await page.waitForFunction(() => DB.units.some(unit => unit.id === "u-stage-1" && unit.p === 900), null, {timeout: 60000});
     assert.equal(await page.evaluate(async () => {
-      LIVE.staff = true;
+      await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true;
       DB.units.find(unit => unit.id === "u-stage-1").p = 890;
       return CX_STAFF_SAVE();
     }), true);

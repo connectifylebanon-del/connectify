@@ -67,6 +67,28 @@ const boot = (async () => {
   });
 })();
 
+/* The shared catalogue changes every few weeks, so these tests don't name its products: they take the first one of each kind that has a photo,
+   a price and the number of options needed. The store's own items (cx...) are named, because they stay. */
+let KINDS;
+async function kinds() {
+  if (KINDS) return KINDS;
+  await boot;
+  const page = await browser.newPage();
+  await page.route("**/*supabase.co/**", route => route.abort());
+  await page.goto(origin + "/", {waitUntil: "domcontentloaded", timeout: 60000});
+  await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof PHI !== "undefined", null, {timeout: 60000});
+  KINDS = await page.evaluate(() => {
+    const used = new Set(), pick = (dept, sub, options, name) => { const p = PHI.find(p => p.ph && !p.cx && p.dept === dept && p.sub === sub && !used.has(p.id) && !phHidden(p) && p.imgs.length && p.vars.length >= options && p.vars.every((v, i) => phV(p, i).ok && phV(p, i).p) && new Set(p.vars.map(v => v.t)).size === p.vars.length && (!name || name.test(p.name)));
+      if (!p) return null; used.add(p.id); return {id: p.id, name: p.name, brand: p.brand || "", options: p.vars.map((v, i) => ({t: phV(p, i).t || "", price: money(phV(p, i).p)}))}; };
+    return {case: pick("cases", "Phone cases", 3), glass: pick("cases", "Screen protectors", 3), charger2: pick("power", "Chargers", 2), charger: pick("power", "Chargers", 1), cable: pick("power", "Cables", 1), lightning: pick("power", "Cables", 1, /lightning/i), wireless: pick("power", "Wireless chargers", 1),
+      bank: pick("power", "Power banks", 1), car: pick("car", "Car chargers", 1), stand: pick("holders", "Phone holders & stands", 1), ear: pick("audio", "Earbuds", 1)};
+  });
+  await page.close();
+  for (const [kind, p] of Object.entries(KINDS)) assert.ok(p, "the catalogue has a " + kind);
+  return KINDS;
+}
+const exact = text => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
 test.after(async () => {
   if (browser) await browser.close();
   if (server) await new Promise(resolve => server.close(resolve));
@@ -347,6 +369,7 @@ test("the receipt asks for real photos only when an item is not confirmed new", 
 
 test("a phone-width order receipt stays readable for phones, chargers, and a tablet", async () => {
   await boot;
+  const K = await kinds();
   const context = await browser.newContext({viewport: {width: 390, height: 844}, locale: "en-US"});
   await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
@@ -362,13 +385,13 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   });
   await page.goto(origin + "/", {waitUntil: "domcontentloaded", timeout: 60000});
   await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof addPH === "function" && typeof CX_CHECKOUT === "function", null, {timeout: 60000});
-  await page.evaluate(() => {
+  await page.evaluate(K => {
     openPhone("17promax", "Silver");
     document.querySelector("#pvAdd").click();
-    addPH(PHmap.get("cx14"), 0);
-    addPH(PHmap.get("cx14"), 1);
+    addPH(PHmap.get(K.charger2.id), 0);
+    addPH(PHmap.get(K.charger2.id), 1);
     addPH(PHmap.get("cx2"), 0);
-    addPH(PHmap.get("cx11"), 0);
+    addPH(PHmap.get(K.case.id), 0);
     cxNav("/checkout");
     document.querySelector("#oName").value = "Karim";
     document.querySelector("#oPhone").value = "70 123 456";
@@ -376,7 +399,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
     if (![...area.options].some(option => option.value === "Beirut")) area.innerHTML = '<option value="Beirut">Beirut</option>';
     area.value = "Beirut";
     document.querySelector("#oAddr").value = "Hamra street building 4";
-  });
+  }, K);
   await page.click("#checkout");
   await page.waitForFunction(() => document.querySelector("#waModal").classList.contains("on"), null, {timeout: 20000});
   const bubble = await page.evaluate(() => document.querySelector("#bubble").textContent);
@@ -400,10 +423,10 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(bubble, /\*1\. iPhone 17 Pro Max\*/);
   assert.match(bubble, /256GB, Silver/);
   assert.ok(layout.urls.some(url => url.includes("p=phone&id=17promax") && url.includes("color=Silver")));
-  assert.ok(layout.urls.some(url => url.includes("id=cx14&v=0")));
-  assert.ok(layout.urls.some(url => url.includes("id=cx14&v=1")));
+  assert.ok(layout.urls.some(url => url.includes(`id=${K.charger2.id}&v=0`)));
+  assert.ok(layout.urls.some(url => url.includes(`id=${K.charger2.id}&v=1`)));
   assert.ok(layout.urls.some(url => url.includes("id=cx2&v=0")));
-  assert.ok(layout.urls.some(url => url.includes("id=cx11&v=0")));
+  assert.ok(layout.urls.some(url => url.includes(`id=${K.case.id}&v=0`)));
   assert.match(bubble, /Name: Karim/);
   assert.match(bubble, /Area: Beirut/);
   assert.match(bubble, /Address: Hamra street building 4/);
@@ -411,8 +434,8 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(bubble, /Delivery to Beirut: confirmed on WhatsApp\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
-  assert.match(photoAsk, /Samsung Adapter 25W/);
-  assert.match(photoAsk, /Silicone Case/);
+  assert.match(photoAsk, exact(K.charger2.name));
+  assert.match(photoAsk, exact(K.case.name));
   assert.equal(photoAsk.includes("Galaxy Tab A11"), false);
   const phoneUrl = layout.urls.find(url => url.includes("p=phone&id=17promax"));
   if (new URL(phoneUrl).searchParams.get("cond") === "new") assert.equal(photoAsk.includes("iPhone 17 Pro Max"), false);
@@ -471,6 +494,7 @@ async function waitReady(page, title) {
     const heading = document.querySelector("#pvTitle");
     return window.LIVE && LIVE.ready === true && modal && modal.classList.contains("on") && heading && heading.textContent === expected;
   }, title, {timeout: 60000});
+  await page.waitForFunction(() => { const text = document.querySelector("#pvBody .pdesc"); return !text || !/Loading the details/.test(text.textContent); }, null, {timeout: 20000});
 }
 
 function readPhone() {
@@ -533,13 +557,14 @@ test("fresh phone link opens the ordered iPhone configuration", async () => {
 });
 
 test("accessory, tablet, samsung, charger, and screen protector links open the selected variant", async () => {
+  const K = await kinds(), link = (k, v) => [`/?p=ph&id=${K[k].id}&v=${v}`, K[k].name, K[k].options[v].t, exact(K[k].options[v].price), true];
   const cases = [
-    ["/?p=ph&id=cx11&v=0", "Silicone Case", "iPhone 16", /\$14\.50/, true],
-    ["/?p=ph&id=cx11&v=2", "Silicone Case", "Galaxy S24 Ultra", /\$14\.50/, true],
+    link("case", 0),
+    link("case", 2),
     ["/?p=ph&id=cx2&v=0", "Galaxy Tab A11", "Gray, 8GB/128GB, New", /\$197/, true],
     ["/?p=ph&id=cx2&v=1", "Galaxy Tab A11", "Silver, 8GB/128GB, New", null, false],
-    ["/?p=ph&id=cx14&v=1", "Samsung Adapter 25W", "Black 25W", /\$/, true],
-    ["/?p=ph&id=cx27&v=2", "Tempered Glass Screen Protector", "iPhone 12 Pro Max", /\$/, true],
+    link("charger2", 1),
+    link("glass", 2),
     ["/?p=ph&id=cx1&v=0", "Galaxy A54", null, null, false]
   ];
   for (const [urlPath, title, chip, price, inStock] of cases) {
@@ -547,7 +572,7 @@ test("accessory, tablet, samsung, charger, and screen protector links open the s
     try {
       await waitReady(session.page, title);
       const view = await session.page.evaluate(readProduct);
-      if (chip) assert.deepEqual(view.chips, [chip], title + " " + urlPath);
+      if (chip) assert.deepEqual(view.chips.join(" / "), chip, title + " " + urlPath);   // a product with two choices (model and colour) has one pressed in each
       else assert.match(view.desc, /Black 256 12 Ram/);
       assert.equal(view.photo, true, title);
       assert.ok(view.desc.length > 10, title);
@@ -560,7 +585,7 @@ test("accessory, tablet, samsung, charger, and screen protector links open the s
         assert.match(view.ask, /Ask for availability/, title);
         assert.equal(view.add, "", title);
       }
-      if (urlPath.includes("cx11&v=0")) await shot(session.page, "silicone-case.png");
+      if (urlPath === cases[0][0]) await shot(session.page, "silicone-case.png");
       if (urlPath.includes("cx2&v=0")) await shot(session.page, "galaxy-tab.png");
       if (urlPath.includes("cx2&v=1")) await shot(session.page, "galaxy-tab-unavailable.png");
       assertNoOrderWrites(session);
@@ -586,16 +611,17 @@ test("accessory, tablet, samsung, charger, and screen protector links open the s
 });
 
 test("accessory link opens on a phone-sized screen", async () => {
-  const session = await openPage("/?p=ph&id=cx11&v=0", {width: 390, height: 844});
+  const K = await kinds();
+  const session = await openPage(`/?p=ph&id=${K.case.id}&v=0`, {width: 390, height: 844});
   try {
-    await waitReady(session.page, "Silicone Case");
+    await waitReady(session.page, K.case.name);
     const box = await session.page.evaluate(() => {
       const modal = document.querySelector("#pvModal");
       const rect = modal.getBoundingClientRect();
-      const chip = document.querySelector('#pvBody [data-po][aria-pressed="true"]');
-      return {width: rect.width, height: rect.height, chip: chip ? chip.dataset.v : "", viewport: window.innerWidth};
+      const chips = [...document.querySelectorAll('#pvBody [data-po][aria-pressed="true"]')];
+      return {width: rect.width, height: rect.height, chip: chips.map(chip => chip.dataset.v).join(" / "), viewport: window.innerWidth};
     });
-    assert.equal(box.chip, "iPhone 16");
+    assert.equal(box.chip, K.case.options[0].t);
     assert.ok(box.viewport <= 390);
     assert.ok(box.width > 200 && box.height > 200);
     await shot(session.page, "silicone-case-mobile.png");
@@ -690,6 +716,7 @@ test("the homepage and the admin hash do not open a product", async () => {
 
 test("every orderable category gets its own link through checkout, including a charger", async () => {
   await boot;
+  const K = await kinds();
   const context = await browser.newContext({viewport: {width: 1280, height: 900}});
   await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
@@ -705,15 +732,15 @@ test("every orderable category gets its own link through checkout, including a c
   });
   await page.goto(origin + "/", {waitUntil: "domcontentloaded", timeout: 60000});
   await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof addPH === "function" && typeof CX_CHECKOUT === "function" && typeof cxOrderMessage === "function", null, {timeout: 60000});
-  const added = await page.evaluate(() => {
-    const ids = ["cx12", "cx16", "cx20", "cx19", "cx11", "cx27", "cx24", "cx131", "cx130", "cx2", "cx9001", "cx57", "cx25", "cx14"];
+  const added = await page.evaluate(K => {
+    const ids = [...Object.values(K).map(p => p.id), "cx2", "cx9001", "cx57"];
     ids.forEach(id => addPH(PHmap.get(id), 0));
-    addPH(PHmap.get("cx14"), 1);
-    addPH(PHmap.get("cx11"), 2);
+    addPH(PHmap.get(K.charger2.id), 1);
+    addPH(PHmap.get(K.case.id), 2);
     DB.newp = [{id: "nptestone", name: "Anker Charger", brand: "Anker", dept: "power", sub: "Chargers", desc: "30W USB-C", c: "2026-10-13", vars: [{t: "30W USB-C", p: 20, q: 2}]}];
     syncNewProducts();
     addPH(PHmap.get("nptestone"), 0);
-    const shared = PHI.find(p => p.ph && !p.cx && phOK(p));
+    const shared = PHI.find(p => p.ph && !p.cx && phOK(p) && !ids.includes(p.id));
     if (shared) addPH(shared, 0);
     openPhone("17promax", "Silver");
     document.querySelector("#pvAdd").click();
@@ -723,7 +750,7 @@ test("every orderable category gets its own link through checkout, including a c
       shared: shared ? {id: shared.id, name: shared.name} : null,
       count: document.querySelectorAll("#items .line").length
     };
-  });
+  }, K);
   assert.ok(added.shared, "an in-stock shared-catalog product should be orderable");
   assert.ok(added.count >= 17, "cart lines " + added.count);
   await page.evaluate(() => {
@@ -758,24 +785,15 @@ test("every orderable category gets its own link through checkout, including a c
     pairs.push({item: chunk.join("\n"), url});
   }
   assert.equal(pairs.length, (bubble.match(/^\*\d+\. /gm) || []).length);
-  assert.ok(pairs.some(pair => pair.item.includes("Apple Adapter 25W") && pair.url.includes("id=cx12&v=0")));
-  assert.ok(pairs.some(pair => pair.item.includes("Samsung Cable") && pair.url.includes("id=cx16")));
-  assert.ok(pairs.some(pair => pair.item.includes("Lightning") && pair.url.includes("id=cx20&v=0")));
-  assert.ok(pairs.some(pair => pair.item.includes("MagSafe") && pair.url.includes("id=cx19&v=0")));
-  assert.ok(pairs.some(pair => pair.item.includes("Silicone Case") && pair.url.includes("id=cx11&v=0")));
-  assert.ok(pairs.some(pair => pair.item.includes("Silicone Case") && pair.url.includes("id=cx11&v=2")));
-  assert.ok(pairs.some(pair => pair.item.includes("Tempered Glass") && pair.url.includes("id=cx27")));
-  assert.ok(pairs.some(pair => pair.item.includes("Power Bank") && pair.url.includes("id=cx24")));
-  assert.ok(pairs.some(pair => pair.item.includes("Car Charger") && pair.url.includes("id=cx131")));
-  assert.ok(pairs.some(pair => pair.item.includes("Desktop Stand") && pair.url.includes("id=cx130")));
+  for (const kind of Object.keys(K)) assert.ok(pairs.some(pair => pair.item.includes(K[kind].name) && pair.url.includes(`id=${K[kind].id}&v=0`)), kind);
+  assert.ok(pairs.some(pair => pair.item.includes(K.case.name) && pair.url.includes(`id=${K.case.id}&v=2`)));
   assert.ok(pairs.some(pair => pair.item.includes("Galaxy Tab A11") && pair.url.includes("id=cx2")));
   assert.ok(pairs.some(pair => pair.item.includes("iPad Pro M5") && pair.url.includes("id=cx9001")));   // the $1,097 iPad Pro is ordered as an iPad Pro M5 option
   assert.ok(pairs.some(pair => pair.item.includes("Galaxy A07") && pair.url.includes("id=cx57")));
-  assert.ok(pairs.some(pair => pair.item.includes("Earpods") && pair.url.includes("id=cx25")));
   assert.ok(pairs.some(pair => pair.item.includes("Anker Charger") && pair.url.includes("id=nptestone&v=0")));
   assert.ok(pairs.some(pair => pair.item.includes("iPhone 17 Pro Max") && pair.url.includes("p=phone&id=17promax") && pair.url.includes("color=Silver")));
   assert.ok(pairs.some(pair => pair.item.includes("Galaxy S26 Ultra") && pair.url.includes("p=phone&id=s26ultra")));
-  assert.ok(pairs.some(pair => pair.url.includes("v=0") && pair.item.includes("Samsung Adapter")) && pairs.some(pair => pair.url.includes("id=cx14&v=1")));
+  assert.ok(pairs.some(pair => pair.item.includes(K.charger2.name) && pair.url.includes(`id=${K.charger2.id}&v=1`)));
   if (added.shared) assert.ok(pairs.some(pair => pair.url.includes("id=" + added.shared.id)));
   assert.match(bubble, /\*CONNECTIFY — NEW ORDER\*\nOrder: C-/);
   assert.match(bubble, /\*CUSTOMER DETAILS\*/);
@@ -787,7 +805,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.match(bubble, /Delivery to Beirut: confirmed on WhatsApp\nPayment confirmed on WhatsApp/);
   const photoAsk = bubble.split("Please send real photos of:")[1] || "";
   assert.match(bubble, /Please confirm the order details and prices\./);
-  assert.match(photoAsk, /Apple Adapter 25W/);
+  assert.match(photoAsk, exact(K.charger.name));
   assert.equal(photoAsk.includes("Galaxy Tab A11"), false);
   const sealedPhone = pairs.find(pair => pair.url.includes("p=phone&id=17promax"));
   if (sealedPhone && new URL(sealedPhone.url).searchParams.get("cond") === "new") assert.equal(photoAsk.includes("iPhone 17 Pro Max"), false);
@@ -848,6 +866,7 @@ test("every orderable category gets its own link through checkout, including a c
 
 test("a failed charger checkout keeps the cart and the retry reuses one reference with a link", async () => {
   await boot;
+  const K = await kinds(), option = K.charger.options[0];
   const context = await browser.newContext({viewport: {width: 1280, height: 900}});
   await context.addInitScript(() => { window.CX_SHOP_PAGE = true; });   // these flows use the store grid kept behind the retired /shop page
   const page = await context.newPage();
@@ -866,8 +885,8 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
   });
   await page.goto(origin + "/", {waitUntil: "domcontentloaded", timeout: 60000});
   await page.waitForFunction(() => window.LIVE && LIVE.ready && typeof addPH === "function", null, {timeout: 60000});
-  await page.evaluate(() => {
-    addPH(PHmap.get("cx12"), 0);
+  await page.evaluate(id => {
+    addPH(PHmap.get(id), 0);
     cxNav("/checkout");
     document.querySelector("#oName").value = "Karim";
     document.querySelector("#oPhone").value = "70 123 456";
@@ -875,7 +894,7 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
     if (![...area.options].some(o => o.value === "Beirut")) area.innerHTML = '<option value="Beirut">Beirut</option>';
     area.value = "Beirut";
     document.querySelector("#oAddr").value = "Hamra street building 4";
-  });
+  }, K.charger.id);
   await page.click("#checkout");
   await page.waitForFunction(() => /not saved|couldn't confirm/i.test(document.querySelector("#toast").textContent || ""), null, {timeout: 20000});
   const afterFail = await page.evaluate(() => ({
@@ -894,7 +913,7 @@ test("a failed charger checkout keeps the cart and the retry reuses one referenc
   await page.click("#checkout");
   await page.waitForFunction(() => document.querySelector("#waModal").classList.contains("on"), null, {timeout: 20000});
   const bubble = await page.evaluate(() => document.querySelector("#bubble").textContent);
-  assert.match(bubble, /\*1\. Apple Adapter 25W\*\nWhite, 25W\nPrice: \$38\nhttps:\/\/www\.connectifylb\.com\/\?p=ph&id=cx12&v=0/);
+  assert.ok(bubble.includes(`*1. ${K.charger.name}*\n${option.t || K.charger.brand}\nPrice: ${option.price}\nhttps://www.connectifylb.com/?p=ph&id=${K.charger.id}&v=0`), bubble);
   assert.match(bubble, /Can you confirm the prices and send me real photos\?/);
   assert.equal(bubble.includes("Please confirm the order details and prices."), false);
   assert.equal(codes.length, 2);
@@ -929,13 +948,14 @@ function assertAsk(ask, product) {
 }
 
 test("ask for availability carries the same product link as an order", async () => {
+  const K = await kinds();
   const phone = "https://www.connectifylb.com/?p=phone&id=17promax&color=Silver&st=1024&cond=new&sim=psim";
   const sold = await openPage("/?p=phone&id=17promax&color=Silver&st=1024&cond=new&sim=psim");
   try {
     await waitReady(sold.page, "iPhone 17 Pro Max");
     const ask = await readAsk(sold.page);
     assertAsk(ask, phone);
-    assert.match(ask.text, /iPhone 17 Pro Max, Silver, 1TB, New, Nano-SIM \+ eSIM/);
+    assert.match(ask.text, /iPhone 17 Pro Max, Silver, 1TB, Brand new, Nano-SIM \+ eSIM/);
     await sold.page.click('#pvBody [data-k="cond"][data-v="used"]');
     const used = await readAsk(sold.page);
     assertAsk(used, "https://www.connectifylb.com/?p=phone&id=17promax&color=Silver&st=1024&cond=used&sim=psim");
@@ -998,7 +1018,7 @@ test("ask for availability carries the same product link as an order", async () 
 
   const cases = [
     ["/?p=ph&id=cx2&v=1", "Galaxy Tab A11", "https://www.connectifylb.com/?p=ph&id=cx2&v=1", "Silver, 8GB/128GB, New"],
-    ["/?p=ph&id=cx66&v=1", "MagSafe Case", "https://www.connectifylb.com/?p=ph&id=cx66&v=1", "Galaxy S26 Ultra"]
+    ["/?p=ph&id=cx57&v=1", "Galaxy A07", "https://www.connectifylb.com/?p=ph&id=cx57&v=1", "Black, 128gb, 4gb Ram"]
   ];
   for (const [urlPath, title, product, chip] of cases) {
     const session = await openPage(urlPath);
@@ -1016,23 +1036,23 @@ test("ask for availability carries the same product link as an order", async () 
   const charger = await openPage("/");
   try {
     await charger.page.waitForFunction(() => window.LIVE && LIVE.ready === true, null, {timeout: 60000});
-    await charger.page.evaluate(() => {
+    await charger.page.evaluate(id => {
       const splash = document.querySelector("#splash");
       if (splash) splash.remove();
-      const item = PHmap.get("cx12");
+      const item = PHmap.get(id);
       item.vars[0].q = 0;
       item.vars[0].ok = false;
       setShopCat("power");
-      shop.limit = 200;
+      shop.limit = 2000;
       renderGrid();
       cxShow("shop");   // the store grid lives on its own page now, not on the landing
-    });
-    await charger.page.click('[data-ph="cx12"]');
-    await waitReady(charger.page, "Apple Adapter 25W");
+    }, K.charger.id);
+    await charger.page.click(`[data-ph="${K.charger.id}"]`);
+    await waitReady(charger.page, K.charger.name);
     const ask = await readAsk(charger.page);
-    assertAsk(ask, "https://www.connectifylb.com/?p=ph&id=cx12&v=0");
-    assert.match(ask.text, /Apple Adapter 25W/);
-    assert.match(ask.text, /White, 25W/);
+    assertAsk(ask, `https://www.connectifylb.com/?p=ph&id=${K.charger.id}&v=0`);
+    assert.match(ask.text, exact(K.charger.name));
+    if (K.charger.options[0].t) assert.match(ask.text, exact(K.charger.options[0].t));
     assertNoOrderWrites(charger);
   } finally {
     await finish(charger);
@@ -1041,24 +1061,25 @@ test("ask for availability carries the same product link as an order", async () 
   const accessory = await openPage("/");
   try {
     await accessory.page.waitForFunction(() => window.LIVE && LIVE.ready === true, null, {timeout: 60000});
-    await accessory.page.evaluate(() => {
+    await accessory.page.evaluate(id => {
       const splash = document.querySelector("#splash");
       if (splash) splash.remove();
+      Object.assign(PHmap.get(id).vars[1], {q: 0, ok: false});   // sold out, the way staff stock makes it
       setShopCat("cases");
-      shop.limit = 200;
+      shop.limit = 2000;
       renderGrid();
       cxShow("shop");   // the store grid lives on its own page now, not on the landing
-    });
-    await accessory.page.click('[data-ph="cx66"]');
-    await waitReady(accessory.page, "MagSafe Case");
-    await accessory.page.click('#pvBody [data-po][data-v="Galaxy S26 Ultra"]');
-    await accessory.page.waitForFunction(() => {
+    }, K.case.id);
+    await accessory.page.click(`[data-ph="${K.case.id}"]`);
+    await waitReady(accessory.page, K.case.name);
+    for (const part of K.case.options[1].t.split(" / ")) await accessory.page.click(`#pvBody [data-po][data-v="${part}"]`);
+    await accessory.page.waitForFunction(id => {
       const link = document.querySelector("#pvAsk");
-      return link && new URL(link.href).searchParams.get("text").includes("id=cx66&v=1");
-    });
+      return link && new URL(link.href).searchParams.get("text").includes(`id=${id}&v=1`);
+    }, K.case.id);
     const ask = await readAsk(accessory.page);
-    assertAsk(ask, "https://www.connectifylb.com/?p=ph&id=cx66&v=1");
-    assert.match(ask.text, /Galaxy S26 Ultra/);
+    assertAsk(ask, `https://www.connectifylb.com/?p=ph&id=${K.case.id}&v=1`);
+    for (const part of K.case.options[1].t.split(" / ")) assert.match(ask.text, exact(part));
     await accessory.page.evaluate(() => {
       DB.accs = DB.accs || [];
       DB.accs.push({id: "a22", cat: "cover", name: "Disney licensed covers", spec: "Mickey and Friends collection", cond: "new", qty: 0, photos: [], fits: [], note: "Genuine Disney authorization", art: "case", c: "#F3ECDF"});
