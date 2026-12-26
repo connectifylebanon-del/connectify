@@ -113,7 +113,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     await page.evaluate(() => {
       openPhone("17promax", "Silver");
       document.querySelector("#pvAdd").click();
-      openCart(true);
+      cxNav("/checkout");
       document.querySelector("#oName").value = "Karim";
       document.querySelector("#oPhone").value = "70 123 456";
       const area = document.querySelector("#oArea");
