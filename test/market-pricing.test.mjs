@@ -671,6 +671,9 @@ test("the storefront diff does not rewrite checkout or availability markup", () 
   // every protected checkout and availability marker is still present (not only unchanged in the diff).
   const page = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.match(page, /data-go="market"/);
-  assert.match(page, /import\("\/market\/admin\.js"\)/);
+  // since the internal files are for staff only, the page asks the server for the tool; market/admin.js comes last, as the file that starts it
+  assert.match(page, /fetch\("\/api\/staff-tool"/);
+  assert.match(page, /PAGES\.market=\["Market pricing"/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "api/_staff-tool.json"), "utf8")).files.at(-1).name.replace(/^\//, ""), "market/admin.js");
   for (const needle of needles) assert.equal(page.includes(needle), true, needle + " is still in index.html");
 });
