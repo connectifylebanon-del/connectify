@@ -2280,6 +2280,7 @@ html:not([data-theme=light]) .cxback:hover{background:#2C2C2E}
   box-shadow:0 10px 30px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s .25s}
 .cxback-fl.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .25s,transform .25s}
 .cxback-top[hidden],.cxback-fl[hidden]{display:none!important}
+body:has(.cxback-fl:not([hidden])) footer{padding-bottom:80px}   /* room for the floating Back button under the last line */
 html[data-page=buy] .cxp,html[data-page=used] .cxp{margin-top:0}
 /* Samsung page: every Galaxy we carry, grouped by series */
 .bs-tabs .bp-wrap{flex-wrap:wrap;gap:6px 34px;align-items:baseline;padding-block:6px}
