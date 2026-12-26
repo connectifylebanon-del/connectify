@@ -67,7 +67,7 @@ function startServer() {
 }
 
 async function install(page) {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const key = "cx-market-audit-staging";
     const load = () => JSON.parse(localStorage.getItem(key) || JSON.stringify({
       settings: {automation_enabled: false, writes_enabled: false, min_margin_pct: null, lbp_per_usd: null, lbp_rate_verified: false},
@@ -114,7 +114,7 @@ async function install(page) {
       return api;
     };
     window.__rpcCalls = 0;
-    window.LIVE.staff = true;
+    await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); window.LIVE.staff = true;
     window.LIVE.sb = {
       from: chain,
       functions: {invoke: async () => window.__collection || ({data: null, error: {message: "not deployed"}})},

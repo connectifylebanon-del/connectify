@@ -79,7 +79,7 @@ test("automatic scans: status, runs, saved listings, and a scan list that writes
         return product && product.name === "iPad Air M4" ? Object.assign({}, live, {ok: true, p: 649}) : live;
       };
     });
-    await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); LIVE.staff = true; setAdmin(true); go("market"); });
+    await page.evaluate(async () => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; setAdmin(true); go("market"); });
   await page.waitForFunction(() => typeof window.CX_MARKET_MANUAL_REQUEST === "function", null, {timeout: 60000});   // the tool is fetched once staff sign in
     await page.waitForFunction(() => document.querySelector("#marketScanStatus") && /on|off/i.test(document.querySelector("#marketScanStatus").innerText), null, {timeout: 30000});
 

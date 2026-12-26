@@ -235,7 +235,7 @@ test("legacy production schema can check competitor prices without writes and st
     const page = await context.newPage({viewport: {width: 1280, height: 900}});
     await page.goto("http://127.0.0.1:" + server.address().port + "/", {waitUntil: "domcontentloaded", timeout: 60000});
     await page.waitForFunction(() => window.LIVE && LIVE.ready && DB.units.some(unit => unit.id === "u-stage-1" && unit.p === 900), null, {timeout: 60000});
-    await page.evaluate(() => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); LIVE.staff = true; setAdmin(true); go("market"); });
+    await page.evaluate(async () => { const splash = document.querySelector("#splash"); if (splash) splash.remove(); await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; setAdmin(true); go("market"); });
     await page.waitForFunction(() => {
       const notes = [...document.querySelectorAll(".mktnote")].map(node => node.textContent).join("\n");
       const button = document.querySelector("#marketCheckPrices");
