@@ -52,6 +52,8 @@ export async function openStore({width = 1280, height = 860, storage = null, slo
     await page.goto(base + address, {waitUntil: "domcontentloaded", timeout: 60000});
     await page.waitForFunction(() => typeof cxNav === "function" && typeof DB !== "undefined" && DB && DB.units, null, {timeout: 60000});
     await page.evaluate(() => { const s = document.querySelector("#splash"); if (s) s.remove(); });
+    // the page's own "is anyone signed in?" check answers first; a test that acts as staff before it would be signed out again
+    await page.evaluate(async () => { if (window.LIVE && LIVE.sb) { await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); } });
     await page.waitForTimeout(250);
   };
   const nav = async address => { await page.evaluate(u => cxNav(u), address); await page.waitForTimeout(120); };
