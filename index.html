@@ -14049,11 +14049,11 @@ track=(kind,key)=>{if(L.staff||!key)return;const k=kind+"|"+key;if(seen.has(k))r
    How many visits put something in the bag, reach the checkout and end in a saved order. Each step is one row with a random
    code made up for that visit in that tab. No name, phone, address, product or search text goes with it, and the page views
    and searches above don't carry the code. A visit ends after 30 quiet minutes. Previews, robots and signed-in staff don't count.
-   The steps are sent on their own, so a problem here can never lose the page views. */
+   The steps are sent on their own, so a problem here can never lose the page views. A step is noted once the database has it:
+   leaving the page while it is on its way sends it again with the next one, and the dashboard counts visits, not rows. */
 const STEPS=["visit","bag","checkout","order"],VISIT_KEY="cx-visit",VISIT_MS=30*6e4;
 const stepsOn=/^(www\.)?connectifylb\.com$/.test(location.hostname)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent);
-let visitMem=null,visitLeft=false,stepLine=Promise.resolve();
-addEventListener("pagehide",()=>{visitLeft=true});addEventListener("pageshow",()=>{visitLeft=false});   // a request cut short by leaving did arrive
+let visitMem=null,stepLine=Promise.resolve();
 function visitNow(){let v=visitMem;if(!v)try{v=JSON.parse(sessionStorage.getItem(VISIT_KEY))}catch(e){}
   if(!v||!/^[a-z0-9]{16}$/.test(v.code)||!Array.isArray(v.sent)||!(now()-v.at<VISIT_MS))v={code:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join(""),sent:[],at:now()};
   return visitMem=v}
@@ -14062,9 +14062,9 @@ if(stepsOn)["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{if(visit
 const staffFirst=checkStaff().catch(()=>false);
 function sendStep(k){if(!stepsOn||!STEPS.includes(k))return;
   stepLine=stepLine.then(()=>staffFirst).then(async()=>{if(L.staff)return;
-    const v=visitNow(),miss=STEPS.slice(0,STEPS.indexOf(k)+1).filter(x=>!v.sent.includes(x));v.at=now();v.sent.push(...miss);visitKeep(v);if(!miss.length)return;   // noted first, so leaving the page can't send it twice
+    const v=visitNow(),miss=STEPS.slice(0,STEPS.indexOf(k)+1).filter(x=>!v.sent.includes(x));v.at=now();visitKeep(v);if(!miss.length)return;
     const{error}=await sb.from("events").insert(miss.map(x=>({kind:x,key:"step",visit:v.code})));
-    if(error&&!visitLeft){console.warn(error);v.sent=v.sent.filter(x=>!miss.includes(x));visitKeep(v)}}).catch(e=>console.warn(e))}
+    if(error){console.warn(error);return}v.sent.push(...miss);visitKeep(v)}).catch(e=>console.warn(e))}
 {const early=cxStep.q||[];window.cxStep=sendStep;["visit",...early].forEach(sendStep)}
 
 /* ---------- reading the store ---------- */

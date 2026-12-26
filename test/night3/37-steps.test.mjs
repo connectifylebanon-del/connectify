@@ -22,6 +22,11 @@ test("37: a refresh stays the same visit; 30 quiet minutes start a new one", wit
   await page.evaluate(() => { const v = JSON.parse(sessionStorage.getItem("cx-visit")); v.at -= 31 * 60e3; sessionStorage.setItem("cx-visit", JSON.stringify(v)); }); await go("/");
   assert.equal(new Set(steps().map(r => r.visit)).size, 2);
 }));
+test("37: a step cut short by leaving the page is sent again, not lost", withLive({}, async ({page, go, seen, kinds, steps}) => {
+  await go("/"); await page.waitForTimeout(300); assert.equal(kinds(), "visit");
+  seen.events = "lost"; await add(page); await page.waitForTimeout(300); assert.equal(kinds(), "visit"); seen.events = 201;
+  await go("/checkout"); await page.waitForTimeout(300); assert.equal(kinds(), "visit bag checkout"); assert.equal(new Set(steps().map(r => r.visit)).size, 1);
+}));
 test("37: searches and page views don't carry the visit's code", withLive({}, async ({page, go, sent}) => {
   await go("/"); await page.evaluate(() => { logView(allModels()[0]); }); await page.waitForTimeout(4600);
   const v = sent.filter(x => x.table === "events").flatMap(x => x.rows).filter(r => r.kind === "view"); assert.equal(v.length, 1); assert.ok(!("visit" in v[0]));

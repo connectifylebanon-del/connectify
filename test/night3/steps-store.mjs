@@ -17,13 +17,13 @@ export const withLive = (opt, fn) => async () => {
         return fs.existsSync(f) && fs.statSync(f).isFile() ? route.fulfill({status: 200, contentType: TYPES[f.split(".").pop()] || "application/octet-stream", body: fs.readFileSync(f)}) : route.fulfill({status: 404, body: ""}); }
       if (u.host.endsWith("supabase.co")) { if (q.method() === "OPTIONS") return route.fulfill({status: 200, headers: cors});
         const table = (u.pathname.match(/rest\/v1\/(\w+)/) || [])[1];
-        if (q.method() === "POST") { const body = q.postDataJSON(); sent.push({table, rows: Array.isArray(body) ? body : [body]}); const st = seen[table] || 201; return route.fulfill({status: st, headers: cors, contentType: "application/json", body: st < 300 ? "" : '{"code":"23514","message":"refused"}'}); }
+        if (q.method() === "POST") { const body = q.postDataJSON(); if (seen[table] === "lost") return; /* never arrives: the customer has left */ sent.push({table, rows: Array.isArray(body) ? body : [body]}); const st = seen[table] || 201; return route.fulfill({status: st, headers: cors, contentType: "application/json", body: st < 300 ? "" : '{"code":"23514","message":"refused"}'}); }
         return route.fulfill({status: 200, headers: cors, contentType: "application/json", body: "[]"}); }
       return route.abort();
     });
     const go = async a => { await page.goto(base + a, {waitUntil: "domcontentloaded"}); await page.waitForFunction(() => typeof cxNav === "function" && DB && DB.units && window.LIVE && LIVE.ready); await page.waitForTimeout(500); };
     const steps = () => sent.filter(x => x.table === "events").flatMap(x => x.rows).filter(r => ["visit", "bag", "checkout", "order"].includes(r.kind));
-    await fn({page, context, go, sent, seen, steps, nav: async a => { await page.evaluate(x => cxNav(x), a); await page.waitForTimeout(250); }, kinds: () => steps().map(r => r.kind).join(" ")});
+    await fn({page, context, go, sent, seen, steps, nav: async a => { await page.evaluate(x => cxNav(x), a); await page.waitForTimeout(250); }, kinds: () => steps().map(r => r.kind).filter((k, i, a) => k !== a[i - 1]).join(" ")});
     if (errors.length) throw new Error(errors.join(" | "));
   } finally { await browser.close(); }
 };
