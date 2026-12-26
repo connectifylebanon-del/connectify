@@ -260,7 +260,7 @@ test("legacy production schema can check competitor prices without writes and st
       setAdmin(false);
       openPhone("17promax", "Silver");
       document.querySelector("#pvAdd").click();
-      openCart(true);
+      cxNav("/checkout");
       document.querySelector("#oName").value = "Karim";
       document.querySelector("#oPhone").value = "70 123 456";
       const area = document.querySelector("#oArea");
