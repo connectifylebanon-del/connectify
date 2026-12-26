@@ -1,6 +1,6 @@
 /* The Connectify gift box: the 3D hero (closed, then opened), the builder (accessories only, from $79),
    and the normal checkout it feeds (cart, $79 rule, WhatsApp message). Supabase is never written. */
-import {CHROME, ROOT, loadPlaywright} from "./env.mjs";
+import {CHROME, ROOT, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -44,6 +44,7 @@ const {chromium} = loadPlaywright();
 const TYPES = {html: "text/html", js: "text/javascript", mjs: "text/javascript", webp: "image/webp", png: "image/png"};
 function startServer() {
   const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
     const name = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     const file = name === "/" ? path.join(ROOT, "index.html") : path.join(ROOT, name);
     if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }

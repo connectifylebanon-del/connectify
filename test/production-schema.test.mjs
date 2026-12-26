@@ -1,4 +1,4 @@
-import {ROOT, CHROME, loadPlaywright} from "./env.mjs";
+import {ROOT, CHROME, loadPlaywright, staffTool} from "./env.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -14,6 +14,7 @@ const phone = {"stage-ph": {v: {"0": {p: 25, q: 4}}}};
 function startServer() {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
+    if (staffTool(req, res)) return;
       const url = new URL(req.url, "http://127.0.0.1");
       const name = decodeURIComponent(url.pathname);
       const file = name === "/" ? root + "/index.html" : path.join(root, name);

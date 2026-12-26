@@ -30,3 +30,9 @@ export function playwrightRequire(name) {
   if (name !== "playwright") throw new Error("playwrightRequire only loads playwright");
   return loadPlaywright();
 }
+
+/* The test servers stand in for api/staff-tool.mjs: the page gets the packed price tool. Who may have it is tested in test/night2/B1. */
+export function staffTool(req, res) {
+  if (new URL(req.url, "http://127.0.0.1").pathname !== "/api/staff-tool") return false;
+  res.writeHead(200, {"content-type": "application/json; charset=utf-8"}); res.end(fs.readFileSync(path.join(ROOT, "api/_staff-tool.json"))); return true;
+}
