@@ -70,6 +70,8 @@ test("available and unavailable product photos share opacity and filter", async 
       const sp = document.getElementById("splash");
       if (sp) sp.remove();
     });
+    // accessories sell with no stock notice (owner's rule, December 2026), so the sold-out ones this test needs are set the way staff set them
+    await page.evaluate(() => PHI.filter(p => p.dept === "cases" && !phHidden(p) && p.imgs.length).slice(0, 5).forEach(p => { const o = DB.ph[p.id] || (DB.ph[p.id] = {}); o.v = {}; p.vars.forEach((_, i) => { o.v[i] = {q: 0, ok: false}; }); }));
 
     const inspect = async () => page.evaluate(() => {
       const look = (sel, imgSel) => {
