@@ -14124,7 +14124,7 @@ function rerender(){_save();try{applyOwnerPhotos();renderStore();if(typeof trade
 
 /* 4: a confirmed order holds its used phone, so the shop stops offering it. Without the database update the list stays empty and nothing changes. */
 function heldChanged(){if(window.searchRefresh)searchRefresh();rerender()}
-async function pullHeld(){try{const{data,error}=await sb.rpc("held_phones");if(error||!Array.isArray(data))return;
+async function pullHeld(){try{const{data,error}=await sb.rpc("held_phones",{},{get:true});if(error||!Array.isArray(data))return;
   const now=data.map(String).sort().join();if(now===[...HELD].sort().join())return;HELD.clear();data.forEach(u=>HELD.add(String(u)));heldChanged()}catch(e){console.warn(e)}}
 
 /* ---------- staff ---------- */

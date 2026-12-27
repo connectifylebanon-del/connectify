@@ -123,7 +123,9 @@ async function openAdmin({installed, settingsDelayMs = 0, quoteHandler}) {
   return {page, calls, quoteBodies, close};
 }
 
-const writeCall = call => call.includes("/rpc/") || (call.includes("/market_") && !call.startsWith("GET")) || (call.includes("/store_state") && !call.startsWith("GET")) || call.startsWith("PATCH") || call.startsWith("DELETE");
+/* the shop asks which used phones a confirmed order holds: one plain read, not a price tool action */
+const heldRead = call => /^GET .*\/rpc\/held_phones$/.test(call), toolRpc = call => call.includes("/rpc/") && !heldRead(call);
+const writeCall = call => toolRpc(call) || (call.includes("/market_") && !call.startsWith("GET")) || (call.includes("/store_state") && !call.startsWith("GET")) || call.startsWith("PATCH") || call.startsWith("DELETE");
 
 test("the real catalog produces a compact request far below the server limit", async () => {
   const run = await openAdmin({installed: false, quoteHandler: (route, req) => route.fulfill({status: 200, headers: cors(req), body: JSON.stringify(report())})});
@@ -182,7 +184,7 @@ test("manual results never feed Approve, Apply, or Restore, and DB actions wait 
     assert.equal(await run.page.locator("#marketRefresh").isDisabled(), true);
     assert.equal(await run.page.locator("#marketApply").isDisabled(), true);
     await run.page.evaluate(() => { document.querySelector("#marketApprove").disabled = false; document.querySelector("#marketApprove").click(); });
-    assert.equal(run.calls.some(call => call.includes("/rpc/")), false);
+    assert.equal(run.calls.some(toolRpc), false);
     await run.page.waitForFunction(() => /Loaded saved decisions/.test(document.body.innerText), null, {timeout: 20000});
     assert.equal(await run.page.locator("#marketApprove").isDisabled(), false);
     const mainTable = () => run.page.evaluate(() => [...document.querySelectorAll(".mktable")].filter(table => table.id !== "marketQuoteResults").map(table => table.innerText).join("\n"));
