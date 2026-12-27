@@ -148,7 +148,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     await page.click("#marketSaveSettings");
     await page.waitForTimeout(300);
     assert.match(await page.locator(".mktnote").first().innerText(), /not installed/);
-    assert.equal(calls.slice(beforeMarket).some(call => call.includes("/rpc/") || (call.startsWith("POST") && call.includes("/store_state")) || call.startsWith("PATCH")), false);
+    assert.equal(calls.slice(beforeMarket).some(call => (call.includes("/rpc/") && !/^GET .*\/rpc\/held_phones$/.test(call)) || (call.startsWith("POST") && call.includes("/store_state")) || call.startsWith("PATCH")), false);
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

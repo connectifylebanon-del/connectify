@@ -835,6 +835,7 @@ button.astat:hover{border-color:rgba(232,232,236,.5);transform:translateY(-2px)}
 .oitems{display:grid;gap:8px}
 .oitem{display:flex;align-items:center;gap:12px}
 .oitem b{display:block;font-size:14px}.oitem small{color:var(--mist);font-size:13px}
+.orival{margin:0;padding:12px 14px;border-radius:14px;border:1px solid #FFB020;background:rgba(255,176,32,.12);font-size:var(--fz13);line-height:1.5}.orival.taken{border-color:#FF6B6B;background:rgba(255,107,107,.14)}
 .ostat{display:flex;flex-wrap:wrap;gap:6px}
 .ostat button{padding:7px 14px;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mist)}
 .ostat button[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:var(--ink)}
@@ -9470,7 +9471,11 @@ const allModelsRaw=()=>[...(DB?DB.custom:[]),...PHONES];
 const allModels=()=>{const g=(DB&&DB.gone)||[];return allModelsRaw().filter(m=>!g.includes(m.id))};
 const brandOf=m=>m.brand||"apple";
 const modelById=id=>allModelsRaw().find(m=>m.id==id);
-const unitsFor=(m,c)=>DB.units.filter(u=>u.m==m.id&&(!c||u.c==c)&&u.qty>0);
+/* 4: the used and open box phones an order already confirmed by staff holds. Only their stock numbers, read from the database; never saved. */
+const HELD=new Set(),uFree=u=>u.qty>0&&!HELD.has(String(u.id));
+const HELD_MSG="Just reserved for another customer.";
+const cartHeld=it=>!!(it&&it.kind=="phone"&&it.unit&&HELD.has(String(it.unit)));
+const unitsFor=(m,c)=>DB.units.filter(u=>u.m==m.id&&(!c||u.c==c)&&uFree(u));
 const colorOK=(m,c)=>unitsFor(m,c).length>0;
 const stockColors=m=>m.colors.filter(([c])=>colorOK(m,c));
 const qtyOf=m=>unitsFor(m).reduce((s,u)=>s+u.qty,0);
@@ -9481,7 +9486,7 @@ const cardPill=s=>s.k=="soon"?pill(s):"";   // no customer stock badges; "Coming
    These are sold on WhatsApp only: never in the bag, never in a "from" price */
 const unitFault=u=>{const s=String(u&&u.note||"").split(/[.;,]/).find(x=>/\b(broken|cracked|shattered|smashed|damaged|faulty)\b/i.test(x)&&!/\b(no|not|never|without|replaced|repaired|fixed)\b/i.test(x));
   return !s?"":/screen|display|lcd/i.test(s)?"Broken screen":"Damaged"};
-const sameUnit=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0);
+const sameUnit=(m,s)=>DB.units.filter(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&uFree(u));
 const matchUnits=(m,s)=>sameUnit(m,s).filter(u=>u.cond!="ask"&&!unitFault(u));
 const faultyUnit=(m,s)=>comboOK(m,s)?null:sameUnit(m,s).find(unitFault)||null;
 /* the phone in this bag row, when it can only be sold on WhatsApp */
@@ -9616,7 +9621,7 @@ const otherSeries=()=>{const L=new Map(allModels().filter(m=>phoneTab(m)=="other
 const REFCF={new:{new:1,open:.95,likenew:.9,used:.82,refurb:.85},open:{new:1.05,open:1,likenew:.94,used:.86,refurb:.88}};
 function refPrice(m,st,cond,col){const r=(window.CX_MREF||{})[m.id];if(!r||r.p[st]==null)return null;const base=(col&&r.c&&r.c[col]&&r.c[col][st])||r.p[st];return Math.round(base*((REFCF[r.b]||{})[cond]||1))}
 function refFrom(m){const r=(window.CX_MREF||{})[m.id];return r?Math.min(...Object.values(r.p)):null}
-const unitPrice=us=>{const ps=us.filter(u=>u.qty>0&&u.p>0&&u.cond!="ask"&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
+const unitPrice=us=>{const ps=us.filter(u=>uFree(u)&&u.p>0&&u.cond!="ask"&&!unitFault(u)).map(u=>u.p);return ps.length?Math.min(...ps):null};
 /* what the search can offer for one phone model, each with the address that opens exactly that phone at that price:
    brand new (or, when we have none new, the phone's page with "Ask us about condition" and no price), then open box, then used.
    A phone with a fault is never one of them */
@@ -9624,7 +9629,7 @@ function phoneOffers(m,color,want){const w=want||{},stOK=w.st&&m.st.includes(w.s
   const all=offersOf(m,color,stOK),l=w.cond?all.filter(o=>o.k==w.cond):all;
   return l.length?l:all.length>1||!stOK?all:offersOf(m,color,stOK).concat(offersOf(m,color,null).filter(o=>o.k=="used"||o.k=="open"))}
 function offersOf(m,color,st){const out=[],b=brandOf(m)=="samsung"?"samsung":"iphone",slug="/buy-"+m.name.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&u.qty>0&&!unitFault(u)&&(!color||u.c==color)&&(!st||u.st==st)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  const of=k=>DB.units.filter(u=>u.m==m.id&&u.cond==k&&uFree(u)&&!unitFault(u)&&(!color||u.c==color)&&(!st||u.st==st)).sort((x,y)=>(x.p||1e9)-(y.p||1e9));
   const row=(k,cond,x,url,many)=>out.push({k,note:[cond,fmtGB(x.st),x.c].join(" · "),p:x.p>0?x.p:null,from:many,url});
   const many=us=>new Set(us.map(u=>u.p)).size>1,buy=x=>slug+"?"+new URLSearchParams(Object.assign({color:x.c,st:x.st},x.sim?{sim:x.sim}:{}));
   const nw=of("new");
@@ -9814,7 +9819,7 @@ function phoneAskParts(m,s){const parts=[];if(m&&m.name)parts.push(m.name);if(s.
   if(s.cond&&s.cond!="ask"&&CONDS[s.cond])parts.push(CONDS[s.cond].label);if(s.sim&&SIMS[s.sim])parts.push(SIMS[s.sim].label);return parts}
 /* exact checked-in unit still in the shop (quantity above zero). A sold or never-stocked combo is not photographable. */
 function showPhoneRealPhotos(m,s){if(!m||!PHOTO_CONDS[s.cond])return false;
-  return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&u.qty>0)}
+  return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&uFree(u))}
 function phoneActsHTML(){const m=pvs.m;if(!m)return"";
   const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs),bad=faultyUnit(m,pvs);
   return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${bad?waURL(faultAsk(m,bad)):waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}${bad?"Ask about this phone":"Ask for availability"}</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
@@ -10648,7 +10653,7 @@ function gbItems(){
   const q=GB.q.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean);
   if(GB.eco=="used"){   // used phones: one card per phone we have, newest models first; asked about on WhatsApp, never put in the box
     const all=typeof allModelsRaw=="function"?allModelsRaw():[],at=id=>{const i=all.findIndex(m=>m.id==id);return i<0?999:i};
-    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.cond!="ask"&&u.qty>0&&CONDS[u.cond]&&modelById(u.m))
+    return (typeof DB!="undefined"&&DB.units||[]).filter(u=>u.cond!="new"&&u.cond!="ask"&&uFree(u)&&CONDS[u.cond]&&modelById(u.m))
       .map(u=>({used:u,m:modelById(u.m)}))
       .filter(x=>!words.length||words.every(w=>(x.m.name+" "+x.used.c+" "+fmtGB(x.used.st)).toLowerCase().includes(w)))
       .sort((a,b)=>at(a.m.id)-at(b.m.id)||(a.used.p||0)-(b.used.p||0))}
@@ -11151,7 +11156,7 @@ function unitLabel(u){const m=modelById(u.m);return m?`${m.name}, ${fmtGB(u.st)}
 function renderDash(){
   renderStats();
   const neu=DB.orders.filter(o=>o.status=="new").slice(0,4);
-  $("dOrders").innerHTML=neu.length?neu.map(o=>`<button class="drow" data-goto="orders" data-ostat="new"><span class="otag ${o.type}">${o.type=="tradein"?"Trade-in":"Order"}</span><span class="grow"><b>${esc(o.id)} · ${esc(o.name)}</b><small>${o.type=="tradein"?esc(o.trade.title):o.items.map(i=>esc(i.title)).join(", ")}</small></span><small>${ago(o.t)}</small></button>`).join("")
+  $("dOrders").innerHTML=neu.length?neu.map(o=>`<button class="drow" data-goto="orders" data-ostat="new"><span class="otag ${o.type}">${o.type=="tradein"?"Trade-in":"Order"}</span><span class="grow"><b>${esc(o.id)} · ${esc(o.name)}</b><small>${o.type=="tradein"?esc(o.trade.title):o.items.map(i=>esc(i.title)).join(", ")}</small>${phoneRivals(o).length?`<em class="opwarn">⚠ Another order wants the same phone</em>`:""}</span><small>${ago(o.t)}</small></button>`).join("")
     :`<div class="dempty">No new orders. When a customer orders on the site, it shows up here.</div>`;
   const low=DB.units.filter(isLow).slice(0,6);
   $("dLow").innerHTML=low.length?low.map(u=>{const m=modelById(u.m);return `<div class="drow"><span class="mini">${m?mSVG(m,hexOf(m,u.c)):""}</span><span class="grow"><b>${esc(unitLabel(u))}</b><small>1 left</small></span><button class="abtn sm" data-plus="${u.id}">+1</button></div>`}).join("")
@@ -11176,6 +11181,18 @@ $("ap-dash").addEventListener("click",e=>{
 
 /* ---------- orders ---------- */
 const waLink=p=>"https://wa.me/"+(window.cxPhone&&cxPhone(p)||"961"+String(p).replace(/\D/g,"").replace(/^961/,"").replace(/^0/,""));   // a foreign number keeps its own country code
+/* 4: open orders that want the same used or open box phone. The first one staff confirm gets it. */
+const isOpenO=o=>o.type=="order"&&(o.status=="new"||o.status=="confirmed"),wants=(o,id)=>(o.items||[]).filter(i=>i.kind=="phone"&&String(i.unit||"")==id).length;
+function phoneRivals(o,asked){if(o.demo||!(asked?o.type=="order":isOpenO(o)))return[];   // asked: staff want to confirm it, also when it was cancelled
+  return[...new Set((o.items||[]).filter(i=>i.kind=="phone"&&i.unit).map(i=>String(i.unit)))].map(id=>{const u=(DB.units||[]).find(x=>String(x.id)==id);if(!u||u.cond=="new")return null;
+    const all=DB.orders.filter(x=>x!==o&&!x.demo&&wants(x,id)),others=all.filter(isOpenO),got=others.filter(x=>x.status=="confirmed"),sold=u.qty>0?[]:all.filter(x=>x.type=="order"&&x.status=="delivered");
+    if(others.length+wants(o,id)<=Math.max(u.qty,1)&&!(sold.length&&o.status!="confirmed"))return null;
+    const n=got.reduce((t,x)=>t+wants(x,id),0);return{u,others,got,sold,taken:o.status!="confirmed"&&(sold.length>0||n>0&&n+wants(o,id)>u.qty)}}).filter(Boolean)}
+const codes=os=>os.map(x=>x.id).join(", ");
+function rivalNote(o){return phoneRivals(o).map(r=>{const name=`<b>${esc(unitLabel(r.u))}</b>`,open=r.others.filter(x=>x.status=="new");
+  if(r.taken)return `<p class="orival taken" role="note">⚠ ${name} is taken: ${r.got.length?`confirmed for ${esc(codes(r.got))}`:`delivered in ${esc(codes(r.sold))}`}. Tell this customer, then cancel this order.</p>`;
+  if(o.status=="confirmed")return open.length?`<p class="orival" role="note">⚠ ${name} is held for this order, but ${esc(codes(open))} also want${open.length>1?"":"s"} it. Tell ${open.length>1?"those customers":"that customer"}, then cancel ${open.length>1?"those orders":"that order"}.</p>`:"";
+  return `<p class="orival" role="note">⚠ ${name} is also wanted in ${esc(codes(r.others))}. The first order you confirm gets it.</p>`}).join("")}
 /* An order's prices come from the customer's device. Compare each one with what the store shows now. */
 function storePrice(i){   // undefined = can't tell, null = priced on WhatsApp
   if(i.kind=="phone"){const u=(DB.units||[]).find(x=>x.id==i.unit);return u?(u.p>0?u.p:null):undefined}
@@ -11204,7 +11221,7 @@ function renderOrders(){
       <a class="abtn sm wa" href="${waLink(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="oitems">${o.type=="tradein"?`<div class="oitem"><span class="mini">${modelById(o.trade.id)?mSVG(modelById(o.trade.id)):""}</span><span><b>${esc(o.trade.title)}</b><small>${esc(o.trade.detail)} · estimate ${esc(o.trade.est)}</small></span></div>`
       :o.items.map(i=>{const m=i.kind=="phone"?modelById(i.id):null,a=i.kind=="acc"?accById(i.id):null;return `<div class="oitem"><span class="mini">${m?mSVG(m,i.hex):a?art(a):i.kind=="ph"?((p=>p&&hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],160)}" alt="">`:"")(PHI.find(x=>x.id==i.id))):""}</span><span><b>${esc(i.title)}</b><small>${esc(i.detail)}${i.price!=null&&!(i.kind=="gift"&&!Number(i.price))?" · "+money(i.price):""}</small>${priceFlag(o,i)}</span></div>`}).join("")}${(o.items||[]).some(i=>i.price!=null)?`<div class="ototal">Total <b>${money(orderTotal(o))}</b>${o.items.some(i=>i.price==null&&i.kind!="trade")?" + items priced on WhatsApp":""}</div>`:""}</div>
-    <div class="ostat" role="group" aria-label="Status of ${esc(o.id)}">${Object.entries(STATUS).map(([k,l])=>`<button data-oid="${esc(o.id)}" data-st="${k}" aria-pressed="${o.status==k}">${l}</button>`).join("")}</div>${o.status=="cancelled"?`<button type="button" class="linkbtn odel" data-odel="${esc(o.id)}">Delete this ${o.type=="tradein"?"request":"order"}</button>`:""}
+    ${rivalNote(o)}<div class="ostat" role="group" aria-label="Status of ${esc(o.id)}">${Object.entries(STATUS).map(([k,l])=>`<button data-oid="${esc(o.id)}" data-st="${k}" aria-pressed="${o.status==k}">${l}</button>`).join("")}</div>${o.status=="cancelled"?`<button type="button" class="linkbtn odel" data-odel="${esc(o.id)}">Delete this ${o.type=="tradein"?"request":"order"}</button>`:""}
   </article>`).join(""):`<div class="dempty">Nothing here yet.</div>`;
 }
 $("oFilter").addEventListener("click",e=>{const b=e.target.closest("[data-of]");if(b){adm.ostat=b.dataset.of;renderOrders()}});
@@ -11215,6 +11232,7 @@ $("oList").addEventListener("click",e=>{const d=e.target.closest("[data-odel]");
     DB.orders=DB.orders.filter(x=>x!==o);commit(`${o.id} deleted`);return}
   const b=e.target.closest("[data-oid]");if(!b)return;
   const o=DB.orders.find(x=>x.id==b.dataset.oid),st=b.dataset.st;if(o.status==st)return;
+  if(st=="confirmed"||st=="delivered"){const r=phoneRivals(o,1).find(x=>x.taken);if(r){toast(`${unitLabel(r.u)} is already taken by ${codes(r.got.length?r.got:r.sold)}. Nothing changed.`);return}}
   let note="";
   if(st=="delivered"&&!o.stockApplied&&o.type=="order"){applyStock(o,-1);o.stockApplied=1;note=o.items.some(i=>i.unit||i.kind=="acc"||i.kind=="ph")?" Stock updated.":""}
   if(st!="delivered"&&o.stockApplied&&!o.demo){applyStock(o,1);o.stockApplied=0;note=" Stock restored."}
@@ -12533,7 +12551,7 @@ const sealedNow=()=>!!B&&comboOK(B.m,sel());
 const condLine=()=>sealedNow()?"New and sealed in the box.":COND_ASK+".";
 const boxLine=()=>sealedNow()?info().box.new:"We confirm what's in the box with you on WhatsApp";
 /* the same model used or open box, when we have one without a fault */
-function otherConds(m){return["open","used"].map(k=>{const us=(DB.units||[]).filter(u=>u.m==m.id&&u.cond==k&&u.qty>0),p=unitPrice(us);
+function otherConds(m){return["open","used"].map(k=>{const us=(DB.units||[]).filter(u=>u.m==m.id&&u.cond==k&&uFree(u)),p=unitPrice(us);
   return p?`<p class="bp-used"><a href="/used-${brandOf(m)=="samsung"?"samsung":"iphone"}?model=${m.id}">${CONDS[k].label} from ${fmt$(p)}</a></p>`:""}).join("")}
 const allPicked=()=>B.picked.model&&B.picked.color&&B.picked.st&&B.picked.sim;
 function summaryPrice(){const s=sel();if(comboOK(B.m,s)){const u=bestUnit(B.m,s);if(u&&u.p>0)return{p:u.p,stock:true,u}}const x=priceFor(B.m,B.st,B.color);return x?{p:x.p,stock:false}:null}
@@ -12701,7 +12719,7 @@ page.addEventListener("click",e=>{const s=e.target.closest("button[data-tr]");if
 /* ===================== used phones ===================== */
 const sortName=st=>({high:"Price: High to Low",new:"Newest"})[st.sort]||"Price: Low to High";   // what the sort button says
 const U={apple:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()},samsung:{unit:"",line:"all",cond:"",st:"",sort:"low",models:new Set()}};
-const usedUnits=b=>(DB.units||[]).filter(u=>{if(!(u.qty>0)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
+const usedUnits=b=>(DB.units||[]).filter(u=>{if(!uFree(u)||u.cond=="new"||u.cond=="ask")return false;const m=modelById(u.m);return m&&brandOf(m)==b});
 const usedTitle=(m,u)=>`${m.name} ${fmtGB(u.st)} - ${u.c}`;
 const sorter=k=>k=="high"?(a,b)=>(b.p||0)-(a.p||0):k=="new"?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>(a.p||1e9)-(b.p||1e9);
 const unitKey=u=>`${u.m}|${u.c}|${u.st}|${u.cond}|${u.sim}`;
@@ -12791,7 +12809,7 @@ function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
   else if(a=="ftog"){st.open=!st.open}
   else if(a=="sline"){ss.line=b.dataset.v;oneOff(ss)}
   else if(a=="sreset"){ss.line="all";ss.cond="";ss.st="";ss.models.clear();oneOff(ss)}
-  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!(u.qty>0)||unitFault(u))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
+  else if(a=="uadd"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!u||!m||!uFree(u)||unitFault(u))return;const key=unitKey(u);if(cartHas(key)){openCart(true);return}
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
   else if(a=="uphotos"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!m)return;
@@ -13096,6 +13114,7 @@ function ckPic(it,w){if(it.kind=="gift")return`<span class="ck-emoji">🎁</span
 const ckGiftShort=()=>cart.some(i=>i.kind=="gift")?Math.max(0,Math.round((GIFT_MIN-cart.filter(i=>i.gift).reduce((s,i)=>s+(Number(i.price)||0),0))*100)/100):0;
 /* why this bag can't be ordered yet, or "" */
 function ckStopHTML(){const short=ckGiftShort(),it=cart.find(cartFault);
+  const h=cart.find(cartHeld);if(h)return `The ${esc(h.title||"phone")} was just reserved for another customer. Remove it from your bag to order the rest.`;
   if(it){const u=cartFault(it),m=modelById(u.m);return `The ${esc(m.name)} with ${unitFault(u)=="Damaged"?"damage":"a "+unitFault(u).toLowerCase()} is sold on WhatsApp only. <a href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask about it on WhatsApp</a>, and remove it from your bag to order the rest.`}
   if(short)return `Add ${money(short)} more to your gift box to reach the $${GIFT_MIN} minimum. <a href="/gift-box">Add items</a>`;
   return""}
@@ -13133,7 +13152,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     return `<li class="ck-line"><${u?`a href="${u}" tabindex="-1" aria-hidden="true"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
-        ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}
+        ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}${cartHeld(it)?`<p class="ck-cond">${HELD_MSG}</p>`:""}
         <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}" aria-label="Remove ${esc([it.title,String(it.detail||"").replace(typeof GB_PREFIX=="undefined"?"":GB_PREFIX,"")].filter(Boolean).join(", "))}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
   <p class="ck-clearw"><button type="button" class="cxb cxb-ghost ck-clear" data-ckclear>Clear bag</button></p>
@@ -13368,11 +13387,15 @@ async function push(){pushT=null;if(!L.staff||busy){if(busy)schedulePush();retur
     if(pr){const{error}=await sb.from("store_state").upsert(pr);   // saved on its own, so a problem here never blocks prices and stock
       if(error){if(error.code=="23514")throw new Error("cost prices need the database update (02-private-costs.sql)");throw error}
       snap.priv=JSON.stringify(pr.data)}
+    const refused=[];let putBack=false;
     for(const o of DB.orders){if(!o.remote)continue;const sig=o.status+"|"+(o.stockApplied?1:0);if(sig===o._sig)continue;
       const{error}=await sb.from("orders").update({status:o.status,stock_applied:!!o.stockApplied}).eq("id",o.dbid);
+      if(error&&/used phone taken/.test(String(error.message||""))){   // someone else confirmed another order for it a moment earlier
+        const[was,ap]=String(o._sig).split("|");if(o.stockApplied&&ap!="1"){applyStock(o,1);putBack=true}o.status=was;o.stockApplied=+ap;refused.push(o);continue}
       if(error)throw error;o._sig=sig}
     _save();setSync("ok");
     busy=false;
+    if(refused.length){toast(`${codes(refused)} wasn't confirmed: another order already has this phone.`);await pullOrders();if(ADMIN_ON)renderPage();if(putBack)schedulePush()}
     return true;
   }catch(e){
     console.warn(e);busy=false;
@@ -13458,6 +13481,7 @@ function cxValidateOrder(form,cart){
   if(!form||!form.area) errs.oArea="Pick your area so we can plan delivery";
   if(!form||String(form.address||"").trim().length<4) errs.oAddr="Add your address so the driver finds you";
   if(!cart||!cart.length) errs.cart="Your bag is empty";
+  else if(cart.some(i=>i&&i.held)) errs.cart="A phone in your bag was just reserved for another customer. Remove it to place your order.";
   else if(cart.some(i=>i&&i.waOnly)) errs.cart="A phone in your bag is sold on WhatsApp only. Remove it to place your order.";
   else if(cart.some(i=>i&&i.kind==="gift")){
     // a gift box needs at least $79 of products inside it
@@ -13518,6 +13542,7 @@ function cxDecideInsert(order,outcome){
     if(cxIsStrongCode(order.id)) return {status:"conflict-retarget"};
     return {status:"conflict-stuck"};
   }
+  if(/used phone taken/.test(String(error.message||""))) return {status:"taken",unit:String(error.details||"")};   // staff confirmed it for someone else; nothing was saved
   if(/^(22|23|42|PGRST)/.test(code)) return {status:"failed",code:code};
   return {status:"uncertain",code:code};
 }
@@ -13907,6 +13932,11 @@ function cxCreateController(env){
         finishSuccess(pending,type);
         return {status:"confirmed",id:pending.id,recovered:true};
       }
+      if(d.status==="taken"){
+        writeSlot(type,null);hidePending(type);
+        env.phoneTaken(d.unit);
+        return {status:"taken",unit:d.unit};
+      }
       writeSlot(type,pending);
       showPending(type,pending,d.status==="conflict-stuck"?"stuck":"");
       env.toast(failToast(pending,d.status));
@@ -14092,6 +14122,11 @@ window.CX_LOAD_LATEST=async function(){
 function rerender(){_save();try{applyOwnerPhotos();renderStore();if(typeof tradeCalc=="function")tradeCalc();   /* new trade-in prices: only recalculate, never rebuild the customer's choices */renderCart()}catch(e){console.warn(e)}
   if(ADMIN_ON&&L.staff)try{renderPage()}catch(e){}}
 
+/* 4: a confirmed order holds its used phone, so the shop stops offering it. Without the database update the list stays empty and nothing changes. */
+function heldChanged(){if(window.searchRefresh)searchRefresh();rerender()}
+async function pullHeld(){try{const{data,error}=await sb.rpc("held_phones",{},{get:true});if(error||!Array.isArray(data))return;
+  const now=data.map(String).sort().join();if(now===[...HELD].sort().join())return;HELD.clear();data.forEach(u=>HELD.add(String(u)));heldChanged()}catch(e){console.warn(e)}}
+
 /* ---------- staff ---------- */
 const fromRow=r=>({id:r.code,dbid:r.id,remote:1,type:r.type,t:Date.parse(r.created_at),name:r.name,phone:r.phone,area:r.area||"",pay:r.pay||"",status:r.status,
   items:r.items||[],trade:r.trade||undefined,address:r.address||(r.trade&&r.trade.address)||"",stockApplied:r.stock_applied?1:0,_sig:r.status+"|"+(r.stock_applied?1:0)});
@@ -14119,7 +14154,7 @@ async function pullEvents(){if(Date.now()-eventsAt<5*60e3)return;eventsAt=Date.n
   const got=await readPages(()=>sb.from("events").select("kind,visit").in("kind",STEPS).gte("created_at",since).order("id",{ascending:false}),50000).catch(e=>({error:e}));
   if(got.error)console.warn(got.error);else lg.steps=Object.fromEntries(STEPS.map(k=>[k,new Set(got.data.filter(e=>e.kind==k&&e.visit).map(e=>e.visit)).size]));
   DB.logs=lg}
-async function refreshStaff(){if(!L.staff)return;const[ch]=await Promise.all([pullState(),pullOrders(),pullEvents()]);
+async function refreshStaff(){if(!L.staff)return;const[ch]=await Promise.all([pullState(),pullOrders(),pullEvents(),pullHeld()]);
   if(ch)rerender();else{_save();if(ADMIN_ON)try{renderPage()}catch(e){}}if(dirty())schedulePush()}
 async function checkStaff(){const{data:{session}}=await sb.auth.getSession();L.user=session?session.user:null;
   if(!session){L.staff=false;return false}
@@ -14193,6 +14228,7 @@ function cxApplyProductLink(){
 }
 /* ---------- start ---------- */
 pullState().then(ok=>{if(ok)rerender();L.ready=true;cxApplyProductLink()}).catch(()=>{L.ready=true;cxApplyProductLink()});
+pullHeld();
 checkStaff().then(s=>{if(s)refreshStaff().then(()=>{if(ADMIN_ON)showAdmin();if(window.reviewsRefresh)reviewsRefresh()})});
 sb.auth.onAuthStateChange((ev)=>{if(ev=="SIGNED_OUT"){L.staff=false;if(ADMIN_ON)showAdmin()}
   /* "reset password" email link lands here: let the owner pick a new password */
@@ -14206,8 +14242,8 @@ let CX=null;
 try{CX=cxCreateController({
   storage:localStorage,now,timeoutMs:20000,money,waShow:WA_SHOW,
   insert:row=>cxInsertWithFallback(r=>sb.from("orders").insert(r).then(({error})=>({error:error||null})),row),
-  toast,confirm:m=>window.confirm(m),
-  getCart:()=>cart.map(i=>Object.assign({},i,typeof cartFault=="function"&&cartFault(i)?{waOnly:1}:{})),
+  toast,confirm:m=>window.confirm(m),phoneTaken:u=>{if(u)HELD.add(u);heldChanged();toast("This phone was just reserved for another customer. Nothing was ordered.")},
+  getCart:()=>cart.map(i=>Object.assign({},i,typeof cartFault=="function"&&cartFault(i)?{waOnly:1}:{},typeof cartHeld=="function"&&cartHeld(i)?{held:1}:{})),
   setCart:items=>{cart.length=0;items.forEach(i=>cart.push(i))},
   clearCart:()=>{cart.length=0;renderCart();renderGrid();openCart(false);if(window.adminRefresh)adminRefresh()},
   renderCart,renderGrid,
