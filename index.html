@@ -1468,6 +1468,38 @@ img.mpic{display:block;width:auto;max-width:100%;object-fit:contain;-webkit-user
 #ap-dash .dcard>div{min-width:0}#ap-dash .drow{max-width:100%;overflow:hidden}
 /* ---------- admin alignment pass ---------- */
 #admin [hidden]{display:none!important}
+/* ===== admin: text that was dimmed until it was hard to read, in both modes ===== */
+.ocard.st-cancelled,.crow.hid{opacity:.88}
+.admin :is(.ofilter button span,#aBrand button span,#tBrand button span,#cSubs button span,.ctabs .tab .tn){opacity:1}
+.admin .tab[aria-pressed=true] .tn{color:inherit}
+.admin .nbadge{background:#C62828}
+.admin ::placeholder,.admin .frow textarea::placeholder{color:#A2A2A2;opacity:1}
+/* ===== admin in light mode: its fixed colors were chosen for a black page only ===== */
+html[data-theme=light] .admin{--a-field:#FFFFFF;--a-red:#B3261E;--a-green:#0B6B34;--a-amber:#855300;--muted:#5C5C61;--mut:#5C5C61;background:var(--abyss)}
+html[data-theme=light] .admin :is(.aside,.lbox){background:#fff}
+html[data-theme=light] .admin .anav button[aria-current=page]{background:rgba(22,22,22,.08)}
+html[data-theme=light] .admin .abadge{background:rgba(22,22,22,.08)}
+html[data-theme=light] .admin :is(.tin,.unit,.fbchip,.frow input,.frow select,.frow textarea,.aform input,.aform select,.aform textarea,.acfields input,.acfields select,.catbar select,.colrow input[type=color]){background:var(--a-field)}
+html[data-theme=light] .admin .tin input{background:none}
+html[data-theme=light] .admin select option{background:#fff;color:#161616}
+html[data-theme=light] .admin .cdesc textarea{border-color:var(--line);background:var(--a-field)}
+html[data-theme=light] .admin :is(.tg,.chips2 button)[aria-pressed=true]{background:rgba(22,22,22,.1);border-color:#161616}
+html[data-theme=light] .admin .imppanel{border-color:var(--line);background:rgba(22,22,22,.03)}
+html[data-theme=light] .admin .fbchip button{background:rgba(22,22,22,.06)}
+html[data-theme=light] .admin .acatsearch{background:linear-gradient(var(--abyss) 75%,rgba(246,244,241,0))}
+html[data-theme=light] .admin .demo-strip{color:var(--a-amber)}
+html[data-theme=light] .admin .demo-strip.live{background:rgba(22,22,22,.04);border-color:var(--line);color:var(--mist)}
+html[data-theme=light] .admin :is(.abtn.danger,.demo-strip.live.err,.spill.na,.margin.down,.rmopt,.ferr,.imperr){color:var(--a-red)}
+html[data-theme=light] .admin :is(.spill.ok,.spill.soon.avail,.margin.up){color:var(--a-green)}
+html[data-theme=light] .admin :is(.spill.soon,.otag.tradein,.opwarn,.rvtag.pending,.crow em,.priv>span:first-child,.tin.priv,.cdesc.priv summary,.impstats .warn b,.impprobs li b){color:var(--a-amber)}
+html[data-theme=light] .admin .otag:not(.tradein){color:var(--ice)}
+html[data-theme=light] .admin .rvrow p{color:var(--ice)}
+html[data-theme=light] .admin #marketRoot .mpd{--ok:var(--a-green);--warn:var(--a-amber);--bad:var(--a-red)}   /* the price tool brings its own colors */
+html[data-theme=light] .admin #marketRoot .mpd-legacy :is(input,textarea):not([type=checkbox]):not([type=radio]){background:var(--a-field)}
+html[data-theme=light] .admin #marketRoot .mpd-legacy :is(input,textarea):focus-visible{border-color:var(--ice)}
+html[data-theme=light] .admin #marketRoot .mpd-legacy :is(input,textarea)::placeholder{opacity:1}
+html[data-theme=light] .admin #marketRoot .mpd-legacy input[type=checkbox]{accent-color:#161616}
+html[data-theme=light] .admin ::placeholder,html[data-theme=light] .admin .frow textarea::placeholder{color:var(--mist);opacity:1}
 .stockbar{align-items:center}
 .stockbar .btn,.stockbar .abtn{height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;line-height:1;white-space:nowrap;box-sizing:border-box}
 .stockbar label.abtn{cursor:pointer}
