@@ -14227,7 +14227,8 @@ function cxApplyProductLink(){
   cxLinkOpened=true;cxOpenProductLink(link);
 }
 /* ---------- start ---------- */
-pullState().then(ok=>{if(ok)rerender();L.ready=true;cxApplyProductLink();pullHeld()}).catch(()=>{L.ready=true;cxApplyProductLink()});
+pullState().then(ok=>{if(ok)rerender();L.ready=true;cxApplyProductLink()}).catch(()=>{L.ready=true;cxApplyProductLink()});
+pullHeld();
 checkStaff().then(s=>{if(s)refreshStaff().then(()=>{if(ADMIN_ON)showAdmin();if(window.reviewsRefresh)reviewsRefresh()})});
 sb.auth.onAuthStateChange((ev)=>{if(ev=="SIGNED_OUT"){L.staff=false;if(ADMIN_ON)showAdmin()}
   /* "reset password" email link lands here: let the owner pick a new password */
