@@ -67,8 +67,10 @@ create policy "staff delete store" on public.store_state for delete to authentic
 create table if not exists public.events (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  kind text not null check (kind in ('view','want','miss')),
-  key text not null check (char_length(key) between 1 and 80)
+  kind text not null constraint events_kind_check check (kind in ('view','want','miss','visit','bag','checkout','order')),
+  key text not null check (char_length(key) between 1 and 80),
+  -- the steps from a visit to an order share a random code made up for that visit; it holds nothing about the person
+  visit text constraint events_visit_check check (visit is null or visit ~ '^[a-z0-9]{8,24}$')
 );
 create index if not exists events_created_idx on public.events (created_at desc);
 alter table public.events enable row level security;
