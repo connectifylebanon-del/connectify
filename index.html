@@ -1474,6 +1474,12 @@ img.mpic{display:block;width:auto;max-width:100%;object-fit:contain;-webkit-user
 .admin .tab[aria-pressed=true] .tn{color:inherit}
 .admin .nbadge{background:#C62828}
 .admin ::placeholder,.admin .frow textarea::placeholder{color:#A2A2A2;opacity:1}
+/* ===== admin on iPhone: Safari makes a menu as wide as its longest choice, and a photo field as wide as its text; both must stay inside the page ===== */
+.admin .aform{grid-template-columns:minmax(0,1fr)}
+.admin .apage select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin .apage :is(label,fieldset,.frow,.frow>span,select,input[type=file]){min-width:0;max-width:100%}
+@media (max-width:700px){.admin .stockbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:359px){.admin .stockbar .btn,.admin .stockbar .abtn{padding:0 6px;font-size:var(--fz13);line-height:1.2;white-space:normal;text-align:center}}
 /* ===== admin in light mode: its fixed colors were chosen for a black page only ===== */
 html[data-theme=light] .admin{--a-field:#FFFFFF;--a-red:#B3261E;--a-green:#0B6B34;--a-amber:#855300;--muted:#5C5C61;--mut:#5C5C61;background:var(--abyss)}
 html[data-theme=light] .admin :is(.aside,.lbox){background:#fff}
