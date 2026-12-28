@@ -1480,10 +1480,26 @@ img.mpic{display:block;width:auto;max-width:100%;object-fit:contain;-webkit-user
 .admin .apage :is(label,fieldset,.frow,.frow>span,select,input[type=file]){min-width:0;max-width:100%}
 @media (max-width:700px){.admin .stockbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:359px){.admin .stockbar .btn,.admin .stockbar .abtn{padding:0 6px;font-size:var(--fz13);line-height:1.2;white-space:normal;text-align:center}}
+/* ===== admin: saving, saved, not saved ===== */
+.savebar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:max-content;max-width:min(680px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px 18px;padding:12px 16px;border-radius:16px;border:1px solid #3A3A3D;background:#1D1D1F;color:#F3F3F3;font-size:var(--fz21);line-height:1.45;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.savebar p{margin:0;min-width:0;overflow-wrap:anywhere}.savebar small{display:block;margin-top:2px;font-size:inherit;color:#D0D0D0}
+.savebar>span,.unsaved li>span{display:flex;gap:8px;flex:none}
+.savebar.ok b{color:#5FE08F}.savebar.err{border-color:#FF6B6B;background:#33181A}.savebar.err b{color:#FFB4A8}.savebar.err small{color:#F3D3CE}
+.unsaved{margin:16px 0 0;padding:16px;border-radius:16px;border:1px solid #FF6B6B;background:rgba(255,107,107,.1);font-size:var(--fz21);line-height:1.5}
+.unsaved h3{margin:0;font-size:var(--fz34)}.unsaved>p{margin:4px 0 0}
+.unsaved ul{list-style:none;margin:12px 0 0;padding:0}.unsaved li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.unsaved li p{margin:0;min-width:0;overflow-wrap:anywhere}.unsaved li p span{display:block}.unsaved>div{display:flex;gap:8px;margin-top:4px}
+.osave{margin:0;font-size:var(--fz21);line-height:1.5}.osave p{margin:0 0 8px}.osave.err{padding:12px 14px;border-radius:14px;border:1px solid #FF6B6B;background:rgba(255,107,107,.12)}
+.ostat button:disabled{opacity:.55;cursor:default}.ostat button.going{opacity:1;border-style:dashed;border-color:currentColor}
+.savebar .abtn,.unsaved .abtn,.osave .abtn{display:inline-flex;align-items:center;justify-content:center;font-size:var(--fz21)}
+.admin.on~.toast{bottom:auto;top:calc(76px + env(safe-area-inset-top))}#aShell:has(#saveBar:not([hidden])) .amain{padding-bottom:180px}
+@media (max-width:700px){.savebar{width:calc(100vw - 24px)}.savebar.err,.unsaved li{flex-direction:column;align-items:stretch}.savebar.err>span .abtn,.unsaved li>span .abtn{flex:1}}
 /* ===== admin in light mode: its fixed colors were chosen for a black page only ===== */
 html[data-theme=light] .admin{--a-field:#FFFFFF;--a-red:#B3261E;--a-green:#0B6B34;--a-amber:#855300;--muted:#5C5C61;--mut:#5C5C61;background:var(--abyss)}
 html[data-theme=light] .admin :is(.aside,.lbox){background:#fff}
 html[data-theme=light] .admin .anav button[aria-current=page]{background:rgba(22,22,22,.08)}
+html[data-theme=light] .savebar{background:#fff;border-color:#D2D2D7;color:#161616}html[data-theme=light] .savebar small{color:#5C5C61}html[data-theme=light] .savebar.ok b{color:#0B6B34}
+html[data-theme=light] .savebar.err{background:#FFF1EF;border-color:#D0453A}html[data-theme=light] .savebar.err b{color:#B3261E}html[data-theme=light] .savebar.err small{color:#5A3A36}
 html[data-theme=light] .admin .abadge{background:rgba(22,22,22,.08)}
 html[data-theme=light] .admin :is(.tin,.unit,.fbchip,.frow input,.frow select,.frow textarea,.aform input,.aform select,.aform textarea,.acfields input,.acfields select,.catbar select,.colrow input[type=color]){background:var(--a-field)}
 html[data-theme=light] .admin .tin input{background:none}
@@ -3712,6 +3728,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
     <main class="amain" id="amain">
       <header class="atop"><div><h2 id="aTitle">Dashboard</h2><p id="aSub"></p></div></header>
       <div class="demo-strip">Connecting to the store's database…</div>
+      <section class="unsaved" id="unsaved" aria-label="Changes that were not saved" hidden></section>
 
       <section class="apage" id="ap-dash">
         <div class="astats" id="aStats"></div>
@@ -3923,6 +3940,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
       </section>
       <section class="apage" id="ap-market" hidden><div id="marketRoot"></div></section>
     </main>
+    <div class="savebar" id="saveBar" role="status" aria-live="polite" hidden></div>
   </div>
 </div>
 
@@ -11175,7 +11193,10 @@ function renderPage(){
   ({dash:renderDash,orders:renderOrders,stock:renderStock,acc:renderAcc,trade:renderTradeAdmin,front:renderFront,add:()=>{}})[adm.page]();
 }
 window.adminRefresh=()=>{if($("admin").classList.contains("on")&&isAuthed())renderPage()};
-function commit(msg){save();renderPage();renderStore();if(msg)toast(msg)}
+let tellSaved=m=>toast(m);   // on the live shop: "Saving…" now, and "Saved" only once the database has it
+let orderSaving=()=>null;     // on the live shop: what is happening to an order's change
+function commit(msg){save();renderPage();renderStore();if(msg)tellSaved(msg)}
+const setGone=list=>{DB.gone=list;if(window.LIVE)DB.content.gone=list.slice()};   // models taken off the store are kept with the storefront texts
 function renderStore(){if(typeof applyOwnerPhotos=="function")applyOwnerPhotos();renderContent();renderGrid();
   if($("pvModal").classList.contains("on")&&PV_KIND=="phone"&&pvs.m)renderPV()}   // never swap an open accessory for a phone
 
@@ -11253,24 +11274,25 @@ function renderOrders(){
   $("oFilter").innerHTML=[["all","All"],["new","New"],["confirmed","Confirmed"],["delivered","Delivered"],["cancelled","Cancelled"],["tradein","Trade-ins"]]
     .map(([k,l])=>`<button data-of="${k}" aria-pressed="${adm.ostat==k}">${l} <span>${counts[k]}</span></button>`).join("");
   const list=DB.orders.filter(o=>adm.ostat=="all"||(adm.ostat=="tradein"?o.type=="tradein":o.status==adm.ostat));
-  $("oList").innerHTML=list.length?list.map(o=>`<article class="ocard st-${o.status}">
+  $("oList").innerHTML=list.length?list.map(o=>{const sv=orderSaving(o);return `<article class="ocard st-${o.status}">
     <header><span class="otag ${o.type}">${o.type=="tradein"?"Trade-in":"Order"}</span><b>${esc(o.id)}</b><small>${ago(o.t)}${o.demo?" · demo":""}</small></header>
     <div class="ocust"><b>${esc(o.name)}</b><span>${esc(o.phone)}${o.area?` · ${esc(o.area)}`:""}${o.pay?` · ${esc(o.pay)}`:""}</span>${(o.address||(o.trade&&o.trade.address))?`<span class="oaddr">📍 ${esc(o.address||o.trade.address)}</span>`:""}
       <a class="abtn sm wa" href="${waLink(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="oitems">${o.type=="tradein"?`<div class="oitem"><span class="mini">${modelById(o.trade.id)?mSVG(modelById(o.trade.id)):""}</span><span><b>${esc(o.trade.title)}</b><small>${esc(o.trade.detail)} · estimate ${esc(o.trade.est)}</small></span></div>`
       :o.items.map(i=>{const m=i.kind=="phone"?modelById(i.id):null,a=i.kind=="acc"?accById(i.id):null;return `<div class="oitem"><span class="mini">${m?mSVG(m,i.hex):a?art(a):i.kind=="ph"?((p=>p&&hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],160)}" alt="">`:"")(PHI.find(x=>x.id==i.id))):""}</span><span><b>${esc(i.title)}</b><small>${esc(i.detail)}${i.price!=null&&!(i.kind=="gift"&&!Number(i.price))?" · "+money(i.price):""}</small>${priceFlag(o,i)}</span></div>`}).join("")}${(o.items||[]).some(i=>i.price!=null)?`<div class="ototal">Total <b>${money(orderTotal(o))}</b>${o.items.some(i=>i.price==null&&i.kind!="trade")?" + items priced on WhatsApp":""}</div>`:""}</div>
-    ${rivalNote(o)}<div class="ostat" role="group" aria-label="Status of ${esc(o.id)}">${Object.entries(STATUS).map(([k,l])=>`<button data-oid="${esc(o.id)}" data-st="${k}" aria-pressed="${o.status==k}">${l}</button>`).join("")}</div>${o.status=="cancelled"?`<button type="button" class="linkbtn odel" data-odel="${esc(o.id)}">Delete this ${o.type=="tradein"?"request":"order"}</button>`:""}
-  </article>`).join(""):`<div class="dempty">Nothing here yet.</div>`;
+    ${rivalNote(o)}<div class="ostat" role="group" aria-label="Status of ${esc(o.id)}">${Object.entries(STATUS).map(([k,l])=>`<button data-oid="${esc(o.id)}" data-st="${k}" aria-pressed="${o.status==k}"${sv&&sv.busy?` disabled${sv.to==k?' class="going"':""}`:""}>${l}</button>`).join("")}</div>${sv?sv.html:""}${o.status=="cancelled"&&!sv?`<button type="button" class="linkbtn odel" data-odel="${esc(o.id)}">Delete this ${o.type=="tradein"?"request":"order"}</button>`:""}
+  </article>`}).join(""):`<div class="dempty">Nothing here yet.</div>`;
 }
 $("oFilter").addEventListener("click",e=>{const b=e.target.closest("[data-of]");if(b){adm.ostat=b.dataset.of;renderOrders()}});
 /* delivering an order takes the phones out of stock; undoing it puts them back */
 function applyStock(o,dir){(o.items||[]).forEach(i=>{if(i.kind=="acc"){const x=accById(i.id);if(x)x.qty=Math.max(0,x.qty+dir);return}if(i.kind=="ph"){const p=PHI.find(x=>x.id==i.id);if(p&&p.vars[i.vi]){const q=phV(p,i.vi).q;if(q!=null)phSet(p,i.vi,"q",Math.max(0,q+dir))}return}if(i.kind!="phone"||!i.unit)return;const u=DB.units.find(x=>x.id==i.unit);if(u)u.qty=Math.max(0,u.qty+dir)})}
 $("oList").addEventListener("click",e=>{const d=e.target.closest("[data-odel]");if(d){const o=DB.orders.find(x=>x.id==d.dataset.odel);if(!o||!confirm(`Delete ${o.id} for good?`))return;
-    if(o.remote&&window.LIVE)LIVE.sb.from("orders").delete().eq("id",o.dbid).then(({error})=>{if(error)toast("Couldn't delete it. Try again.")});
+    if(o.remote&&window.LIVE){LIVE.deleteOrder(o);return}
     DB.orders=DB.orders.filter(x=>x!==o);commit(`${o.id} deleted`);return}
   const b=e.target.closest("[data-oid]");if(!b)return;
   const o=DB.orders.find(x=>x.id==b.dataset.oid),st=b.dataset.st;if(o.status==st)return;
   if(st=="confirmed"||st=="delivered"){const r=phoneRivals(o,1).find(x=>x.taken);if(r){toast(`${unitLabel(r.u)} is already taken by ${codes(r.got.length?r.got:r.sold)}. Nothing changed.`);return}}
+  if(o.remote&&window.LIVE){LIVE.setOrder(o,st);return}   // shown as done only when the database has it
   let note="";
   if(st=="delivered"&&!o.stockApplied&&o.type=="order"){applyStock(o,-1);o.stockApplied=1;note=o.items.some(i=>i.unit||i.kind=="acc"||i.kind=="ph")?" Stock updated.":""}
   if(st!="delivered"&&o.stockApplied&&!o.demo){applyStock(o,1);o.stockApplied=0;note=" Stock restored."}
@@ -11332,7 +11354,7 @@ function colorBlock(m,c,h){
   </div>`}
 /* photos: shrink before saving so the demo fits in browser storage */
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k|0;c.height=img.height*k|0;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
-$("aGone").addEventListener("click",e=>{const b=e.target.closest("[data-unGone]");if(!b)return;DB.gone=(DB.gone||[]).filter(x=>x!=b.dataset.ungone);commit("Model restored")});
+$("aGone").addEventListener("click",e=>{const b=e.target.closest("[data-unGone]");if(!b)return;setGone((DB.gone||[]).filter(x=>x!=b.dataset.ungone));commit("Model restored")});
 $("aRows").addEventListener("click",e=>{
   const row=e.target.closest(".arow");if(!row)return;const m=modelById(row.dataset.m);
   const ue=e.target.closest(".unit"),u=ue&&DB.units.find(x=>x.id==ue.dataset.u);
@@ -11341,19 +11363,20 @@ $("aRows").addEventListener("click",e=>{
   const dp=e.target.closest("[data-delph]");if(dp&&u){u.photos.splice(+dp.dataset.delph,1);commit("Photo removed");return}
   const add=e.target.closest("[data-addu]");if(add){const c=add.closest(".cblock").dataset.c;
     DB.units.push({id:newId("u"),m:m.id,c,st:m.st[0],cond:m.year>=2025?"new":"used",sim:m.sims[0],qty:1,bat:m.year>=2025?100:90,note:"",photos:[],added:now()});commit(`${m.name} ${c} added to stock`);return}
-  const gn=e.target.closest("[data-gone]");if(gn){if(confirm(`Remove ${m.name} from the store? You can bring it back from the list at the bottom of this page.`)){(DB.gone=DB.gone||[]).push(m.id);adm.open.delete(m.id);commit(`${m.name} removed`)}return}
+  const gn=e.target.closest("[data-gone]");if(gn){if(confirm(`Remove ${m.name} from the store? You can bring it back from the list at the bottom of this page.`)){setGone([...(DB.gone||[]),m.id]);adm.open.delete(m.id);commit(`${m.name} removed`)}return}
   const del=e.target.closest("[data-del]");if(del){if(confirm(`Remove ${m.name} from the catalog?`)){DB.custom=DB.custom.filter(c=>c.id!=m.id);DB.units=DB.units.filter(u=>u.m!=m.id);commit(`${m.name} removed`)}return}
   if(e.target.closest("[data-toggle]")){adm.open.has(m.id)?adm.open.delete(m.id):adm.open.add(m.id);renderStock()}
 });
 $("aRows").addEventListener("change",async e=>{
   const ue=e.target.closest(".unit");if(!ue)return;const u=DB.units.find(x=>x.id==ue.dataset.u);
   if(e.target.matches("[data-upload]")){const files=[...e.target.files].slice(0,4);toast("Adding photos…");
-    try{for(const f of files)u.photos.push(await shrink(f));if(save()){renderPage();renderStore();toast(`${files.length} photo${files.length>1?"s":""} added. Customers now see them first.`)}else{u.photos.splice(-files.length);}}
+    try{const got=[];for(const f of files)got.push(await shrink(f));const w=DB.units.find(x=>x.id==u.id);   // the list may have been read again meanwhile
+      if(!w){toast("This phone was removed meanwhile");return}w.photos.push(...got);if(save()){renderPage();renderStore();tellSaved(`${files.length} photo${files.length>1?"s":""} added. Customers now see them first.`)}else w.photos.splice(-files.length)}
     catch(err){toast("That file couldn't be read as a photo")}return}
-  const pf=e.target.dataset.pf;if(pf){const o=privU(u.id,true);let v=e.target.value.trim();if(pf=="cost")v=v===""?0:Math.max(0,+v||0);if(v)o[pf]=v;else delete o[pf];cleanPriv();commit(pf=="cost"?"Cost saved (only staff see it)":"Private note saved");return}
+  const pf=e.target.dataset.pf;if(pf){const o=privU(u.id,true);let v=e.target.value.trim();if(pf=="cost")v=v===""?0:Math.max(0,+v||0);if(v)o[pf]=v;else delete o[pf];cleanPriv();commit(pf=="cost"?"Cost (only staff see it)":"Private note");return}
   const f=e.target.dataset.f;if(!f)return;
   let v=e.target.value;if(f=="st")v=+v;if(f=="p"||f=="cp")v=String(v).trim()===""?0:Math.max(0,Math.round(+v||0));if(f=="bat")v=String(v).trim()===""?0:Math.min(100,Math.max(50,+v||50));
-  u[f]=v;commit(f=="note"?"Note saved":f=="p"?(v?`Price set to $${v}`:"Price removed, customers ask on WhatsApp"):f=="cp"?(v?`Compare price $${v} shown crossed out`:"Compare price removed"):`${unitLabel(u)} updated`);
+  u[f]=v;commit(f=="note"?"Note for customers":f=="p"?(v?`Price set to $${v}`:"Price removed, customers ask on WhatsApp"):f=="cp"?(v?`Compare price $${v} shown crossed out`:"Compare price removed"):`${unitLabel(u)} updated`);
 });
 $("aRows").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset.toggle){e.target.click()}});
 $("aQ").addEventListener("input",e=>{adm.q=e.target.value.trim();renderStock()});
@@ -11431,7 +11454,7 @@ $("aAcc").addEventListener("click",e=>{const row=e.target.closest(".accitem");if
   if(e.target.closest("[data-adel]")){if(confirm(`Remove ${x.name} from the store?`)){DB.accs=DB.accs.filter(y=>y!==x);commit(`${x.name} removed`)}}});
 $("aAcc").addEventListener("change",async e=>{const row=e.target.closest(".accitem");if(!row)return;const x=accById(row.dataset.a);
   if(e.target.matches("[data-aupload]")){const files=[...e.target.files].slice(0,4);toast("Adding photos…");
-    try{for(const f of files)x.photos.push(await shrink(f));if(save()){renderPage();renderStore();toast(`${files.length} photo${files.length>1?"s":""} added. Customers now see them first.`)}else x.photos.splice(-files.length)}catch(err){toast("That file couldn't be read as a photo")}return}
+    try{for(const f of files)x.photos.push(await shrink(f));if(save()){renderPage();renderStore();tellSaved(`${files.length} photo${files.length>1?"s":""} added. Customers now see them first.`)}else x.photos.splice(-files.length)}catch(err){toast("That file couldn't be read as a photo")}return}
   if(e.target.matches("[data-abadge]")){const v=e.target.value;if(v)DB.content.badges[x.id]=v;else delete DB.content.badges[x.id];commit(v?`${BADGES[v]} badge on ${x.name}`:"Badge removed");return}
   const f=e.target.dataset.af;if(!f)return;const v=e.target.value.trim();if(f=="name"&&!v){e.target.value=x.name;return}
   x[f]=v;if(f=="cat"&&!SHAPES_BY_CAT[v].some(([k])=>k==x.art))x.art=SHAPES_BY_CAT[v][0][0];commit(`${x.name} updated`)});
@@ -11465,9 +11488,9 @@ function renderTradeAdmin(){
   $("aTrade").innerHTML=ms.map(m=>`<div class="trow"><div class="tname"><span class="mini">${mSVG(m)}</span><span><b>${esc(m.name)}</b><small>${RESALE_SOURCE[m.id]?"From market price list":"Estimated, please check"}</small></span></div>
     <div class="tcells">${m.st.map(s=>`<label><span>${fmtGB(s)}</span><span class="tin">$<input type="number" min="0" step="5" data-m="${m.id}" data-s="${s}" value="${DB.trade[m.id][s]}" aria-label="${esc(m.name)} ${fmtGB(s)} trade-in price"></span></label>`).join("")}</div></div>`).join("");
 }
-$("aTrade").addEventListener("change",e=>{const i=e.target.closest("input[data-m]");if(!i)return;DB.trade[i.dataset.m][i.dataset.s]=Math.max(0,+i.value||0);save();tradeCalc();toast(`Trade-in price saved: ${modelById(i.dataset.m).name} ${fmtGB(+i.dataset.s)}`)});
+$("aTrade").addEventListener("change",e=>{const i=e.target.closest("input[data-m]");if(!i)return;DB.trade[i.dataset.m][i.dataset.s]=Math.max(0,+i.value||0);save();tradeCalc();tellSaved(`Trade-in price: ${modelById(i.dataset.m).name} ${fmtGB(+i.dataset.s)}`)});
 $("aTQ").addEventListener("input",renderTradeAdmin);
-$("aTReset").onclick=()=>{if(confirm("Reset all trade-in prices to this month's market reference?")){DB.trade=seedTrade();save();renderTradeAdmin();tradeCalc();toast("Trade-in prices reset")}};
+$("aTReset").onclick=()=>{if(confirm("Reset all trade-in prices to this month's market reference?")){DB.trade=seedTrade();save();renderTradeAdmin();tradeCalc();tellSaved("Trade-in prices reset")}};
 
 /* ---------- storefront editor ---------- */
 function modelOptions(sel){return phoneBrands().map(b=>`<optgroup label="${esc(b=="apple"?"iPhone":b=="samsung"?"Samsung Galaxy":brandName(b))}">${allModels().filter(m=>brandOf(m)==b).sort((x,y)=>y.year-x.year).map(m=>`<option value="${m.id}" ${m.id==sel?"selected":""}>${esc(m.name)}</option>`).join("")}</optgroup>`).join("")}
@@ -11492,17 +11515,17 @@ function renderFront2(){
 $("fBadges").addEventListener("click",e=>{const b=e.target.closest("[data-unbadge]");if(!b)return;delete DB.content.badges[b.dataset.unbadge];commit("Badge removed")});
 $("fbAdd").onclick=()=>{DB.content.badges[$("fbModel").value]=$("fbKind").value;commit(`${BADGES[$("fbKind").value]} badge on the ${modelById($("fbModel").value).name}`)};
 $("ap-front").addEventListener("change",e=>{const t=e.target,I=DB.content.info;
-  if(t.dataset.info){I[t.dataset.info]=t.value.trim()||I[t.dataset.info];commit("Delivery info saved")}
-  else if(t.dataset.war){I.warranty[t.dataset.war]=t.value.trim();commit("Warranty saved")}
-  else if(t.dataset.box){I.box[t.dataset.box]=t.value.trim();commit("Saved")}
-  else if(t.id=="fChecks"){I.checks=t.value.split("\n").map(x=>x.trim()).filter(Boolean);commit("Checks saved")}
-  else if(t.id=="fExchange"){I.exchange=t.value.trim();commit("Exchange policy saved")}
-  else if(t.id=="fBrands"){I.brands=t.value;commit("Brands saved")}});
+  if(t.dataset.info){I[t.dataset.info]=t.value.trim()||I[t.dataset.info];commit("Delivery info")}
+  else if(t.dataset.war){I.warranty[t.dataset.war]=t.value.trim();commit("Warranty")}
+  else if(t.dataset.box){I.box[t.dataset.box]=t.value.trim();commit("In the box")}
+  else if(t.id=="fChecks"){I.checks=t.value.split("\n").map(x=>x.trim()).filter(Boolean);commit("Checks")}
+  else if(t.id=="fExchange"){I.exchange=t.value.trim();commit("Exchange policy")}
+  else if(t.id=="fBrands"){I.brands=t.value;commit("Brands")}});
 $("fPay").addEventListener("click",e=>{const b=e.target.closest("[data-pay]");if(!b)return;const P=DB.content.info.pay,k=b.dataset.pay;
   if(P[k]&&Object.values(P).filter(Boolean).length==1){toast("Keep at least one payment method");return}P[k]=!P[k];commit(`${PAYS[k]} ${P[k]?"on":"off"}`)});
 $("fbOn").onclick=()=>{DB.content.banner.on=!DB.content.banner.on;commit(DB.content.banner.on?"Banner is live":"Banner hidden")};
-$("fbText").addEventListener("change",e=>{DB.content.banner.text=e.target.value.trim();commit("Banner text saved")});
-$("fBadge").addEventListener("change",e=>{DB.content.badge=e.target.value.trim()||"New phones in stock";commit("Hero badge saved")});
+$("fbText").addEventListener("change",e=>{DB.content.banner.text=e.target.value.trim();commit("Banner text")});
+$("fBadge").addEventListener("change",e=>{DB.content.badge=e.target.value.trim()||"New phones in stock";commit("Hero badge")});
 $("fLaunch").addEventListener("change",e=>{const s=e.target.closest("[data-li]");if(!s)return;DB.content.launch[+s.dataset.li]=s.value;commit("“Just launched” updated")});
 $("fTicker").addEventListener("click",e=>{const b=e.target.closest("[data-tk]");if(!b)return;const t=DB.content.ticker,id=b.dataset.tk;
   if(t.includes(id)){if(t.length<=3){toast("Keep at least 3 models in the ticker");return}DB.content.ticker=t.filter(x=>x!=id)}else t.push(id);commit("Ticker updated")});
@@ -11539,7 +11562,7 @@ onSubmit("aForm",e=>{e.preventDefault();
     port:"USB-C",unlock:brand=="apple"?"Face ID":"Fingerprint, face",colors,st:fState.st.slice().sort((a,b)=>a-b),sims:fState.sim.slice(),cc:1,action:1,custom:true};
   DB.custom.unshift(m);adm.open.add(m.id);adm.q="";$("aQ").value="";adm.focus=m.id;
   $("aForm").reset();$("fCols").innerHTML="";addColRow("Black","#2B2C30");addColRow("White","#F3F3F1");
-  save();renderStore();go("stock");fillBrandSel();toast(`${m.name} added. Now check in the units you have.`);
+  save();renderStore();go("stock");fillBrandSel();tellSaved(`${m.name} added. Now check in the units you have.`);
 });
 
 
@@ -11608,6 +11631,7 @@ function renderImport(){const P=$("impPanel"),I=IMP;if(!I){P.hidden=true;return}
     <div class="impstats"><div><b>${I.phones.length}</b><span>phone rows, ${pp} pieces</span></div><div><b>${I.accs.length}</b><span>accessory rows, ${ap} pieces${I.newAccs?`, ${I.newAccs} new products`:""}</span></div><div class="${I.probs.length?"warn":""}"><b>${I.probs.length}</b><span>rows need a fix</span></div></div>
     ${I.probs.length?`<details class="impprobs" ${I.probs.length<=8?"open":""}><summary>Rows that will be skipped</summary><ul>${I.probs.map(p=>`<li><b>Row ${p.n}</b> ${esc(p.t)}${p.raw?`<small>${esc(p.raw)}</small>`:""}</li>`).join("")}</ul></details>`:""}
     ${na?`<p class="imperr">${na} ${na==1?"row has":"rows have"} no clear condition. Customers will read “${COND_ASK}” until you set it.</p>`:""}
+    ${I.accs.length&&window.LIVE?`<p class="imperr">Accessory rows are not saved to the shop. Add accessories on the Catalog page.</p>`:""}
     <div class="impacts"><button type="button" class="btn btn-main" data-imp="add">Add to current stock</button><button type="button" class="btn btn-ghost" data-imp="replace">Replace all stock with this file</button></div>`}
 function applyImport(mode){const I=IMP;
   if(mode=="replace"){DB.units=[];DB.accs.forEach(a=>a.qty=0)}
@@ -11706,10 +11730,10 @@ function bindRows(el){
 el.addEventListener("change",e=>{const row=e.target.closest("[data-c]");if(!row)return;const p=PHmap.get(row.dataset.c),t=e.target;
   if(t.dataset.cpic!=null&&t.files&&t.files.length){Promise.all([...t.files].slice(0,4).map(f=>shrinkPhoto(f,900))).then(us=>{const o=DB.ph[p.id]||(DB.ph[p.id]={});o.pics=[...us.filter(Boolean),...(o.pics||[])].slice(0,6);if(!save()){o.pics=o.pics.slice(us.length);if(!o.pics.length)delete o.pics;return}applyOwnerPhotos();commit(`${p.name.slice(0,40)}: photo added`)});return}
   if(t.dataset.cp!=null){const v=t.value===""?null:Math.max(0,Math.round((+t.value||0)*100)/100);phSet(p,+t.dataset.cp,"p",v);commit(`${p.name.slice(0,40)}: ${v==null?"price on WhatsApp":money(v)}`)}
-  if(t.dataset.ccost!=null){const o=privP(p.id,true),i=+t.dataset.ccost,v=t.value===""?0:Math.max(0,+t.value||0);o.cost=o.cost||{};if(v)o.cost[i]=v;else delete o.cost[i];cleanPriv();commit(v?`Cost $${v} saved (only staff see it)`:"Cost removed");return}
-  if(t.dataset.cpnote!=null){const o=privP(p.id,true),v=t.value.trim();if(v)o.note=v;else delete o.note;cleanPriv();commit("Private note saved");return}
+  if(t.dataset.ccost!=null){const o=privP(p.id,true),i=+t.dataset.ccost,v=t.value===""?0:Math.max(0,+t.value||0);o.cost=o.cost||{};if(v)o.cost[i]=v;else delete o.cost[i];cleanPriv();commit(v?`Cost $${v} (only staff see it)`:"Cost removed");return}
+  if(t.dataset.cpnote!=null){const o=privP(p.id,true),v=t.value.trim();if(v)o.note=v;else delete o.note;cleanPriv();commit("Private note");return}
   if(t.dataset.cdesc!=null){if(p.far!=null&&(phO(p.id)||{}).desc==null)return;   // its text hasn't arrived: nothing to compare with
-    const o=DB.ph[p.id]||(DB.ph[p.id]={}),v=t.value.trim();if(v===(p.desc||""))delete o.desc;else o.desc=v;if(!Object.keys(o).length)delete DB.ph[p.id];commit(`${p.name.slice(0,40)}: description saved`)}
+    const o=DB.ph[p.id]||(DB.ph[p.id]={}),v=t.value.trim();if(v===(p.desc||""))delete o.desc;else o.desc=v;if(!Object.keys(o).length)delete DB.ph[p.id];commit(`${p.name.slice(0,40)}: description`)}
   if(t.dataset.cq!=null){const v=Math.max(0,Math.floor(+t.value||0));phSet(p,+t.dataset.cq,"q",v);phSet(p,+t.dataset.cq,"ok",v>0);commit(`${p.name.slice(0,40)}: ${v} in stock`)}
   if(t.dataset.ccp!=null){const v=t.value===""?0:Math.max(0,+t.value);phSet(p,+t.dataset.ccp,"cp",v);commit(v?`Old price ${money(v)} shown crossed out`:"Old price removed")}});
 el.addEventListener("click",e=>{const row=e.target.closest("[data-c]");if(!row)return;const p=PHmap.get(row.dataset.c);
@@ -11923,16 +11947,15 @@ function renderReviewsAdmin(){badge();
     <small>${when(r.t)}${r.code?` · order code ${esc(r.code)} ${codeKnown(r.code)?"✓ matches an order":"(no matching order found)"}`:""}${r.verified?" · marked verified":""}</small>
     <div class="rvacts">${r.status!="approved"?`<button class="abtn sm" data-rva="approved">Approve</button>`:""}${r.status!="hidden"?`<button class="abtn sm" data-rva="hidden">Hide</button>`:""}
       ${r.code&&codeKnown(r.code)?`<button class="abtn sm" data-rvv>${r.verified?"Remove verified":"Mark verified order"}</button>`:""}<button class="abtn sm danger" data-rvdel>Delete</button></div></div>`).join("")||`<div class="dempty">${RV.f=="pending"?"No reviews waiting. New ones show up here first.":"Nothing here yet."}</div>`}
-async function setRev(r,patch){
-  if(live()){const row={};if("status" in patch)row.status=patch.status;if("verified" in patch)row.verified=patch.verified;
-    const{error}=await LIVE.sb.from("reviews").update(row).eq("id",r.id);if(error){toast("Couldn't save. Try again.");return false}}
-  Object.assign(r,patch);if(!live())save();return true}
+async function setRev(r,patch,said){
+  if(live())return LIVE.saveReview(r,patch,said);   // it changes on this page when the database has it
+  Object.assign(r,patch);save();toast(said);return true}
 $("rvFilter").addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(!b)return;RV.f=b.dataset.rv;renderReviewsAdmin()});
 $("rvRows").addEventListener("click",async e=>{const row=e.target.closest("[data-rid]");if(!row)return;const r=RV.staffList.find(x=>String(x.id)==row.dataset.rid);if(!r)return;
-  const a=e.target.closest("[data-rva]");if(a){if(await setRev(r,{status:a.dataset.rva}))toast(a.dataset.rva=="approved"?"Approved. It's on the site now.":"Hidden from the site");renderReviewsAdmin();loadPublic();return}
-  if(e.target.closest("[data-rvv]")){if(await setRev(r,{verified:!r.verified}))toast(r.verified?"Shows ✓ Verified order":"Verified badge removed");renderReviewsAdmin();loadPublic();return}
+  const a=e.target.closest("[data-rva]");if(a){await setRev(r,{status:a.dataset.rva},a.dataset.rva=="approved"?"Approved. It's on the site now.":"Hidden from the site");renderReviewsAdmin();loadPublic();return}
+  if(e.target.closest("[data-rvv]")){await setRev(r,{verified:!r.verified},r.verified?"Verified badge removed":"Shows ✓ Verified order");renderReviewsAdmin();loadPublic();return}
   if(e.target.closest("[data-rvdel]")){if(!confirm(`Delete ${r.name}'s review for good?`))return;
-    if(live()){const{error}=await LIVE.sb.from("reviews").delete().eq("id",r.id);if(error){toast("Couldn't delete. Try again.");return}}
+    if(live()){await LIVE.saveReview(r,null,"Review deleted");return}
     else{DB.reviews=localRevs().filter(x=>x!==r);save()}
     RV.staffList=RV.staffList.filter(x=>x!==r);toast("Review deleted");renderReviewsAdmin();loadPublic()}});
 
@@ -11940,7 +11963,7 @@ $("rvRows").addEventListener("click",async e=>{const row=e.target.closest("[data
 const _rp=renderPage;
 renderPage=function(){if(adm.page=="reviews"){const n=DB.orders.filter(o=>o.status=="new").length;$("navOrders").textContent=n;$("navOrders").hidden=!n;renderReviewsAdmin();return}_rp();badge()};
 const _go=go;go=function(p){_go(p);if(p=="reviews")loadStaff().then(renderReviewsAdmin)};
-window.reviewsRefresh=()=>{loadPublic();if(isAuthed())loadStaff().then(badge)};
+window.reviewsRefresh=()=>{loadPublic();if(isAuthed())loadStaff().then(()=>{badge();if(adm.page=="reviews"&&$("admin").classList.contains("on"))renderReviewsAdmin()})};
 /* the database code sits further down the page and can arrive later: read the reviews once it is there, or when the page has ended without it */
 let begun=0;const begin=()=>{if(begun)return;begun=1;loadPublic();if(isAuthed())loadStaff().then(badge)};
 addEventListener("cx-live",begin,{once:true});document.readyState=="loading"?addEventListener("DOMContentLoaded",begin,{once:true}):begin();
@@ -13376,7 +13399,7 @@ async function readStoreRows(){
   else if(storeRevision!==true){storeRevision=false;delete rev.units;delete rev.ph}
   return read;
 }
-let pushT=null,busy=false,lastNew=-1;
+let lastNew=-1;
 
 /* first visit on the live site: drop demo orders, demo stats and any demo edits */
 if(!DB.live){DB=seedDB();DB.trade=null;load2();DB.orders=[];DB.logs={views:{},demand:{},misses:[]};DB.live=1;fillUnitPrices()}
@@ -13387,72 +13410,238 @@ DB.orders=(DB.orders||[]).filter(o=>!o.demo);
 /* ---------- order codes: 72-bit C-/T- references, 20 characters max ---------- */
 nextCode=pre=>cxStrongCode(pre==="T"?"T":"C");
 
-/* ---------- saving: local copy first, then the database ---------- */
-const _save=save;
-save=function(){const ok=_save();sendOrders();if(L.staff)schedulePush();return ok};
-const dirty=()=>KEYS.some(k=>(k in snap)&&JSON.stringify(DB[k]??null)!==snap[k]);
-function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,700)}
-async function push(){pushT=null;if(!L.staff||busy){if(busy)schedulePush();return}busy=true;
+/* ---------- saving ----------
+   A change goes to the database at once, and counts as saved only when the database has answered that it has it.
+   - The bar at the bottom of the admin says "Saving…", then "Saved", or "Not saved" with Try again. Nothing is tried again by itself.
+   - A list (phones, prices, texts…) is written only if nobody saved it since this page read it: the row must still carry the updated_at that was read.
+     If someone did, their version is read first. Changes to different things are kept from both; two changes to the same thing go to "to check", where staff choose.
+   - An order or a review changes only if it still is what this page shows.
+   - Until the answer comes, the change is also written on this device. If the page closes first, the next visit to the admin shows it and asks. */
+/* CXSAVE_START  comparing and joining two versions of a list; no page, no network */
+const cxThing=x=>!!x&&typeof x=="object"&&!Array.isArray(x),cxThings=x=>Array.isArray(x)&&x.every(e=>cxThing(e)&&e.id!=null);
+const cxCopy=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+const cxFlat=x=>JSON.stringify(x,(k,v)=>cxThing(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v)??"",cxAlike=(a,b)=>cxFlat(a)===cxFlat(b);
+const cxCount=c=>{const s=c.path[c.path.length-1];return s==="qty"||s==="q"};
+/* what turned a into b, as small as possible: [{path,from,to}]. In a list of things with an id, a step of the path is {id} */
+function cxChanges(a,b,path=[],out=[]){
+  if(cxAlike(a,b))return out;
+  if(a==null&&!cxThing(path[path.length-1])){if(cxThing(b))a={};else if(cxThings(b))a=[]}
+  if(cxThing(a)&&cxThing(b))for(const k of new Set([...Object.keys(a),...Object.keys(b)]))cxChanges(a[k],b[k],[...path,k],out);
+  else if(cxThings(a)&&cxThings(b)){const A=new Map(a.map(e=>[String(e.id),e])),B=new Map(b.map(e=>[String(e.id),e]));
+    for(const id of new Set([...A.keys(),...B.keys()])){const n=out.length;cxChanges(A.get(id),B.get(id),[...path,{id}],out);if(!A.has(id)&&out[n]&&b.length>1&&String(b[0].id)==id)out[n].first=1}}
+  else out.push({path,from:cxCopy(a),to:cxCopy(b)});
+  return out}
+const cxStep1=(x,s)=>x==null?undefined:cxThing(s)?(Array.isArray(x)?x.find(e=>e&&String(e.id)==s.id):undefined):x[s];
+const cxAt=(root,path)=>path.reduce(cxStep1,root);
+const cxHome=(root,path)=>path.every((s,i)=>i==path.length-1||!cxThing(s)||cxAt(root,path.slice(0,i+1))!=null);   // false: the thing it belongs to is gone
+function cxPut(root,c,val){let x=root;const p=c.path,last=p[p.length-1];
+  for(let i=0;i<p.length-1;i++){let n=cxStep1(x,p[i]);if(n==null)n=x[p[i]]=cxThing(p[i+1])?[]:{};x=n}
+  if(cxThing(last)){const i=x.findIndex(e=>String(e.id)==last.id);if(val===undefined){if(i>=0)x.splice(i,1)}else if(i>=0)x[i]=val;else c.first?x.unshift(val):x.push(val)}
+  else if(val===undefined)delete x[last];else x[last]=val}
+/* my changes on top of someone else's newer version. "more" holds the pieces an order takes out or puts back: those add up instead of clashing */
+function cxJoin(theirs,mine,more){const out=cxCopy(theirs),clash=[];
+  for(const c of mine){const now=cxAt(out,c.path),n=(more&&more.get(cxFlat(c.path)))||0;
+    if(!cxHome(out,c.path)){if(c.to!==undefined)clash.push(Object.assign({},c,{gone:1}));continue}
+    if(cxAlike(now,c.from))cxPut(out,c,cxCopy(c.to));
+    else if(n&&typeof now=="number"&&now+n>=0)cxPut(out,c,now+n);
+    else if(cxAlike(now,c.to)&&!cxCount(c))continue;   // both did the same. Two people counting a piece out is not the same
+    else clash.push(c)}
+  return{out,clash}}
+/* CXSAVE_END */
+const _save=save,UNSAVED="connectify-unsaved-v1",WAIT_MS=20000,SLOW_MS=6000,TAB=Math.random().toString(36).slice(2,10);
+const raw={},ver={},stale={},sent={},lastSent={};   // per list: the text and time last read; whether the last write is still unknown; the times this page wrote
+let loaded=false,chain=null,again=false,storeFail="",tried="",turn=0,msg="",note="",late="",flash=0,held=[],shownAt=0,redraw=false;
+const OPS=new Map();   // orders and reviews being saved, or not saved
+KEYS.forEach(k=>snap[k]=JSON.stringify(DB[k]??null));
+const diff=k=>JSON.stringify(DB[k]??null)===snap[k]?[]:cxChanges(JSON.parse(snap[k]),DB[k]??null);
+const edits=()=>KEYS.flatMap(k=>diff(k).map(c=>Object.assign({k},c)));
+const dirty=()=>KEYS.some(k=>stale[k]||diff(k).length);
+const editText=()=>dirty()?"e"+JSON.stringify(edits()):"";
+const time=s=>String(s||"").replace(/(Z|\+00(:?00)?)$/,"").replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");
+const stamp=()=>new Date().toISOString().slice(0,23)+String(Math.floor(Math.random()*999)+1).padStart(3,"0")+"Z";   // also tells two saves of the same moment apart
+const opsBusy=()=>[...OPS.values()].some(o=>o.busy),opsFailed=()=>[...OPS.values()].filter(o=>!o.busy);
+/* a save that is on its way is finished by the browser even when the page closes, where the browser can (small requests only) */
+if(sb.rest&&sb.rest.fetch){const f0=sb.rest.fetch;sb.rest.fetch=(u,o)=>L.staff&&o&&/^(PATCH|POST|DELETE)$/.test(o.method)&&(!o.body||new Blob([o.body]).size<5e4)?f0(u,Object.assign({},o,{keepalive:true})):f0(u,o)}
+async function ask(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),WAIT_MS);
+  try{const r=await q.abortSignal(c.signal);if(!r.error)return r.data||[];
+    const e=new Error(r.error.message||"");e.code=String(r.error.code||"");e.detail=[r.error.message,r.error.details,r.error.hint].join(" ");e.status=r.status;e.unsure=!r.status||r.status>=500;throw e}
+  finally{clearTimeout(t)}}
+const whyNot=e=>e.plain?e.message:e.unsure?"No answer from the database. Check the internet connection.":e.status==401||/JWT|token/i.test(e.message)?"Your sign-in has ended. Sign in again.":"The database refused it"+(e.message?": "+e.message:".");
+const plain=t=>Object.assign(new Error(t),{plain:1}),NO_RIGHT="This account can't save changes. Sign in again.";
+
+/* the shop's own finishing touches (default texts, listed prices) also belong to what was read, so reading alone never makes a change */
+function tidy(k,data){const keep=DB[k],o=k=="content"?"trade":"content",other=DB[o];DB[k]=data;if(k=="units")fillUnitPrices();if(k=="content"||k=="trade"){load2();DB[o]=other}const out=DB[k];DB[k]=keep;return out}
+const moving=()=>[...OPS.values()].filter(o=>o.back||o.out&&!o.settled);
+/* the row as the database has it now. True when it is this page's own save that arrived */
+function take(k,row){const guard=storeRevision===true&&(k=="units"||k=="ph"),was=JSON.parse(snap[k]),theirs=tidy(k,row.data),mine=stale[k]&&guard?cxAlike(row.data,lastSent[k]):(sent[k]||[]).includes(time(row.updated_at));
+  const ch=L.staff?diff(k):[],known=ver[k];ver[k]=row.updated_at;raw[k]=JSON.stringify(row.data);if(guard&&Number(row.revision)>=1)rev[k]=Number(row.revision);
+  if(mine&&stale[k]);   // it arrived: only what was changed after it is left
+  else if(ch.length){const m=new Map();moving().forEach(o=>o.stock.forEach(s=>{if(s.k==k){const p=cxFlat(s.path);m.set(p,(m.get(p)||0)+s.d)}}));
+    const j=cxJoin(theirs,ch,m);DB[k]=j.out;redraw=true;
+    j.clash.forEach(c=>{const p=cxFlat(c.path),op=moving().find(o=>o.stock.some(s=>s.k==k&&cxFlat(s.path)==p));if(op&&!op.back){op.short=true;op.stock.forEach(s=>{if(s.k==k&&cxFlat(s.path)==p)s.lost=1})}else held.push(Object.assign({k,turn},c))})}
+  else{if(mine&&known&&time(known)!==time(row.updated_at)){const l=cxChanges(was,theirs);if(l.length)late="A change that showed “Not saved” reached the shop after all: "+list(l.map(c=>Object.assign({k},c)))+". Check it."}DB[k]=theirs}
+  snap[k]=JSON.stringify(mine&&stale[k]||ch.length?theirs:DB[k]??null);stale[k]=false;if(k=="content")DB.gone=((DB.content||{}).gone||[]).slice();
+  return mine}
+async function reread(k){const row=(await ask(sb.from("store_state").select("*").eq("key",k))).find(r=>r.key===k);if(row)return take(k,row);stale[k]=false;return false}
+async function write(k){const text=JSON.stringify(DB[k]??null),data=JSON.parse(text),t=stamp(),guard=storeRevision===true&&(k=="units"||k=="ph"),T=()=>sb.from("store_state");let rows;
+  sent[k]=[...(sent[k]||[]),time(t)].slice(-6);lastSent[k]=data;stale[k]=true;journal();
   try{
-    if(storeRevision!==true&&storeRevision!==false)throw new Error("inventory was not read");
-    const ch=KEYS.filter(k=>(k in snap)&&JSON.stringify(DB[k]??null)!==snap[k]);
-    ch.filter(k=>DB[k]==null).forEach(k=>snap[k]="null");   // nothing to store for this key yet (the column can't be empty)
-    const rows=ch.filter(k=>DB[k]!=null).map(k=>({key:k,data:DB[k],updated_at:new Date().toISOString()}));
-    const guarded=rows.filter(r=>r.key==="units"||r.key==="ph");
-    const pub=rows.filter(r=>r.key!="priv"&&r.key!=="units"&&r.key!=="ph"),pr=rows.find(r=>r.key=="priv");
-    for(const row of guarded){
-      if(storeRevision===false){
-        const legacy=await sb.from("store_state").upsert({key:row.key,data:row.data,updated_at:row.updated_at});
-        if(legacy.error)throw legacy.error;
-        snap[row.key]=JSON.stringify(row.data);
-        continue;
-      }
-      if(storeRevision!==true)throw new Error("inventory was not read");
-      const seen=rev[row.key];
-      if(!Number.isInteger(seen)||seen<1){const missing=new Error("stale store save");missing.stale=true;throw missing}
-      const next=seen+1;
-      const{data,error}=await sb.from("store_state").update({data:row.data,updated_at:row.updated_at,revision:next}).eq("key",row.key).eq("revision",seen).select("key,revision");
-      const detail=error?String(error.message||"")+" "+String(error.details||"")+" "+String(error.hint||""):"";
-      if(error||!data||!data.length||Number(data[0].revision)!==next){
-        const rejected=error||new Error("stale store save");
-        if(!error||/stale store save/i.test(detail)||revisionMissing(error))rejected.stale=true;
-        throw rejected;
-      }
-      rev[row.key]=next;snap[row.key]=JSON.stringify(row.data);
-    }
-    if(pub.length){const{error}=await sb.from("store_state").upsert(pub);
-      if(error)throw error;pub.forEach(r=>snap[r.key]=JSON.stringify(r.data))}
-    if(pr){const{error}=await sb.from("store_state").upsert(pr);   // saved on its own, so a problem here never blocks prices and stock
-      if(error){if(error.code=="23514")throw new Error("cost prices need the database update (02-private-costs.sql)");throw error}
-      snap.priv=JSON.stringify(pr.data)}
-    const refused=[];let putBack=false;
-    for(const o of DB.orders){if(!o.remote)continue;const sig=o.status+"|"+(o.stockApplied?1:0);if(sig===o._sig)continue;
-      const{error}=await sb.from("orders").update({status:o.status,stock_applied:!!o.stockApplied}).eq("id",o.dbid);
-      if(error&&/used phone taken/.test(String(error.message||""))){   // someone else confirmed another order for it a moment earlier
-        const[was,ap]=String(o._sig).split("|");if(o.stockApplied&&ap!="1"){applyStock(o,1);putBack=true}o.status=was;o.stockApplied=+ap;refused.push(o);continue}
-      if(error)throw error;o._sig=sig}
-    _save();setSync("ok");
-    busy=false;
-    if(refused.length){toast(`${codes(refused)} wasn't confirmed: another order already has this phone.`);await pullOrders();if(ADMIN_ON)renderPage();if(putBack)schedulePush()}
-    return true;
+    if(guard){const seen=rev[k];if(!(seen>=1))throw plain("The stock list couldn't be read. Open the admin again.");
+      rows=await ask(T().update({data,updated_at:t,revision:seen+1}).eq("key",k).eq("revision",seen).select("key,revision"));if(rows.length)rev[k]=seen+1}
+    else if(ver[k])rows=await ask(T().update({data,updated_at:t}).eq("key",k).eq("updated_at",ver[k]).select("key,updated_at"));
+    else rows=await ask(T().insert({key:k,data,updated_at:t}).select("key,updated_at"));
   }catch(e){
-    console.warn(e);busy=false;
-    const text=String((e&&(e.message||e.details||e.hint))||"");
-    if(e&&(e.stale||/stale store save/i.test(text)||(/revision/i.test(text)&&/column|schema cache/i.test(text)))){
-      clearTimeout(pushT);pushT=null;setSync("err","stale");
-      toast("This tab is out of date. The save was refused. Your unsaved edits are still on this device.");
-      return false;
-    }
-    setSync("err",e&&(e.message||e.code));toast("Couldn't save to the database. Check the internet, it will retry.");setTimeout(schedulePush,8000);return false}
-}
-window.CX_STAFF_SAVE=async function(){
-  if(!L.staff)return false;
-  if(!_save())return false;
-  clearTimeout(pushT);pushT=null;
-  for(let i=0;i<30&&busy;i++)await new Promise(r=>setTimeout(r,100));
-  if(busy)return false;
-  return (await push())===true;
-};
+    if(/stale store save/i.test(e.detail||"")||e.code=="23505")rows=[];
+    else if(e.unsure){let ok=false;try{ok=await reread(k)}catch(x){throw e}if(ok)return;throw e}   // no answer: look whether it arrived
+    else{stale[k]=false;if(k=="priv"&&e.code=="23514")throw plain("Cost prices need the database update (02-private-costs.sql).");throw e}}
+  if(rows.length){snap[k]=text;ver[k]=rows[0].updated_at||t;raw[k]="";stale[k]=false;return}
+  const before=ver[k];await reread(k);if(!guard&&before&&ver[k]===before)throw plain(NO_RIGHT)}
+async function pushOnce(){if(!L.staff)throw plain(NO_RIGHT);
+  if(!loaded){const r=await readStoreRows();if(r.error||!Array.isArray(r.data))throw Object.assign(new Error("inventory was not read"),{unsure:1});r.data.forEach(x=>{if(KEYS.includes(x.key))take(x.key,x)});loaded=true}
+  for(const k of KEYS)for(let n=0;;n++){if(stale[k])await reread(k);if(!diff(k).length)break;if(n>6)throw plain("Someone else keeps saving the same list.");await write(k)}}
+/* everything that differs from the database. True only when all of it is confirmed */
+function pushAll(){if(!L.staff)return Promise.resolve(false);if(chain){again=true;return chain}
+  storeFail="";const my=++turn;
+  chain=(async()=>{await null;let ok=true;try{do{again=false;await pushOnce()}while(again)}catch(e){console.warn(e);ok=false;storeFail=whyNot(e)}
+    chain=null;turn++;tried=ok?"":editText();if(ok){flash=Date.now();if(held.some(h=>h.turn>=my)){ok=false;flash=0;msg=""}}   // someone else changed the same thing: it waits in the list
+    _save();journal();if(redraw){redraw=false;rerender()}show();return ok})();
+  show();return chain}
+save=function(){const ok=_save();sendOrders();if(L.staff){const t=editText();if(t&&!(storeFail&&t===tried)){journal();pushAll()}}return ok};
+tellSaved=m=>{if(!L.staff){toast(m);return}if(chain||storeFail){msg=m;show()}else toast("Nothing changed")};
+window.CX_STAFF_SAVE=async function(){if(!L.staff||!_save())return false;return(await pushAll())===true};
+
+/* ---------- one order or one review ---------- */
+const orderOf=op=>op.table=="orders"?DB.orders.find(o=>o.dbid==op.id):null;
+const fits=(row,want)=>Object.entries(want).every(([k,v])=>(row[k]??null)===(v??null)||typeof v=="boolean"&&!!row[k]===v);
+const only=(q,op)=>Object.entries(op.from).reduce((x,[k,v])=>v==null?x.is(k,null):x.eq(k,v),q.eq("id",op.id));
+/* what became of it: "ok" it is as asked, "same" nothing happened, "gone" deleted, "changed" something else */
+async function look(op){const row=(await ask(sb.from(op.table).select(["id",...Object.keys(op.from)].join()).eq("id",op.id))).find(r=>r.id==op.id);op.now=row;
+  return!row?(op.to?"gone":"ok"):op.to&&fits(row,op.to)?"ok":fits(row,op.from)?"same":"changed"}
+/* pieces an order takes out of stock (or puts back), and undoing exactly that */
+function moveStock(op){const o=orderOf(op),was={units:cxCopy(DB.units),ph:cxCopy(DB.ph)};op.stock=[];if(o)applyStock(o,op.dir);
+  ["units","ph"].forEach(k=>cxChanges(was[k],DB[k]).forEach(c=>op.stock.push(Object.assign({k,d:typeof c.from=="number"&&typeof c.to=="number"?c.to-c.from:op.dir},c))));op.out=true;op.settled=false}
+function unmoveStock(op){op.stock=op.stock.filter(s=>!s.lost).map(s=>{const v=cxAt(DB[s.k],s.path);if(!cxHome(DB[s.k],s.path))return null;cxPut(DB[s.k],s,cxAlike(v,s.to)?cxCopy(s.from):Math.max(0,(Number(v)||0)-s.d));return Object.assign({},s,{from:s.to,to:s.from,d:-s.d})}).filter(Boolean);op.out=false;op.back=true}
+async function run(op){if(OPS.has(op.key)&&OPS.get(op.key).busy)return false;
+  op.busy=true;op.why="";op.short=false;OPS.set(op.key,op);journal();show();paint();let end="",why="";
+  try{
+    if(op.dir&&!op.out)moveStock(op);
+    if(op.out&&!op.settled){if(!await pushAll()&&storeFail)throw plain(storeFail);if(op.short)end="short";else op.settled=true;journal()}
+    if(!end){const q=op.to?sb.from(op.table).update(op.to):sb.from(op.table).delete();
+      const rows=await ask(only(q,op).select("id"));end=rows.length?"ok":await look(op);
+      if(!rows.length&&end=="ok"&&op.to&&!op.unsure)end="twin";   // someone else just did the same
+      if(end=="same")throw plain(NO_RIGHT)}
+  }catch(e){console.warn(e);
+    if(/used phone taken/.test(e.detail||""))end="taken";
+    else{why=whyNot(e);if(e.unsure){op.unsure=true;try{end=await look(op)}catch(x){}}if(end=="same"||!e.unsure&&end!="ok")end=""}}
+  const o=orderOf(op);
+  if(!end){op.busy=false;op.why=why;journal();show();paint();return false}
+  if(end=="ok"||end=="twin"){if(o){if(!op.to)DB.orders=DB.orders.filter(x=>x!==o);else{o.status=op.to.status;o.stockApplied=op.to.stock_applied?1:0;o._sig=o.status+"|"+o.stockApplied}}}
+  const undo=op.out&&end!="ok";if(undo)unmoveStock(op);
+  if(undo)await pushAll();
+  turn++;OPS.delete(op.key);journal();
+  if(end=="ok"){msg=op.say;flash=Date.now()}
+  else{const now=op.now&&(op.now.status in STATUS?STATUS[op.now.status]:op.now.status);
+    note=end=="twin"?`${op.name} was already ${String(now||"").toLowerCase()}: someone else did it a moment ago.`
+      :end=="taken"?`${op.name} wasn't confirmed: another order already has this phone.`:end=="gone"?`Not saved. Someone else deleted ${op.name}.`
+      :end=="short"?`Not saved. Someone else just took the last piece out of stock, so ${op.name} stays as it was.`
+      :`Not saved. Someone else changed ${op.name} a moment ago${now?`: it is “${now}” now`:""}. Nothing of theirs was changed.`;
+    if(end=="taken")toast(note);if(op.table=="orders")await pullOrders()}
+  _save();show();paint();if(op.table=="orders")pullHeld();else if(window.reviewsRefresh)reviewsRefresh(true);
+  return end=="ok"||end=="twin"}
+async function drop(op){   // staff discard it. If its answer never came, look first: it may be saved
+  if(op.unsure){try{if(await look(op)=="ok"){await run(op);return}}catch(e){toast("No connection. Try again before discarding "+op.name+".");return}}
+  OPS.delete(op.key);if(op.out){OPS.set(op.key,op);unmoveStock(op);op.busy=true;await pushAll();OPS.delete(op.key)}
+  journal();if(op.table=="orders")await pullOrders();show();paint()}
+const stockTo=(o,st)=>st=="delivered"?(o.type=="order"?1:o.stockApplied?1:0):0;
+function orderOp(o,st){const on=o.stockApplied?1:0,to=stockTo(o,st),any=(o.items||[]).some(i=>i.unit||i.kind=="acc"||i.kind=="ph");
+  return{key:"orders:"+o.dbid,table:"orders",id:o.dbid,name:o.id,from:{status:o.status,stock_applied:!!on},to:{status:st,stock_applied:!!to},dir:on-to,say:`${o.id}: ${STATUS[st]}.${on!=to&&any?to?" Stock updated.":" Stock restored.":""}`}}
+L.setOrder=async(o,st)=>{const old=OPS.get("orders:"+o.dbid);if(old){if(old.busy)return false;await drop(old);o=DB.orders.find(x=>x.dbid==o.dbid);if(!o||o.status==st)return false}return run(orderOp(o,st))};
+L.deleteOrder=o=>run({key:"orders:"+o.dbid,table:"orders",id:o.dbid,name:o.id,from:{status:o.status},to:null,say:`${o.id} deleted`});
+L.saveReview=(r,to,say)=>run({key:"reviews:"+r.id,table:"reviews",id:r.id,name:`${r.name}'s review`,from:to&&!("status" in to)?{verified:r.verified??null}:{status:r.status},to,say});
+/* the line under an order that is being saved, or wasn't */
+orderSaving=o=>{const op=o.remote&&OPS.get("orders:"+o.dbid);if(!op)return null;const to=op.to?STATUS[op.to.status]:"Delete";
+  return{busy:op.busy,to:op.to&&op.to.status,html:op.busy?`<p class="osave" role="status">Saving “${to}”…</p>`:`<div class="osave err" role="alert"><p><b>Not saved.</b> This order is still “${STATUS[o.status]}”. ${esc(op.why)}</p><button type="button" class="abtn sm" data-optry="${esc(op.key)}">Try again</button> <button type="button" class="abtn sm" data-opdrop="${esc(op.key)}">Keep “${STATUS[o.status]}”</button></div>`}};
+
+/* ---------- what isn't saved yet, on this device ---------- */
+const readUnsaved=()=>{try{const x=JSON.parse(localStorage.getItem(UNSAVED)||"{}");return cxThing(x)?x:{}}catch(e){return{}}};
+const writeUnsaved=x=>{try{Object.keys(x).length?localStorage.setItem(UNSAVED,JSON.stringify(x)):localStorage.removeItem(UNSAVED)}catch(e){console.warn(e)}};
+let unlock=null;   // another open tab of this device can see that these belong to a page that is still open
+function journal(){if(!L.staff)return;const ofOps=new Set(moving().flatMap(o=>o.stock.map(s=>s.k+cxFlat(s.path))));
+  const e={at:now(),changes:edits().filter(c=>!ofOps.has(c.k+cxFlat(c.path))),ops:[...OPS.values()].filter(o=>!o.back).map(({busy,now,...o})=>o),held,sent};
+  const all=readUnsaved(),any=e.changes.length||e.ops.length||held.length;if(any)all[TAB]=e;else if(!(TAB in all))return;else delete all[TAB];writeUnsaved(all);
+  if(any&&!unlock&&navigator.locks){unlock=()=>{};navigator.locks.request("cx-unsaved-"+TAB,()=>new Promise(r=>unlock=r)).catch(()=>{})}
+  if(!any&&unlock){unlock();unlock=null}}
+let asked=false;
+async function leftovers(){if(asked||!loaded||!L.staff)return;asked=true;let open=[];
+  try{open=(await navigator.locks.query()).held.map(l=>l.name)}catch(e){}
+  const all=readUnsaved(),mine=[];
+  for(const[tab,e]of Object.entries(all)){if(tab===TAB||open.includes("cx-unsaved-"+tab))continue;
+    [...(e.held||[]),...(e.changes||[])].forEach(c=>{if(c.op){mine.push(c);return}if(!KEYS.includes(c.k)||!Array.isArray(c.path))return;
+      const arrived=((e.sent||{})[c.k]||[]).includes(time(ver[c.k]));if(cxAlike(cxAt(DB[c.k],c.path),c.to)&&(arrived||!cxCount(c)))return;mine.push(c)});
+    for(const op of e.ops||[]){let r="";try{r=await look(op)}catch(x){}if(r=="ok"||r=="gone")continue;   // an order changes only after its stock, so it is complete
+      op.settled=!!(op.out&&(op.settled||(op.stock||[]).every(s=>cxAlike(cxAt(DB[s.k],s.path),s.to))));mine.push({op})}}
+  Object.keys(all).forEach(t=>{if(t!==TAB&&!open.includes("cx-unsaved-"+t))delete all[t]});writeUnsaved(all);
+  held.push(...mine.map(({turn,...c})=>c));journal()}
+/* signed out: keep them for the next person who signs in on this device */
+function stash(){const all=readUnsaved();if(all[TAB]){all["was-"+TAB+Date.now().toString(36)]=all[TAB];delete all[TAB];writeUnsaved(all)}if(unlock){unlock();unlock=null}
+  held=[];OPS.clear();storeFail=note=msg=late="";flash=0;asked=false;KEYS.forEach(k=>{DB[k]=JSON.parse(snap[k]);stale[k]=false});show()}
+/* pages before this version could keep an order's new status on the device only: ask about those too */
+{const sig=o=>o.status+"|"+(o.stockApplied?1:0),stuck=DB.orders.filter(o=>o.remote&&o._sig&&o._sig!==sig(o));
+  if(stuck.length){const all=readUnsaved();all["was-old"]={ops:stuck.map(o=>{const[s,a]=o._sig.split("|"),st=o.status;o.status=s;o.stockApplied=+a;return orderOp(o,st)})};writeUnsaved(all);_save()}}
+
+/* ---------- in words ---------- */
+const FIELD={p:"price",cp:"old price",q:"quantity",qty:"quantity",cost:"cost",note:"note",cond:"condition",bat:"battery",st:"storage",sim:"SIM",photos:"photos",pics:"photos",ok:"in stock",hide:"hidden",del:"deleted",desc:"description",gone:"removed models",badge:"badge",banner:"banner",ticker:"ticker",launch:"“Just launched”",info:"shop details",badges:"badges",text:"text",on:"on"};
+const val=(c,v)=>{const f=c.path[c.path.length-1];return v==null||v===""?"empty":typeof v=="boolean"?v?"yes":"no":c.k=="trade"||/^(p|cp|cost)$/.test(f)||c.path.includes("cost")?"$"+Number(v).toLocaleString("en-US"):f=="cond"&&CONDS[v]?CONDS[v].label:Array.isArray(v)?f=="photos"||f=="pics"?`${v.length} photo${v.length==1?"":"s"}`:v.join(", ").slice(0,80):cxThing(v)?String(v.name||"set").slice(0,60):String(v).slice(0,80)};
+function what(c){const p=c.path,f=p.filter(s=>typeof s=="string"),field=p.length?FIELD[p[p.length-1]]:"",of=(k,id)=>{const u=k=="units"&&((DB.units||[]).find(x=>String(x.id)==id)||cxThing(c.to)&&c.to||cxThing(c.from)&&c.from);if(u&&u.m)return unitLabel(u);const q=typeof PHmap!="undefined"&&PHmap.get(id);return q?q.name.slice(0,60):"a product"};
+  if(c.k=="units")return of("units",(p[0]||{}).id)+(p.length>1?": "+(field||f.join(" ")):c.to===undefined?": remove from stock":c.from===undefined?": add to stock":"");
+  if(c.k=="ph"){const q=typeof PHmap!="undefined"&&PHmap.get(p[0]),v=p[1]=="v"&&q&&q.vars.length>1&&q.vars[p[2]];return of("ph",p[0])+(v&&v.t?` (${v.t})`:"")+": "+(field||"its changes")}
+  if(c.k=="priv")return of(p[0]=="u"?"units":"ph",p[1])+": "+(p.includes("cost")?"cost":"private note");
+  if(c.k=="trade"){const m=modelById(p[0]);return"Trade-in: "+(m?m.name:p[0])+(p[1]?" "+fmtGB(+p[1]):"")}
+  if(c.k=="content")return"Storefront: "+(f.map(s=>FIELD[s]||s).join(", ")||"texts");
+  const t=c.to||c.from||(DB[c.k]||[]).find(x=>String(x.id)==(p[0]||{}).id)||{};return(t.name||"A product")+(p.length>1?": "+(field||f.join(" ")):c.to===undefined?": delete":c.from===undefined?": add":"")}
+const list=a=>a.slice(0,2).map(c=>what(c)).join("; ")+(a.length>2?` and ${a.length-2} more`:"");
+
+/* ---------- the bar, and the changes to check ---------- */
+let slowT=0,hideT=0,guardOn=false;
+const onLeave=e=>{e.preventDefault();e.returnValue="";return""};
+function show(){const b=$("saveBar");if(!b)return;const busy=!!chain||opsBusy(),failed=storeFail||opsFailed().length,risk=L.staff&&!!(busy||failed);
+  if(risk!==guardOn){guardOn=risk;(risk?addEventListener:removeEventListener)("beforeunload",onLeave)}   // "Leave the page?" where the browser asks it
+  clearTimeout(hideT);if(!busy){clearTimeout(slowT);slowT=0;shownAt=0}
+  let cls="",html="";const btn=(k,t)=>`<button type="button" class="abtn sm" data-save="${k}">${t}</button>`;
+  if(!L.staff);
+  else if(busy){if(!shownAt)shownAt=Date.now();const slow=Date.now()-shownAt>=SLOW_MS;cls="busy";html=`<p><b>Saving…</b>${slow?" The connection is slow. Keep this page open.":""}</p>`;if(!slowT)slowT=setTimeout(show,SLOW_MS+50)}
+  else if(failed){const e=storeFail?edits():[],t=[e.length?list(e):"",...opsFailed().map(o=>o.name+(o.to?": "+(STATUS[o.to.status]||"change"):": delete"))].filter(Boolean).join("; ");cls="err";
+    html=`<p><b>Not saved</b> ${esc(t)}<small>${esc(storeFail||opsFailed()[0].why)} It is kept on this device.</small></p><span>${btn("try","Try again")}${btn("drop","Discard")}</span>`}
+  else if(note||late){cls="err";html=`<p>${esc(note||late)}</p><span>${btn("ok","OK")}</span>`}
+  else if(flash&&Date.now()-flash<4000){cls="ok";html=`<p><b>Saved ✓</b> ${esc(msg)}</p>`;hideT=setTimeout(()=>{flash=0;msg="";show()},4000-(Date.now()-flash))}
+  else if(held.length){cls="err";html=`<p><b>Not saved</b> ${held.length==1?"1 change is":held.length+" changes are"} waiting for you to check.</p><span>${btn("see","Show")}</span>`}
+  if(b.dataset.now!==cls+html){b.dataset.now=cls+html;b.className="savebar "+cls;b.innerHTML=html}b.hidden=!html;
+  setSync(failed?"err":"ok",storeFail||failed&&opsFailed()[0].why);showHeld()}
+function showHeld(){const s=$("unsaved");if(!s)return;s.hidden=!held.length||!L.staff;if(s.hidden){s.innerHTML="";return}
+  const rows=held.slice(0,30).map((h,i)=>{let t,a,b,can=true;
+    if(h.op){const o=orderOf(h.op),st=o?o.status:(h.op.now||{}).status,same=!st||st==h.op.from.status;t=h.op.name;a=h.op.to?h.op.to.status?`Change to “${STATUS[h.op.to.status]||h.op.to.status}”`:"Change the verified mark":"Delete it";b=(st?`Now: “${STATUS[st]||st}”`:"")+(same?"":". Someone changed it since.")+(h.op.settled?" Its stock was already changed: Save finishes the order, Discard puts the stock back.":"")}
+    else{const n=cxAt(DB[h.k],h.path),whole=cxThing(h.path[h.path.length-1]);can=!h.gone&&cxHome(DB[h.k],h.path);t=what(h);a=whole?"":`Your change: ${val(h,h.from)} → ${val(h,h.to)}`;b=!can?"It was deleted since, so this can't be saved.":whole?"":`In the shop now: ${val(h,n)}${cxAlike(n,h.from)?"":". Someone changed it since."}`}
+    return`<li><p><b>${esc(t)}</b>${a?`<span>${esc(a)}</span>`:""}${b?`<span>${esc(b)}</span>`:""}</p><span>${can?`<button type="button" class="abtn sm" data-keep="${i}">Save</button>`:""}<button type="button" class="abtn sm" data-lose="${i}">Discard</button></span></li>`}).join("");
+  s.innerHTML=`<h3>${held.length==1?"1 change was":held.length+" changes were"} not saved</h3><p>Nothing was sent. Check first: someone else may have changed the same thing since. Then save it or discard it.</p><ul>${rows}</ul>${held.length>1?`<div><button type="button" class="abtn sm" data-keep="all">Save all</button><button type="button" class="abtn sm" data-lose="all">Discard all</button></div>`:""}`}
+async function keepHeld(hs){const plainOnes=hs.filter(h=>!h.op);
+  plainOnes.forEach(h=>{if(h.gone||!cxHome(DB[h.k],h.path))return;held=held.filter(x=>x!==h);cxPut(DB[h.k],h,cxCopy(h.to))});if(plainOnes.length){msg=list(plainOnes);if(plainOnes.some(h=>h.k=="content"))DB.gone=(DB.content.gone||[]).slice();save();rerender()}
+  for(const h of hs.filter(h=>h.op)){const op=h.op,o=orderOf(op);if(op.table=="orders"&&!o){toast(op.name+" was deleted since");held=held.filter(x=>x!==h);continue}
+    if(o&&op.to&&/confirmed|delivered/.test(op.to.status)){const r=phoneRivals(o,1).find(x=>x.taken);if(r){toast(`${unitLabel(r.u)} is already taken by ${codes(r.got.length?r.got:r.sold)}. Nothing changed.`);continue}}
+    held=held.filter(x=>x!==h);let n=op;
+    if(o&&op.to){n=orderOp(o,op.to.status);if(op.settled)Object.assign(n,{stock:op.stock,d:0,out:true,settled:true});if(op.settled&&!n.dir){OPS.set(n.key,n);unmoveStock(n);n.busy=true;await pushAll();OPS.delete(n.key);delete n.out;delete n.back}}
+    else if(op.now)n=Object.assign({},op,{from:Object.fromEntries(Object.keys(op.from).map(k=>[k,op.now[k]??null])),unsure:false});
+    if(o&&op.to&&o.status==op.to.status){journal();continue}await run(n)}
+  journal();show();paint()}
+async function loseHeld(hs){for(const h of hs){held=held.filter(x=>x!==h);if(h.op&&h.op.settled){const n=Object.assign({},h.op,{busy:true});OPS.set(n.key,n);unmoveStock(n);await pushAll();OPS.delete(n.key)}}journal();show();paint()}
+$("unsaved").addEventListener("click",e=>{const b=e.target.closest("[data-keep],[data-lose]");if(!b)return;const k=b.dataset.keep??b.dataset.lose,hs=k=="all"?held.slice():[held[+k]].filter(Boolean);
+  if(k=="all"&&!confirm(b.dataset.keep?`Save all ${hs.length} changes? They replace what the shop has now.`:`Discard all ${hs.length} changes?`))return;b.disabled=true;b.dataset.keep?keepHeld(hs):loseHeld(hs)});
+async function tryAgain(){if(storeFail)await pushAll();if(!storeFail)for(const op of opsFailed())await run(op)}
+async function discard(){const e=storeFail?edits().length:0,n=e+opsFailed().length;if(!confirm(n==1?"Discard this change? The shop keeps what it has.":`Discard these ${n} changes? The shop keeps what it has.`))return;
+  for(const op of opsFailed())await drop(op);if(e||KEYS.some(k=>stale[k])){KEYS.forEach(k=>DB[k]=JSON.parse(snap[k]));DB.gone=((DB.content||{}).gone||[]).slice();storeFail="";if(dirty())await pushAll();_save();journal();rerender()}show()}
+$("saveBar").addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const k=b.dataset.save;
+  if(k=="try")tryAgain();else if(k=="drop")discard();else if(k=="ok"){note=late="";show()}else{$("unsaved").scrollIntoView({block:"center"})}});
+$("oList").addEventListener("click",e=>{const b=e.target.closest("[data-optry],[data-opdrop]");if(!b)return;const op=OPS.get(b.dataset.optry||b.dataset.opdrop);if(!op||op.busy)return;b.dataset.optry?run(op):drop(op)});
+function paint(){if(ADMIN_ON&&L.staff&&(adm.page=="orders"||adm.page=="dash"))try{renderPage()}catch(e){console.warn(e)}}
 
 /* ---------- customer orders and trade-in requests ---------- */
 /* CXREL_START
@@ -14136,27 +14325,17 @@ function sendStep(k){if(!stepsOn||!STEPS.includes(k))return;
 {const early=cxStep.q||[];window.cxStep=sendStep;["visit",...early].forEach(sendStep)}
 
 /* ---------- reading the store ---------- */
-async function pullState(force){const read=await readStoreRows();const data=read&&read.data,error=read&&read.error;if(error||!Array.isArray(data)){console.warn(error||"store read");return null}
-  if(dirty()&&L.staff&&!force)return false;   // don't overwrite edits that are still being saved
+async function pullState(){const my=turn,read=await readStoreRows();const data=read&&read.data,error=read&&read.error;if(error||!Array.isArray(data)){console.warn(error||"store read");return null}
+  if(my!==turn||L.staff&&(chain||storeFail||dirty()))return false;   // don't overwrite edits that are being saved, or that were saved while this was on its way
   let changed=false;
-  data.forEach(r=>{if(!KEYS.includes(r.key))return;const j=JSON.stringify(r.data??null);if(snap[r.key]!==j)changed=true;DB[r.key]=r.data;snap[r.key]=j;
-    if(storeRevision===true&&(r.key==="units"||r.key==="ph")&&Number.isInteger(Number(r.revision))&&Number(r.revision)>=1)rev[r.key]=Number(r.revision)});
+  data.forEach(r=>{if(!KEYS.includes(r.key))return;if(raw[r.key]!==JSON.stringify(r.data))changed=true;take(r.key,r)});
   if(storeRevision===false){delete rev.units;delete rev.ph}
-  if(data.some(r=>r.key=="units"))fillUnitPrices();
-  if(data.some(r=>r.key=="content"||r.key=="trade"))load2();
-  KEYS.forEach(k=>{if(!(k in snap))snap[k]="__none__"});   // never saved yet: first staff login uploads it
-  return changed}
+  loaded=true;return changed}
 window.CX_ADOPT_STORE=function(key,data,revision){
   if(key!=="units"&&key!=="ph")return false;
   const n=Number(revision);
   if(!Number.isInteger(n)||n<1)return false;
-  snap[key]=JSON.stringify(data??null);rev[key]=n;return true};
-window.CX_LOAD_LATEST=async function(){
-  if(!L.staff)return false;
-  const result=await pullState(true);
-  if(result==null){toast("The latest inventory could not be loaded. Your unsaved edits are still on this device.");return false}
-  if(result)rerender();else{_save();if(ADMIN_ON)try{renderPage()}catch(e){}}
-  setSync("ok");toast("Loaded the latest inventory. Pending edits on this tab were replaced by that copy.");return true};
+  snap[key]=JSON.stringify(data??null);raw[key]="";rev[key]=n;return true};
 function rerender(){_save();try{applyOwnerPhotos();renderStore();if(typeof tradeCalc=="function")tradeCalc();   /* new trade-in prices: only recalculate, never rebuild the customer's choices */renderCart()}catch(e){console.warn(e)}
   if(ADMIN_ON&&L.staff)try{renderPage()}catch(e){}}
 
@@ -14175,9 +14354,9 @@ async function readPages(build,max){const out=[];
     if(!data||!data.length)break;out.push(...data)}   // keeps going even if the server's row limit is below 1000
   return{data:out,error:null}}
 let eventsAt=0;
-async function pullOrders(){const{data,error}=await readPages(()=>sb.from("orders").select("*").order("created_at",{ascending:false}).order("id",{ascending:false}),2000);if(error){console.warn(error);return}
-  const mine=DB.orders.filter(o=>!o.remote&&!o.sent),old=new Map(DB.orders.filter(o=>o.remote).map(o=>[o.dbid,o]));
-  DB.orders=[...mine,...data.map(r=>{const o=old.get(r.id);return o&&o._sig!==(o.status+"|"+(o.stockApplied?1:0))?o:fromRow(r)})];
+async function pullOrders(){const my=turn,{data,error}=await readPages(()=>sb.from("orders").select("*").order("created_at",{ascending:false}).order("id",{ascending:false}),2000);if(error){console.warn(error);return}
+  if(my!==turn)return;   // an order was saved while this list was on its way: it may be older than what is shown
+  DB.orders=[...DB.orders.filter(o=>!o.remote&&!o.sent),...data.map(fromRow)];
   /* anyone can send an order with the public key: a malformed row must never break the admin */
   const isObj=x=>!!x&&typeof x=="object"&&!Array.isArray(x);
   DB.orders.forEach(o=>{o.items=Array.isArray(o.items)?o.items.filter(isObj):[];if(o.type=="tradein"&&!isObj(o.trade))o.trade={title:"(no phone details sent)",detail:"",est:""}});
@@ -14193,7 +14372,7 @@ async function pullEvents(){if(Date.now()-eventsAt<5*60e3)return;eventsAt=Date.n
   if(got.error)console.warn(got.error);else lg.steps=Object.fromEntries(STEPS.map(k=>[k,new Set(got.data.filter(e=>e.kind==k&&e.visit).map(e=>e.visit)).size]));
   DB.logs=lg}
 async function refreshStaff(){if(!L.staff)return;const[ch]=await Promise.all([pullState(),pullOrders(),pullEvents(),pullHeld()]);
-  if(ch)rerender();else{_save();if(ADMIN_ON)try{renderPage()}catch(e){}}if(dirty())schedulePush()}
+  await leftovers();if(ch)rerender();else{_save();if(ADMIN_ON)try{renderPage()}catch(e){}}show()}
 async function checkStaff(){const{data:{session}}=await sb.auth.getSession();L.user=session?session.user:null;
   if(!session){L.staff=false;return false}
   const{data,error}=await sb.from("staff").select("user_id").eq("user_id",session.user.id).limit(1);L.staff=!error&&!!(data&&data.length);return L.staff}
@@ -14202,7 +14381,9 @@ L.login=async(u,p)=>{$("lErr").textContent="Signing in…";
   if(error){$("lErr").textContent=/confirm/i.test(error.message)?"This email isn't confirmed yet in Supabase.":"That email and password don't match.";$("lPass").select();return}
   if(!await checkStaff()){await sb.auth.signOut();$("lErr").textContent="This account isn't set up as staff yet.";return}
   $("lErr").textContent="";$("loginForm").reset();await refreshStaff();showAdmin();if(window.reviewsRefresh)reviewsRefresh();toast("Signed in")};
-L.logout=async()=>{await sb.auth.signOut();L.staff=false;showAdmin();toast("Signed out")};
+L.logout=async()=>{for(let i=0;i<50&&(chain||opsBusy());i++)await new Promise(r=>setTimeout(r,100));   // let a save finish first
+  if((chain||storeFail||OPS.size)&&!confirm("Some changes are not saved. Sign out anyway? They stay on this device, and the next sign-in asks about them."))return;
+  journal();await sb.auth.signOut();L.staff=false;stash();showAdmin();toast("Signed out")};
 
 /* ---------- photos the owner uploads go to Supabase Storage ---------- */
 const _shrink=shrinkPhoto;
@@ -14221,11 +14402,7 @@ shrink=async f=>{const u=await _shrinkU(f);if(!L.staff)return u;
 
 /* ---------- admin look in live mode ---------- */
 function setSync(s,why){const d=document.querySelector(".demo-strip");if(!d)return;d.classList.add("live");d.classList.toggle("err",s=="err");
-  if(s==="err"&&why==="stale"){d.textContent="Not saved: this tab is out of date. The newer inventory was kept. Your unsaved edits are still on this device. ";
-    const b=document.createElement("button");b.type="button";b.id="loadLatestInventory";b.textContent="Load the latest inventory";
-    b.style.cssText="margin-left:8px;background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;padding:4px 10px;cursor:pointer;font:inherit";
-    b.onclick=function(){CX_LOAD_LATEST()};d.appendChild(b);return}
-  d.textContent=s=="err"?"Not saved yet: "+(why?why+". ":"no connection to the database. ")+"Your changes are kept on this device and will retry.":"Live: changes save to the store's database and show to customers right away."}
+  d.textContent=s=="err"?"Not saved: "+(why||"No answer from the database.")+" Your changes are kept on this device. Press Try again.":"Live: changes save to the store's database and show to customers right away."}
 document.querySelectorAll(".ldemo").forEach(e=>e.hidden=true);
 setSync("ok");
 
@@ -14268,14 +14445,14 @@ function cxApplyProductLink(){
 pullState().then(ok=>{if(ok)rerender();L.ready=true;cxApplyProductLink()}).catch(()=>{L.ready=true;cxApplyProductLink()});
 pullHeld();
 checkStaff().then(s=>{if(s)refreshStaff().then(()=>{if(ADMIN_ON)showAdmin();if(window.reviewsRefresh)reviewsRefresh()})});
-sb.auth.onAuthStateChange((ev)=>{if(ev=="SIGNED_OUT"){L.staff=false;if(ADMIN_ON)showAdmin()}
+sb.auth.onAuthStateChange((ev)=>{if(ev=="SIGNED_OUT"){if(L.staff){journal();L.staff=false;stash()}if(ADMIN_ON)showAdmin()}
   /* "reset password" email link lands here: let the owner pick a new password */
   if(ev=="PASSWORD_RECOVERY")setTimeout(async()=>{let np=null;
     while(true){np=prompt("Choose a new admin password (at least 8 characters):");if(np==null)return;if(np.length>=8)break;alert("Too short. Use at least 8 characters.")}
     const{error}=await sb.auth.updateUser({password:np});
     if(error){alert("Couldn't change the password: "+error.message);return}
     history.replaceState(null,"",location.pathname);await checkStaff();toast("Password changed. You're signed in.");if(L.staff){await refreshStaff();setAdmin(true);showAdmin()}},300)});
-setInterval(()=>{if(L.staff&&document.visibilityState=="visible"&&!pushT&&!busy)refreshStaff()},30000);
+setInterval(()=>{if(L.staff&&document.visibilityState=="visible"&&!chain&&!opsBusy())refreshStaff()},30000);
 let CX=null;
 try{CX=cxCreateController({
   storage:localStorage,now,timeoutMs:20000,money,waShow:WA_SHOW,

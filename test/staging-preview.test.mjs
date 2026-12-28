@@ -75,7 +75,7 @@ test("the rendered page keeps the production client out and installs a host guar
   assert.match(html, /const cxPreviewOrigin=cxPreviewGuard\(/);
   assert.match(html, /supabase\.createClient\(cxPreviewOrigin,/);
   assert.doesNotMatch(html, /supabase\.createClient\("https:/);
-  assert.match(html, /if\(window\.CX_STAGING_PREVIEW\)return false/);
+  assert.match(html, /if\(window\.CX_STAGING_PREVIEW\)return Promise\.resolve\(false\)/);
   assert.match(html, /cxPreviewReadOnly\(client\)/);
   const source = readFileSync(path.join(root, "market/staging-preview.mjs"), "utf8");
   assert.doesNotMatch(source, /sb_publishable_[A-Za-z0-9_-]{8,}/);
@@ -203,7 +203,7 @@ function assertStagingClient(html) {
   assert.match(html, /supabase\.createClient\(\s*cxPreviewOrigin\s*,/);
   assert.doesNotMatch(html, /supabase\.createClient\(\s*"https:/);
   assert.match(html, /cxPreviewReadOnly\(client\)/);
-  assert.match(html, /if\(window\.CX_STAGING_PREVIEW\)return false/);
+  assert.match(html, /if\(window\.CX_STAGING_PREVIEW\)return Promise\.resolve\(false\)/);
   assert.match(html, /toast\("Signed in"\);cxPreviewOpenMarket\(\)/);
 }
 

@@ -55,7 +55,7 @@ async function openPage(context, port) {
 }
 
 test("legacy production schema loads prices, accepts staff edits, and checks out", async () => {
-  const store = {units: JSON.parse(JSON.stringify(units)), ph: JSON.parse(JSON.stringify(phone))};
+  const store = {units: JSON.parse(JSON.stringify(units)), ph: JSON.parse(JSON.stringify(phone)), at: {units: "2026-12-01T00:00:00.5+00:00", ph: "2026-12-01T00:00:00.5+00:00"}};
   const calls = [];
   const server = await startServer();
   const browser = await chromium.launch({executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]});
@@ -75,8 +75,8 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
         }
         if (req.method() === "GET") {
           return json(route, req, 200, [
-            {key: "units", data: store.units},
-            {key: "ph", data: store.ph}
+            {key: "units", data: store.units, updated_at: store.at.units},
+            {key: "ph", data: store.ph, updated_at: store.at.ph}
           ]);
         }
         if (req.method() === "POST") {
@@ -88,7 +88,12 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
           }
           return json(route, req, 201, []);
         }
-        return json(route, req, 409, {message: "legacy schema refused a revision write", code: "42703"});
+        const q = new URL(url).searchParams, row = JSON.parse(req.postData() || "{}"), key = String(q.get("key")).slice(3);
+        if ("revision" in row || q.has("revision")) return json(route, req, 409, {message: "legacy schema refused a revision write", code: "42703"});
+        assert.ok(q.has("updated_at"), "never a blind overwrite");
+        if (q.get("updated_at") !== "eq." + store.at[key]) return json(route, req, 200, []);
+        store[key] = row.data; store.at[key] = row.updated_at;
+        return json(route, req, 200, [{key, updated_at: row.updated_at}]);
       }
       if (req.method() === "POST" && url.includes("/orders")) return json(route, req, 201, []);
       if (url.includes("/market_") || url.includes("/rpc/")) {
@@ -137,7 +142,7 @@ test("legacy production schema loads prices, accepts staff edits, and checks out
     assert.equal(saved, true);
     assert.equal(store.units.find(unit => unit.id === "u-stage-1").qty, 6);
     assert.equal(store.units.find(unit => unit.id === "u-stage-1").p, 900);
-    assert.equal(calls.some(call => call.startsWith("PATCH") && call.includes("/store_state")), false);
+    assert.equal(calls.some(call => call.startsWith("POST") && call.includes("/store_state")), false, "never a blind overwrite");
 
     await page.evaluate(async () => { await LIVE.sb.auth.getSession(); await new Promise(r => setTimeout(r)); LIVE.staff = true; setAdmin(true); go("market"); });
     await page.waitForFunction(() => { const note = document.querySelector(".mktnote"); return note && /not installed/.test(note.textContent); }, null, {timeout: 20000});
@@ -250,16 +255,17 @@ test("upgraded staging keeps revision protection and does not fall back after a 
     assert.equal(store.units.revision, 2);
     assert.equal(store.units.data.find(unit => unit.id === "u-stage-1").p, 890);
     const beforeConflict = calls.length;
-    store.units.revision += 1;
+    store.units.revision += 1;   // someone else changed the same price
+    store.units.data.find(unit => unit.id === "u-stage-1").p = 895;
     const stale = await page.evaluate(async () => {
       DB.units.find(unit => unit.id === "u-stage-1").p = 905;
       const saved = await CX_STAFF_SAVE();
-      return {saved, note: document.querySelector(".demo-strip").textContent, price: DB.units.find(unit => unit.id === "u-stage-1").p};
+      return {saved, note: document.querySelector("#unsaved").textContent, price: DB.units.find(unit => unit.id === "u-stage-1").p};
     });
     assert.equal(stale.saved, false);
-    assert.equal(stale.price, 905);
-    assert.match(stale.note, /out of date/);
-    assert.equal(store.units.data.find(unit => unit.id === "u-stage-1").p, 890);
+    assert.equal(stale.price, 895);
+    assert.match(stale.note, /\$890 → \$905In the shop now: \$895\. Someone changed it since/);
+    assert.equal(store.units.data.find(unit => unit.id === "u-stage-1").p, 895);
     assert.equal(store.units.revision, 3);
     await page.waitForTimeout(400);
     assert.equal(calls.slice(beforeConflict).some(call => call.startsWith("POST")), false);

@@ -49,10 +49,10 @@ test("the staff-save change does not rewrite checkout or WhatsApp", () => {
   }
   assert.match(html, /Ask for availability/);
   assert.match(html, /window\.cxOrderMessage/);
-  assert.match(html, /async function push\(\)\{pushT=null;if\(!L\.staff\|\|busy\)\{if\(busy\)schedulePush\(\);return\}busy=true;/);
-  assert.match(html, /\.eq\("key",row\.key\)\.eq\("revision",seen\)/);
+  assert.match(html, /\.eq\("key",k\)\.eq\("revision",seen\)/);
+  assert.match(html, /\.eq\("key",k\)\.eq\("updated_at",ver\[k\]\)/);
   assert.match(html, /stale store save/);
-  assert.match(html, /Load the latest inventory/);
+  assert.doesNotMatch(html, /from\("store_state"\)\.upsert/, "a list is never overwritten without looking");
 });
 
 test("two staff tabs cannot overwrite a newer inventory revision", async () => {
@@ -138,23 +138,22 @@ test("two staff tabs cannot overwrite a newer inventory revision", async () => {
       unit.p = 905;
       unit.qty = 4;
       const saved = await CX_STAFF_SAVE();
-      return {saved, price: unit.p, qty: unit.qty, note: document.querySelector(".demo-strip").textContent};
+      const now = DB.units.find(item => item.id === "u-stage-1"); return {saved, price: now.p, qty: now.qty, note: document.querySelector("#unsaved").innerText};
     });
     assert.equal(stale.saved, false);
-    assert.equal(stale.price, 905);
-    assert.equal(stale.qty, 4);
-    assert.match(stale.note, /out of date/);
-    assert.match(stale.note, /unsaved edits are still on this device/);
-    assert.equal(await tabB.locator("#loadLatestInventory").count(), 1);
+    assert.equal(stale.price, 890, "the page shows what the shop has");
+    assert.equal(stale.qty, 7);
+    assert.match(stale.note, /2 changes were not saved/);
+    assert.match(stale.note, /\$900 → \$905\s*In the shop now: \$890\. Someone changed it since/);
+    assert.match(stale.note, /2 → 4\s*In the shop now: 7\. Someone changed it since/);
     assert.equal(store.units.data.find(unit => unit.id === "u-stage-1").p, 890);
     assert.equal(store.units.data.find(unit => unit.id === "u-stage-1").qty, 7);
     assert.equal(store.units.revision, 3);
     assert.deepEqual(store.priv.data, priv);
     assert.equal(writes.slice(beforeStale).some(item => item.startsWith("orders ") || item === "priv changed" || item.startsWith("post ")), false);
     await tabB.waitForTimeout(500);
-    assert.equal(writes.filter(item => item.startsWith("patch units")).length, 3);
-
-    assert.equal(await tabB.evaluate(async () => CX_LOAD_LATEST()), true);
+    assert.equal(writes.filter(item => item.startsWith("patch units")).length, 3, "refused once, and not tried again by itself");
+    await tabB.evaluate(() => { window.confirm = () => true; document.querySelector('#unsaved [data-lose="all"]').click(); });
     assert.equal(await tabB.evaluate(() => {
       const unit = DB.units.find(item => item.id === "u-stage-1");
       return unit.p + ":" + unit.qty;
@@ -181,10 +180,10 @@ test("two staff tabs cannot overwrite a newer inventory revision", async () => {
       return {saved, price: DB.ph["stage-ph"].v["0"].p};
     });
     assert.equal(stalePhone.saved, false);
-    assert.equal(stalePhone.price, 19);
+    assert.equal(stalePhone.price, 22);
     assert.equal(store.ph.data["stage-ph"].v["0"].p, 22);
     assert.equal(await tabB.evaluate(async () => {
-      await CX_LOAD_LATEST();
+      document.querySelector("#unsaved [data-lose]").click();
       DB.ph["stage-ph"].v["0"].p = 21;
       return CX_STAFF_SAVE();
     }), true);
