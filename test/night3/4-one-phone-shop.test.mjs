@@ -9,10 +9,12 @@ async function open({width = 1280, update = true} = {}) {
     const who = async sql => (await page.evaluate(() => !!(window.LIVE && LIVE.staff)).catch(() => false)) ? staff(sql) : customer(sql);
     const act = async sql => { try { return reply(m === "GET" || t.startsWith("rpc/") ? 200 : 201, JSON.parse(run(await who(sql)) || "[]")); } catch (e) { const x = String(e.stderr); return reply(409, {code: (x.match(/ERROR:\s+(\w{5}):/) || [])[1], message: (x.match(/ERROR:\s+\w{5}: (.*)/) || [])[1], details: (x.match(/DETAIL:\s+(.*)/) || [])[1] || null}); } };
     if (t === "store_state" && m === "GET") return act("select coalesce(json_agg(s),'[]') from public.store_state s;");
+    const only = [...u.searchParams].filter(([k]) => !/^(select|columns)$/.test(k)).map(([k, v]) => `${k}=${q(v.replace(/^eq\./, ""))}`).join(" and "), changed = (sql, back) => act(`with x as (${sql} where ${only} returning ${back}) select coalesce(json_agg(x),'[]') from x;`);   // only rows that still are what the page read
+    if (t === "store_state" && m === "PATCH") { const b = r.postDataJSON(); return changed(`update public.store_state set data=${q(b.data)}::jsonb,updated_at=${q(b.updated_at)}`, "key,updated_at"); }
     if (t === "store_state") return act([].concat(r.postDataJSON()).map(x => `insert into public.store_state(key,data) values('${x.key}',${q(x.data)}::jsonb) on conflict(key) do update set data=excluded.data;`).join(""));
     if (t === "orders" && m === "GET") return u.searchParams.get("offset") > 0 ? reply(200, []) : act("select coalesce(json_agg(o order by id desc),'[]') from public.orders o;");
     if (t === "orders" && m === "POST") { const o = [].concat(r.postDataJSON())[0], k = Object.keys(o); return act(`insert into public.orders(${k.join()}) values(${k.map(x => q(o[x])).join()});`); }
-    if (t === "orders" && m === "PATCH") { const o = r.postDataJSON(); return act(`update public.orders set status='${o.status}',stock_applied=${o.stock_applied} where id=${u.searchParams.get("id").slice(3)};`); }
+    if (t === "orders" && m === "PATCH") { const o = r.postDataJSON(); return changed(`update public.orders set status='${o.status}',stock_applied=${o.stock_applied}`, "id"); }
     if (t === "rpc/held_phones") return update ? act("select coalesce(json_agg(h),'[]') from public.held_phones() h;") : reply(404, {code: "PGRST202", message: "Could not find the function"});
     return reply(200, []); });
   return {...s, calls, ready: async a => { await s.go(a); await page.waitForFunction(() => LIVE.ready); await page.waitForTimeout(500); },

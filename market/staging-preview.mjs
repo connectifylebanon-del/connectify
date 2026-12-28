@@ -234,7 +234,7 @@ function cxPreviewGuard(raw, key){
   return u.origin;
 }
 function cxPreviewReadOnly(client){
-  const deny=name=>{const error={message:"Staging preview is read-only ("+name+").",code:"CX_PREVIEW_READONLY"};const result=Promise.resolve({data:null,error});const api={eq(){return api},match(){return api},then(resolve,reject){return result.then(resolve,reject)},catch(reject){return result.catch(reject)}};return()=>api};
+  const deny=name=>{const error={message:"Staging preview is read-only ("+name+").",code:"CX_PREVIEW_READONLY"};const result=Promise.resolve({data:null,error});const api={eq(){return api},is(){return api},match(){return api},select(){return api},abortSignal(){return api},then(resolve,reject){return result.then(resolve,reject)},catch(reject){return result.catch(reject)}};return()=>api};
   const guardQuery=query=>new Proxy(query,{get(target,prop){if(prop==="insert"||prop==="update"||prop==="upsert"||prop==="delete")return deny(String(prop));const value=target[prop];return typeof value==="function"?value.bind(target):value}});
   return {from(table){return guardQuery(client.from(table))},rpc:deny("rpc"),functions:{invoke:deny("functions.invoke")},storage:{from(bucket){const box=client.storage.from(bucket);return new Proxy(box,{get(target,prop){if(prop==="upload"||prop==="update"||prop==="remove")return deny("storage."+String(prop));const value=target[prop];return typeof value==="function"?value.bind(target):value}})}},auth:{getSession:(...a)=>client.auth.getSession(...a),getUser:(...a)=>client.auth.getUser(...a),signInWithPassword:(...a)=>client.auth.signInWithPassword(...a),signOut:(...a)=>client.auth.signOut(...a),onAuthStateChange:(...a)=>client.auth.onAuthStateChange(...a),refreshSession:(...a)=>client.auth.refreshSession(...a),updateUser:deny("auth.updateUser")}};
 }
@@ -262,8 +262,8 @@ const sb=(()=>{try{
 }catch(e){console.warn(e);return null}})();`;
   const located = locateProductionClient(source, known);
   let out = source.slice(0, located.start) + clientTo + source.slice(located.end);
-  out = replaceOnce(out, "async function push(){pushT=null;if(!L.staff||busy){if(busy)schedulePush();return}busy=true;",
-    "async function push(){pushT=null;if(window.CX_STAGING_PREVIEW)return false;if(!L.staff||busy){if(busy)schedulePush();return}busy=true;", "push");
+  out = replaceOnce(out, "function pushAll(){if(!L.staff)return Promise.resolve(false);",
+    "function pushAll(){if(window.CX_STAGING_PREVIEW)return Promise.resolve(false);if(!L.staff)return Promise.resolve(false);", "push");
   out = replaceOnce(out, ':"Live: changes save to the store\'s database and show to customers right away."',
     ':"Staging preview: read-only. This page cannot save prices, stock, orders, or approvals."', "status line");
   out = replaceOnce(out, 'toast("Signed in")};', 'toast("Signed in");cxPreviewOpenMarket()};', "sign-in");
@@ -277,7 +277,7 @@ const sb=(()=>{try{
   if (clientCalls.length !== 1 || !/supabase\.createClient\(\s*cxPreviewOrigin\s*,/.test(out.slice(clientCalls[0].index, clientCalls[0].index + 60))) {
     throw fail("Refusing to write the preview because the staging client was not the only Supabase client.");
   }
-  if (!out.includes(STAGING_HOST) || !out.includes("cxPreviewGuard(") || !out.includes("if(window.CX_STAGING_PREVIEW)return false")) {
+  if (!out.includes(STAGING_HOST) || !out.includes("cxPreviewGuard(") || !out.includes("if(window.CX_STAGING_PREVIEW)return Promise.resolve(false)")) {
     throw fail("Refusing to write the preview because the staging guard was not installed.");
   }
   return out;

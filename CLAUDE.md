@@ -47,6 +47,13 @@ Run these after a change, and commit what they write:
 
 A new outside address (photos, scripts, connections) must also be allowed in the security header in `vercel.json`.
 
+## How the admin saves
+
+- A change is sent at once and counts as saved only when the database has confirmed it: "Saving…", then "Saved" or "Not saved" with Try again. Never show a message such as "Confirmed" before that. Use `commit(message)` for an edit and `LIVE.setOrder` for an order.
+- A list is written only if nobody saved it since the page read it (`updated_at`), and an order only if it still has the status shown. Never overwrite without that check.
+- Nothing is sent by itself later. What wasn't confirmed stays on the device, and the admin asks the next time it opens.
+- Test it with `test/night4/saving.test.mjs`, which has a pretend database that can be slow, unreachable or lose its answer.
+
 ## Tests
 
 `scripts/run-tests.sh` runs everything; add file names to run some. It needs Node 22, PostgreSQL 16 and Playwright with Chrome. The live database is blocked inside the tests.
