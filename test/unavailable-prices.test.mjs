@@ -48,7 +48,7 @@ test("unavailable products and variants show no price, in-stock products still d
   const source = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(source, /storeRevision===false/);
   assert.match(source, /revisionMissing\(error\)/);
-  assert.match(source, /\.eq\("key",row\.key\)\.eq\("revision",seen\)/);
+  assert.match(source, /\.eq\("key",k\)\.eq\("revision",seen\)/);
   assert.match(source, /stale store save/);
 
   const server = await startServer();
