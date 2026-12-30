@@ -438,7 +438,7 @@ test("a phone-width order receipt stays readable for phones, chargers, and a tab
   assert.match(photoAsk, exact(K.case.name));
   assert.equal(photoAsk.includes("Galaxy Tab A11"), false);
   const phoneUrl = layout.urls.find(url => url.includes("p=phone&id=17promax"));
-  if (new URL(phoneUrl).searchParams.get("cond") === "new") assert.equal(photoAsk.includes("iPhone 17 Pro Max"), false);
+  if (new URL(phoneUrl).searchParams.get("cond") === "new") assert.doesNotMatch(photoAsk, /item \d+, iPhone 17 Pro Max/);
   const lead = await page.evaluate(() => document.querySelector("#waLead").textContent);
   assert.match(lead, /not sealed new/);
   assert.equal(bubble.includes("70123456"), false);
@@ -808,7 +808,7 @@ test("every orderable category gets its own link through checkout, including a c
   assert.match(photoAsk, exact(K.charger.name));
   assert.equal(photoAsk.includes("Galaxy Tab A11"), false);
   const sealedPhone = pairs.find(pair => pair.url.includes("p=phone&id=17promax"));
-  if (sealedPhone && new URL(sealedPhone.url).searchParams.get("cond") === "new") assert.equal(photoAsk.includes("iPhone 17 Pro Max"), false);
+  if (sealedPhone && new URL(sealedPhone.url).searchParams.get("cond") === "new") assert.doesNotMatch(photoAsk, /item \d+, iPhone 17 Pro Max/);
   const lead = await page.evaluate(() => document.querySelector("#waLead").textContent);
   assert.match(lead, /not sealed new/);
   assert.equal(bubble.includes("70123456"), false);

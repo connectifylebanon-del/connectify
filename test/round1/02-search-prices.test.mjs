@@ -4,7 +4,7 @@ const num = s => +(String(s).match(/\$([\d,]+)/) || [0, "0"])[1].replace(/,/g, "
 test("2: every phone result opens its own offer at its own price", withStore({}, async ({page, go, nav, search}) => {
   await go("/");
   let used = 0, fresh = 0, ask = 0;
-  for (const q of ["iphone 13", "iphone 13 pro max", "iphone 14", "iphone 12", "iphone 15 pro max", "iphone 17 pro max", "iphone 18 pro", "iphone air", "iphone 16", "s25 ultra", "s26 ultra", "z fold7", "iphone 14 pro", "a36"]) {
+  for (const q of ["iphone 13", "iphone 13 pro max", "iphone 14", "iphone 12", "iphone 15 pro max", "iphone 17 pro max", "iphone 18 pro", "iphone air", "iphone 16", "s25 ultra", "s26 ultra", "z fold7", "iphone 14 pro", "a36", "iphone 13 pro", "iphone 13 mini", "iphone 12 pro", "iphone 12 pro max", "iphone 11", "iphone 14 pro max", "iphone 15 pro", "iphone 16 pro max", "iphone 17", "iphone 17 pro", "iphone 18 pro max", "s25"]   /* one search per phone: "iphone 13" is the iPhone 13 only */) {
     const rows = (await search(q)).filter(r => /^(iPhone \w|Galaxy)/.test(r.name) && /Brand new|Used|Open box|Ask us about condition/.test(r.note));
     assert.ok(rows.length, q + " finds phones");
     for (const r of rows) {

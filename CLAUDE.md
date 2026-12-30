@@ -28,6 +28,7 @@ There is no build step. What is in the repository is what is served.
 | `index.html` | The whole shop and the admin |
 | `js/catalog.js` | The product list |
 | `js/text/` | Product descriptions, loaded when a product opens |
+| `js/fit.js` | Reads which phone, tablet or watch each product is made for |
 | `img/ph`, `img/phw`, `img/cx` | Product photos on a light backdrop |
 | `img/phd` | The same photos on the dark card's grey, for dark mode |
 | `models/` | The 3D gift box and its still picture |
@@ -42,6 +43,7 @@ Run these after a change, and commit what they write:
 | You changed | Run |
 |---|---|
 | The product list or descriptions | `node scripts/split-descriptions.mjs`, then `node scripts/make-share-cards.mjs` |
+| `js/fit.js` | Write its new `?v=` in `index.html` (a test gives the value) |
 | The price tool (`market/`, `supabase/functions/_shared/`) | `node scripts/make-staff-tool.mjs` |
 | A black product's dark photo | `python3 scripts/light-dark-photos.py ID`, then add the ID to `PHD_LIT` in `index.html` |
 
@@ -78,7 +80,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Say "bag", never "cart".
 - The sum is "Items total". Delivery is "Confirmed on WhatsApp".
 - Never "cash on delivery". Payment is confirmed on WhatsApp.
-- No stock counts or stock words.
+- No stock counts or stock words. One exception: an option made for one model that we have run out of says "Sold out for iPhone 13".
 - No warranty promises, and no "graded".
 - Trade-in: no "up to" amount anywhere, only an invitation to get an estimate.
 - Gift box: $79 minimum. The box itself is free and isn't counted as a product.
@@ -89,6 +91,14 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Conditions come from the stock list: Brand new, Open box or Used. Never guess one.
 - In a stock import, a blank or unclear condition ("renewed" too, for now) becomes "Ask us about condition", with no price. "Unsealed" means Open box.
 - A phone whose note says something is broken shows it beside the price and sells on WhatsApp only. It never counts in a "from" price.
+
+## Which model a product fits
+
+- 13, 13 mini, 13 Pro and 13 Pro Max are four different models. A search that names one shows only what is made for exactly that one.
+- Never choose a model for the customer. It is chosen when they searched it, when the link names it (`?v=`), or when there is only one. Otherwise the page says "Choose your model" and nothing goes in the bag. The gift box does the same.
+- A sold-out model stays chosen and says so. Never switch to another one.
+- "Fits: …" comes only from our own product data, through `js/fit.js`. If the data is missing or doesn't agree with itself, it says "Ask us on WhatsApp". When the owner answers, write the models in `FIX` in that file.
+- After adding a case, protector, band or tablet cover, add its models, checked by eye, to `test/fixtures/made-for.json`.
 
 ## Reviews
 
