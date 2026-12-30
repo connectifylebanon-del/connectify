@@ -97,10 +97,13 @@ function read(text,opt){opt=opt||{};const s=clean(text),keys=[],soft=[],spans=[]
       const gen=/\b(\d{1,2})(?:st|nd|rd|th)(?:\s*gen\w*)?/.exec(g),num=gen||/(?:^|[^a-z\d.])(\d{1,2}(?:\.\d)?)(?![\d.])(?!\s*(?:gb|tb|w|mm|th)\b)/.exec(g),chip=/\ba16\b/.test(g),n=num?num[1]:chip&&!line?"11":"";
       let k=[];
       if(line=="mini")k=n&&+n<=8?["mini"+n]:/\ba20\b/.test(g)?["minia20"]:[];
-      else if(line=="air")k=gen?[]:n=="4"||n=="5"||n=="10.9"?["air10.9"]:n=="11"||n=="13"?["air"+n]:[];
-      else if(line=="pro")k=gen?[]:n=="11"||n=="12.9"||n=="13"?["pro"+n]:[];
+      else if(line=="air")k=gen?[]:opt.q&&/^[1-3]$/.test(n)?["air"+n]:n=="4"||n=="5"||n=="10.9"?["air10.9"]:n=="11"||n=="13"?["air"+n]:[];
+      else if(line=="pro")k=gen?[]:opt.q&&/^(9\.7|10\.5)$/.test(n)?["pro"+n]:n=="11"||n=="12.9"||n=="13"?["pro"+n]:[];
       else k=n=="10.2"?["7","8","9"]:n=="9.7"?["5","6"]:n=="10.9"||n=="10"?["10"]:/^([5-9]|11)$/.test(n)?[n]:[];
-      if(k.length){keys.push(...k.map(x=>"ipad:"+x));cut(m.index,m.index+m[1].length)}
+      if(k.length){keys.push(...k.map(x=>"ipad:"+x));
+        if(!opt.q)cut(m.index,m.index+g.length);
+        else{const at=[/\bipad\b/,/\b(air|pro|mini)\b/,/\ba[12]\d\b/].map(r=>r.exec(g)).concat([num]).filter(Boolean),end=Math.max(...at.map(x=>x.index+x[0].length));   // only the iPad itself: "pencil ipad air 11 black" keeps pencil and black
+          cut(m.index+Math.min(...at.map(x=>x.index+x[0].search(/\S/))),m.index+end+(/^(?:\s+(?:inch(?:es)?|in|a16|m\d|20\d\d|wifi|gen\w*)\b)+/.exec(g.slice(end))||[""])[0].length)}}
       else if(l&&!n){soft.push("ipad:"+line);cut(m.index+g.search(/\bipad\b|\b(air|pro|mini)\b/),m.index+l.index+l[0].length)}}
     if(!keys.length&&!soft.length&&/\bipad\b/.test(s))R.any="ipad"}
   /* Galaxy Tab */
@@ -261,7 +264,7 @@ function query(q,known,all){const r=read(mend(q,known),{q:1});
    CXFit.general(Q)     what such a search asks for, or null (a case, a protector and a band stay strict)
    CXFit.plugs(p)       for each option: the plugs it has for a phone, [] when our data doesn't agree with itself, null when it says nothing or needs none
    CXFit.suits(p, G)    the options that don't have the wrong plug, or null */
-const KIND=/^(charg(?:er|ers|ing|e)|cables?|cords?|adapt[eo]rs?|plugs?|power ?banks?|powerbank|bank|holders?|mounts?|stands?|tripods?|selfie|gimbals?|head(?:phones?|sets?)|ear(?:phones?|buds?|pods)|airpods|speakers?|mic|mics|microphones?)$/;
+const KIND=/^(charg(?:er|ers|ing|e)|cables?|cords?|adapt[eo]rs?|plugs?|power ?banks?|powerbank|bank|holders?|mounts?|stands?|tripods?|selfie|gimbals?|head(?:phones?|sets?)|ear(?:phones?|buds?|pods)|airpods|speakers?|mic|mics|microphones?|pens?|pencils?|stylus(?:es)?)$/;
 const STRICT=/^(cases?|covers?|protectors?|protection|glass|tempered|hydrogel|screen|lens|lenses|film|skins?|bands?|straps?|bumpers?|folios?|sleeves?|pouch|wallet)$/;
 const GSUBS=/^(Cables|Chargers|Wireless chargers|Car chargers|Watch chargers|Power banks|Car holders|Car accessories|Moto & bike|Phone holders & stands|Tripods & selfie sticks|Gimbals & rigs|Earbuds|Headphones|Speakers|Microphones)$/;
 /* filed with them, but for something else than a phone */
@@ -271,7 +274,7 @@ function port(k){const f=famOf(k),r=k.slice(f.length+1),n=+(/\d+/.exec(r)||[0])[
   if(f=="iphone")return/^(air|duo)$/.test(r)||n>=15?"usbc":"lightning";
   if(f=="galaxy")return/^z/.test(r)||/^s\d/.test(r)&&n>=8||/^note/.test(r)&&n>=8||/^a\d/.test(r)&&(n>10||/^a0[4-9]/.test(r))?"usbc":"";
   if(f=="tab")return/^s/.test(r)&&n>=3||/^a/.test(r)&&n>=7?"usbc":"";
-  if(f=="ipad")return/^[5-9]$|^mini[1-5]$/.test(r)?"lightning":/^(10|11|air\d.*|mini\d.*|minia20|pro11|pro13)$/.test(r)?"usbc":"";
+  if(f=="ipad")return/^[5-9]$|^mini[1-5]$|^air[1-3]$|^pro(9\.7|10\.5)$/.test(r)?"lightning":/^(10|11|air\d.*|mini\d.*|minia20|pro11|pro13)$/.test(r)?"usbc":"";
   if(f=="airpods")return/^(1|2|3|pro1)$/.test(r)?"lightning":/^(4|pro3)$/.test(r)?"usbc":"";
   return f=="other"&&/^pixel/.test(r)?"usbc":""}
 /* no round headphone jack: every iPhone from the 7 on, Galaxy S20, Note 10, Z and newer */
@@ -312,12 +315,24 @@ const PLUG={
   ph7835059421251:CL,ph7817630318659:CL,ph7649641070659:CL,ph7634525519939:CL,ph7585079263299:CL,ph7574964404291:CL,ph7740797354051:C,
   ph7621812420675:[],                       // ACEFAST R3: "USB-C and Lightning outputs" in one line, a USB-C receiver in another
   ph7643423178819:PC_ONLY,ph7837600841795:PC_ONLY,ph7712080724035:PC_ONLY};
+/* pens. When the first and the last iPad of each name came out, and what each pen's own description says: the years it works with (no end: later ones too), or ALLT: any touchscreen.
+   A pen is shown only if nothing in its description rules out an iPad of that name. A new pen without its line here is shown for iPads only */
+const PENW=/^(pens?|pencils?|stylus(?:es)?)$/,PENN=/\b(pens?|pencils?|stylus)\b/,ALLT=[0,9999];
+const PADS={5:[2017,2017],6:[2018,2018],7:[2019,2019],8:[2020,2020],9:[2021,2021],10:[2022.8,2022.8],11:[2025,2025],mini4:[2015,2015],mini5:[2019,2019],mini6:[2021,2021],mini7:[2024,2024],minia20:[2026,2026],air2:[2014,2014],air3:[2019,2019],"air10.9":[2020,2022.2],air11:[2024,9999],air13:[2024,9999],"pro9.7":[2016,2016],"pro10.5":[2017,2017],pro11:[2018,9999],"pro12.9":[2015,2022.8],pro13:[2024,9999]};
+const PEN={ph15429162860611:ALLT,ph7672522702915:ALLT,ph7643446280259:ALLT,ph7605370323011:ALLT,ph7457542340675:ALLT,ph7406531280963:ALLT,ph7402930274371:ALLT,
+  ph7516356214851:[2018,9999],ph7497381249091:[2018,9999],   // "2018+ iPads", "iPad 2018 and later"
+  ph7479613456451:[2022.8,9999],                            // "iPad 10 and above": the iPad 10 came out in October 2022
+  ph7384289476675:[2018,2021]};                             // "iPad Pro 2018-2021, iPad 2018-2021, iPad mini 5/6, iPad Air 3/4"
+function penSuits(p,G){const n=clean(p.name);if(p.sub!="iPad & tablet"||!PENN.test(n)||/\b(case|cover|holder|tips?|nibs?)\b/.test(n))return null;const y=PEN[p.id];
+  const ok=y===ALLT||(G.fam=="ipad"&&(!y||G.keys.every(k=>{const a=PADS[k.slice(5)]||[0,9999];return a[0]>=y[0]&&a[1]<=y[1]})));
+  return ok?(p.vars&&p.vars.length?p.vars:[0]).map((_,i)=>i):null}
 function general(Q){if(!Q||!Q.named)return null;const W=String(Q.rest||"").split(" ").filter(Boolean);if(!W.some(w=>KIND.test(w))||W.some(w=>STRICT.test(w)))return null;
   const ks=Q.keys.length?Q.keys:Q.soft,fam=famOf(ks[0]);if(!/^(iphone|galaxy|tab|ipad|airpods|watch|gwatch|other)$/.test(fam))return null;
   /* "charging cable" is a cable, "car phone holder" is a car holder, "apple" goes with "iPhone" */
-  const cable=W.some(w=>/^(cables?|cords?)$/.test(w)),drop=w=>cable&&/^(charg(er|ers|ing|e))$/.test(w)||/^(phones?|mobile|apple)$/.test(w);
-  const ports=ks.map(port);return{fam,words:W.filter(w=>!drop(w)),ports:ports.every(Boolean)?uniq(ports):[],jack:!ks.every(noJack)}}
-function suits(p,G,F){if(!GSUBS.test(p.sub)||APART.test(p.name))return null;F=F||product(p);const n=clean(p.name);if(F.spec||F.device||F.keys.some(k=>!/^airpods/.test(famOf(k))))return null;
+  const cable=W.some(w=>/^(cables?|cords?)$/.test(w)),drop=w=>cable&&/^(charg(er|ers|ing|e))$/.test(w)||/^(phones?|mobile|apple)$/.test(w)||fam=="ipad"&&/^(m[1-9]|20\d\d|wifi)$/.test(w);
+  const pen=W.some(w=>PENW.test(w));if(pen&&(W.some(w=>/^(holders?|tips?|nibs?)$/.test(w))||!/^(ipad|tab|iphone|galaxy|other)$/.test(fam)))return null;   // a "pen holder" is a case
+  const ports=ks.map(port);return{fam,keys:ks,pen,words:W.filter(w=>!drop(w)),ports:ports.every(Boolean)?uniq(ports):[],jack:!ks.every(noJack)}}
+function suits(p,G,F){if(G.pen)return penSuits(p,G);if(!GSUBS.test(p.sub)||APART.test(p.name))return null;F=F||product(p);const n=clean(p.name);if(F.spec||F.device||F.keys.some(k=>!/^airpods/.test(famOf(k))))return null;
   const watch=/\bwatch(es)?\b/.test(n);
   if(G.fam=="watch"||G.fam=="gwatch"){if(!watch||!POWER.test(p.sub)&&p.sub!="Cables")return null;const a=/apple watch/.test(n),s=/(samsung|galaxy) watch/.test(n);return(G.fam=="watch"?s&&!a:a&&!s)?null:(p.vars||[]).map((_,i)=>i)}
   if(watch&&!/phone|in-1|magnetic & apple|flash/.test(n)||G.fam=="airpods"&&!POWER.test(p.sub)&&p.sub!="Cables")return null;
@@ -328,5 +343,5 @@ function suits(p,G,F){if(!GSUBS.test(p.sub)||APART.test(p.name))return null;F=F|
     return l.some(x=>G.ports.includes(x))||G.jack&&p.sub!="Cables"&&l.includes("jack")?i:-1}).filter(i=>i>=0);
   return all.length?all:null}
 
-root.CXFit={read,query,product,name,list,split,FIX,famOf,general,plugs,suits,port,PLUG};
+root.CXFit={read,query,product,name,list,split,FIX,famOf,general,plugs,suits,port,PLUG,PEN};
 })(typeof window!="undefined"?window:globalThis);
