@@ -98,15 +98,18 @@ test("every shop category lists unavailable products and keeps search, brand, an
           });
         }
         shop.cat = "apple";
-        shop.q = "iPhone 11";
         shop.limit = 30;
+        shop.q = "iPhone 11";   // one model, not its brothers
+        renderGrid();
+        const one = [...document.querySelectorAll("#grid .card")].map(c => c.dataset.id);
+        shop.q = "iPhone 11 series";   // all of them
         renderGrid();
         const eleven = [...document.querySelectorAll("#grid .card")].map(c => ({
           id: c.dataset.id,
           na: c.classList.contains("na"),
           text: c.innerText
         })).filter(c => c.id === "11" || c.id === "11pro" || c.id === "11promax");
-        return {out, eleven};
+        return {out, eleven, one};
       }, cats);
 
       for (const row of report.out) {
@@ -123,6 +126,7 @@ test("every shop category lists unavailable products and keeps search, brand, an
       assert.ok(apple.na > 0, "unavailable iPhones were filtered out");
       assert.ok(apple.priced > 0, "in-stock iPhones lost their prices");
       assert.equal(apple.unpricedNa, apple.na);
+      assert.deepEqual(report.one, ["11"]);
       assert.ok(report.eleven.length >= 3);
       for (const card of report.eleven) {
         assert.equal(card.na, true);

@@ -101,7 +101,7 @@ test("gift-box story: the real box loads, its button opens the builder, and the 
     assert.equal(await page.locator("#gpGo").isDisabled(), true);
     assert.match(await page.locator("#gpGo").innerText(), /Add \$79 more/);
     for (let i = 0; i < 40 && !(await page.evaluate(() => gbTotal() >= GIFT_MIN)); i++) {
-      const add = page.locator('#gpGrid .gp-add[aria-pressed="false"]').last();
+      const add = page.locator('#gpGrid .gp-item:not(:has(option[value=""])) .gp-add[aria-pressed="false"]').last();
       await add.scrollIntoViewIfNeeded();
       await add.click();
     }
