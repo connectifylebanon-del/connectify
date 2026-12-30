@@ -2809,7 +2809,7 @@ html[data-theme=light] .pp-main img{mix-blend-mode:multiply}   /* product photos
 .pp-noprice{font-size:var(--fz21);font-weight:300;color:var(--c-mute)}
 .pp-off{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font-size:var(--fz13);vertical-align:middle}
 .pp-opt{margin-bottom:22px}
-.pp-fits a{color:inherit;text-decoration:underline;text-underline-offset:3px}.pp-info .pp-fits{margin:0 0 13px!important}
+.pp-fits a{color:inherit;text-decoration:underline;text-underline-offset:3px}.pp-info .pp-fits{font-size:var(--fz13);color:var(--c-ink);margin:0 0 13px!important}
 .ap-fits{color:var(--c-ink)}.gp-varw.ask{outline:2px solid var(--cx-blue);outline-offset:1px}
 .ap-nopic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:var(--c-mute);opacity:.75}
 .ap-nopic b{font:500 var(--fz13)/1.3 var(--lp-font)}
@@ -10347,6 +10347,8 @@ function fitPick(p,Q){const F=fitOf(p),all=F.v.map((ks,i)=>ks.some(Q.has)?i:-1).
     if(!full.length)return{all,i:null,ok:all.some(i=>phV(p,i).ok)};js=all.filter(i=>val(i)==full[0])}
   const ws=String(Q.rest||"").split(" ").filter(w=>w.length>2&&js.some(i=>lcP(p.vars[i].t).includes(w))),asked=js.filter(i=>ws.every(w=>lcP(p.vars[i].t).includes(w))),l=asked.length?asked:js;   // "black" typed with the model
   return{all:js,i:l.find(i=>phV(p,i).ok)??l[0],ok:l.some(i=>phV(p,i).ok)}}
+/* the phones for a search: the one that was named, not its brothers. "iPhone 11 series" is all of them */
+const fitPhones=(Q,text)=>Q.named?allModels().filter(m=>Q.has(fitKey(m))).flatMap(m=>searchModels(m.name+" "+Q.rest).filter(r=>r.m===m)):searchModels(text);
 /* one list item seen from a search: the option to open, whether it is in stock, and the price of that model only */
 function fitSeen(x,q){const Q=q&&x.p&&fitQuery(q);if(!Q||!Q.named)return null;const f=fitPick(x.p,Q);if(!f)return null;const ps=f.all.map(i=>phV(x.p,i)).filter(v=>v.ok&&v.p!=null).map(v=>v.p).sort((a,b)=>a-b);
   return{i:f.i,ok:f.ok,p:ps.length?ps[0]:null,from:ps.length>1&&ps[0]!=ps[ps.length-1]}}
@@ -10593,10 +10595,10 @@ function renderGrid(reanimate){
   let html="",n=0;
   if(isPhoneCat(shop.cat)&&shop.cat!="ipad"){
     const q=shop.q.toLowerCase();
-    let list=q?searchModels(q).map(r=>r.m):allModels().slice().sort((a,b)=>b.year-a.year);
+    let list=q?fitPhones(fitQuery(q),q).map(r=>r.m):allModels().slice().sort((a,b)=>b.year-a.year);
     list=list.filter(m=>inPhoneCat(m,shop.cat,shop.series));
     // the phones sold as products, in stock first
-    let its=phoneItems(shop.cat,q?"all":shop.series);if(q){its=its.filter(x=>matchQ(x,q));const Q=fitQuery(q);if(Q.exact)list=list.filter(m=>Q.has(fitKey(m)))}
+    let its=phoneItems(shop.cat,q?"all":shop.series);if(q)its=its.filter(x=>matchQ(x,q));
     its.sort((a,b)=>(b.ok-a.ok)||(b.c>a.c?1:b.c<a.c?-1:0));
     const all=[...list.map(m=>({m})),...its.map(x=>({x}))];
     n=all.length;html=all.slice(0,shop.limit).map((r,i)=>r.m?phoneCard(r.m,i):anyCard(r.x,i)).join("");
@@ -11143,7 +11145,7 @@ function unlisted(text){let t=text.replace(/\+/g," plus ").replace(/(\d)(pro|plu
 function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
   const want=readQuery(q0.replace(/[-\/]/g," "));let found=searchModels(want.text);
   const Q=fitQuery(q0),phQ=Q.named&&fitQuery(readQuery(q0).text);
-  if(Q.named)found=allModels().filter(m=>phQ.has(fitKey(m))).flatMap(m=>searchModels(m.name+" "+phQ.rest).filter(r=>r.m===m));   // the phone that was named, not its brothers
+  if(Q.named)found=fitPhones(phQ);
   /* "used iphone": the models we do have used come alone; if we have none, every match stays */
   if(want.cond){const has=found.filter(r=>offersOf(r.m,r.colorHit&&r.colorHit[0],r.m.st.includes(want.st)?want.st:null).some(o=>o.k==want.cond));if(has.length)found=has}
   const phones=found.sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
@@ -13137,7 +13139,7 @@ function prodHTML(){const p=PR.p,ask=prAsk(),F=fitOf(p),vi=Math.max(0,phVarIdx(p
       <div class="pp-info">
         <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
-        ${(l=>l?`<p class="pp-cond pp-fits">Fits: ${l==FIT_ASK?`<a href="${esc(waURL(`Hello Connectify! Which models does this fit: ${p.name}${v.t?` (${v.t})`:""}?`))}" target="_blank" rel="noopener">${FIT_ASK}</a>`:esc(l)}</p>`:"")(fitLine(p,ask||F.k<0?null:vi,ask?4:0))}
+        ${(l=>l?`<p class="pp-fits">Fits: ${l==FIT_ASK?`<a href="${esc(waURL(`Hello Connectify! Which models does this fit: ${p.name}${v.t?` (${v.t})`:""}?`))}" target="_blank" rel="noopener">${FIT_ASK}</a>`:esc(l)}</p>`:"")(fitLine(p,ask||F.k<0?null:vi,ask?4:0))}
         ${ask?`<p class="pp-price">${!lows.length?"Price on WhatsApp":(lows[0]!=lows[lows.length-1]?"From ":"")+money(lows[0])}</p>`:sold?`<p class="pp-price pp-noprice">Sold out for ${esc(fitDetail(p,vi).replace(/^For /,""))}</p>`:ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
         ${p.sub=="Phones"?(k=>`<p class="pp-cond">${CONDS[k]?"Condition: "+CONDS[k].label:COND_ASK}</p>`)(cxListedCond(v.t,desc0)):""}
         ${dv?dopts:opts}

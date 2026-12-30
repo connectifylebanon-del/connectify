@@ -28,6 +28,10 @@ for (const [device, size] of Object.entries({phone: PHONE, laptop: LAPTOP})) tes
     assert.deepEqual(await chosen(page), [want], q); assert.match(await button(page), /Add to bag/, q);
     await page.click("[data-ppadd]"); await page.waitForTimeout(100); assert.deepEqual((await bag(page)).map(x => x.split(" | ").pop()), [want], q); await page.evaluate(() => { cart.length = 0; renderCart(); }); }
 }));
+test("a phone search shows that phone; \"series\" shows all of them", withStore({}, async ({go, search}) => {
+  await go("/"); const phones = async q => [...new Set((await search(q)).filter(r => !/^Fits/.test(r.note)).map(r => r.name))].filter(n => /^iPhone \d+( Pro| Pro Max| Plus|e)?$/.test(n)).sort();
+  assert.deepEqual(await phones("iphone 16"), ["iPhone 16"]); assert.deepEqual(await phones("iphone 16 pro max"), ["iPhone 16 Pro Max"]); assert.deepEqual(await phones("iphone 16 series"), ["iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 16e"]); assert.deepEqual(await phones("iphone 18"), ["iPhone 18 Pro", "iPhone 18 Pro Max"]);
+}));
 test("every model we list: every result fits it, and opens on it", withStore({}, async ({page, go}) => {
   await go("/"); const out = await page.evaluate(async made => { const bad = [], count = {}, inp = document.querySelector("#hsQ"), fits = (id, val, name) => { const l = made[id].models[val] ?? made[id].models[""] ?? "", all = []; let head = "";
       l.split(", ").forEach(x => { const m = /^(iPhone|Galaxy|Apple Watch|iPad) /.exec(x); if (m) head = m[1]; all.push(m ? x : head + " " + x); }); return all.includes(name); };
