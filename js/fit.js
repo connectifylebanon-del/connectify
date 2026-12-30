@@ -91,7 +91,7 @@ function read(text,opt){opt=opt||{};const s=clean(text),keys=[],soft=[],spans=[]
   /* iPad */
   if(isPad){let t=s.replace(/\((?:\d{4}(?:\s*\/\s*\d{4})*)\)/g,m=>" ".repeat(m.length)),line="",re=/([^\/|,&]+?)(?=\s*(?:\/|\||,|&|\s-\s|$))/g,m;
     const a=s.search(/\bipad\b/);if(a>0&&!opt.fam)t=" ".repeat(a)+t.slice(a);
-    const stop=t.search(/\b(case|cover|glass|screen|keyboard|protector|with|stand|flip|pencil|stylus|pen)\b/);if(stop>a&&a>=0&&stop>0)t=t.slice(0,stop);
+    const stop=t.search(opt.q?/\b(case|cover|glass|screen|keyboard|protector|with|stand|flip|pencil|stylus|pen|charg\w*|cables?|adapt[eo]rs?|power ?banks?|(?:car|phone|wireless|fast|usb)|holders?|mounts?|head(?:phones?|sets?)|ear\w+)\b/:/\b(case|cover|glass|screen|keyboard|protector|with|stand|flip|pencil|stylus|pen)\b/);if(stop>a&&a>=0&&stop>0)t=t.slice(0,stop);
     while((m=re.exec(t))){const g=m[1];if(!g.trim())continue;
       const l=/\b(air|pro|mini)\b/.exec(g);line=l?l[1]:/\bipad\b/.test(g)?"":line;
       const gen=/\b(\d{1,2})(?:st|nd|rd|th)(?:\s*gen\w*)?/.exec(g),num=gen||/(?:^|[^a-z\d.])(\d{1,2}(?:\.\d)?)(?![\d.])(?!\s*(?:gb|tb|w|mm|th)\b)/.exec(g),chip=/\ba16\b/.test(g),n=num?num[1]:chip&&!line?"11":"";
@@ -256,5 +256,77 @@ function query(q,known,all){const r=read(mend(q,known),{q:1});
   const label=r.keys.length?list(r.keys):r.soft.map(k=>/^galaxy:z(fold|flip)$/.test(k)?"Galaxy Z "+cap(k.slice(8)):name(k).trim()).join(", ");
   return{keys:r.keys,soft:r.soft,rest:r.rest,named:!!(r.keys.length||r.soft.length),exact:r.keys.length>0,has,label}}
 
-root.CXFit={read,query,product,name,list,split,FIX,famOf};
+/* ---------- chargers, cables, power banks, holders, headphones: not made for one model ----------
+   A search such as "iPhone 13 charger" may show them, but never as made for that phone. What our own data does say is the plug: the end that goes in the phone.
+   CXFit.general(Q)     what such a search asks for, or null (a case, a protector and a band stay strict)
+   CXFit.plugs(p)       for each option: the plugs it has for a phone, [] when our data doesn't agree with itself, null when it says nothing or needs none
+   CXFit.suits(p, G)    the options that don't have the wrong plug, or null */
+const KIND=/^(charg(?:er|ers|ing|e)|cables?|cords?|adapt[eo]rs?|plugs?|power ?banks?|powerbank|bank|holders?|mounts?|stands?|tripods?|selfie|gimbals?|head(?:phones?|sets?)|ear(?:phones?|buds?|pods)|airpods|speakers?|mic|mics|microphones?)$/;
+const STRICT=/^(cases?|covers?|protectors?|protection|glass|tempered|hydrogel|screen|lens|lenses|film|skins?|bands?|straps?|bumpers?|folios?|sleeves?|pouch|wallet)$/;
+const GSUBS=/^(Cables|Chargers|Wireless chargers|Car chargers|Watch chargers|Power banks|Car holders|Car accessories|Moto & bike|Phone holders & stands|Tripods & selfie sticks|Gimbals & rigs|Earbuds|Headphones|Speakers|Microphones)$/;
+/* filed with them, but for something else than a phone */
+const APART=/router|whoop|fitbit|passport|tissue|tray\b|handgrip|\bpop\b|extension pole|jump ?starter|action cameras?\b(?!.*phone)|neck action|mini ups|polarizer|fill light|softbox|organizer|storage box|cup holder zhuse|lanyard|wrist strap|flower grip|button triggers|\bdash cam|6\.5 ?mm/i;
+/* the plug a device has. Lightning: every iPhone up to the 14 and the SE. USB-C: from the iPhone 15 on */
+function port(k){const f=famOf(k),r=k.slice(f.length+1),n=+(/\d+/.exec(r)||[0])[0];
+  if(f=="iphone")return/^(air|duo)$/.test(r)||n>=15?"usbc":"lightning";
+  if(f=="galaxy")return/^z/.test(r)||/^s\d/.test(r)&&n>=8||/^note/.test(r)&&n>=8||/^a\d/.test(r)&&(n>10||/^a0[4-9]/.test(r))?"usbc":"";
+  if(f=="tab")return/^s/.test(r)&&n>=3||/^a/.test(r)&&n>=7?"usbc":"";
+  if(f=="ipad")return/^[5-9]$|^mini[1-5]$/.test(r)?"lightning":/^(10|11|air\d.*|mini\d.*|minia20|pro11|pro13)$/.test(r)?"usbc":"";
+  if(f=="airpods")return/^(1|2|3|pro1)$/.test(r)?"lightning":/^(4|pro3)$/.test(r)?"usbc":"";
+  return f=="other"&&/^pixel/.test(r)?"usbc":""}
+/* no round headphone jack: every iPhone from the 7 on, Galaxy S20, Note 10, Z and newer */
+const noJack=k=>{const f=famOf(k),r=k.slice(f.length+1),n=+(/\d+/.exec(r)||[0])[0];return f=="iphone"?!/^(5|6)/.test(r):f=="galaxy"?/^z/.test(r)||/^s/.test(r)&&n>=20||/^note/.test(r)&&n>=10:f=="tab"?/^s/.test(r):f=="ipad"&&port(k)=="usbc"};
+const PC="(?:usb ?-?c|type ?-?c|\\bc)(?![a-z])",PL="(?:lightning|\\bip\\b|iphone(?= (?:cable|aux)))";
+const rx=s=>new RegExp(s),HASC=rx(PC),HASL=rx(PL),HASM=/micro(?: ?-?usb\b| ?&|,)|, micro\b|\bmicro usb/,HASJ=/3\.5 ?mm|\baux\b|\bjack\b/;
+const CTOL=rx(PC+"[^a-z]*(?:cable |male )?(?:\\(?c\\)?)? ?to "+PL),LTOC=rx(PL+"[^a-z]*(?:female |male )?to "+PC),MANY=/\b[2-9] ?-? ?in ?-? ?1\b|&| \+ |lightning \/|\/ ?lightning/;
+/* the plugs a cable (or the cable of a charger) has, read from its words */
+function ends(t){const c=HASC.test(t),l=HASL.test(t),m=HASM.test(t),j=HASJ.test(t),o=[];
+  if(c&&l&&!/\d-?in-?1/.test(t)){if(rx(PL+" female to "+PC+" male").test(t))return["usbc"];if(rx(PL+" male to").test(t)||CTOL.test(t)&&!/female/.test(t))return["lightning"];
+    if(!MANY.test(t))return[]}   // "USB-C male to Lightning female": which end goes in the phone isn't clear
+  if(l)o.push("lightning");if(c)o.push("usbc");if(m)o.push("micro");if(!o.length&&j)o.push("jack");return o.length?o:null}
+const AUDIO=/^(Earbuds|Headphones)$/,POWER=/^(Chargers|Wireless chargers|Car chargers|Watch chargers|Power banks)$/;
+function plugs1(sub,t){t=clean(t).replace(/[\u2010\u2011\u2012]/g,"-");
+  if(sub=="Cables"||sub=="Microphones"||POWER.test(sub)&&/^[^+]*\b(charger|extension) cable\b/.test(t)&&!/(with|built).*cable/.test(t))return ends(t);
+  if(POWER.test(sub)){const i=t.search(/built-? ?in|\bwith\b|retractable|telescopic|\bset\b|foldable usb-c plug| \+ (?=type|usb-c to)/);if(i<0)return null;
+    const r=t.slice(i);return/cable|usb-c plug|\bc to (c|ip)\b/.test(r)?ends(r):null}
+  if(AUDIO.test(sub))return/wireless|bluetooth|\btws\b|air ?pods|buds pro|buds \d|earplugs/.test(t)?null:ends(t);
+  return null}
+function plugs(p){const F=p._fit||null;if(F&&F.plugs)return F.plugs;let r;
+  const vs=p.vars&&p.vars.length?p.vars:[{t:""}];
+  if(p.id in PLUG){const w=PLUG[p.id];r=vs.map(()=>w)}
+  else{const all=plugs1(p.sub,p.name||""),own=vs.map(v=>/^(Cables|Microphones|Earbuds|Headphones)$/.test(p.sub)?ends(clean(v.t)):null);r=vs.map((v,i)=>own[i]&&own[i].length?own[i]:all)}
+  if(F)F.plugs=r;return r}
+/* read by hand from the product's own description, where the name doesn't say it. [] = our data doesn't agree with itself: it is left out of these searches until the owner tells us */
+const C=["usbc"],L=["lightning"],CL=["lightning","usbc"],CLM=["lightning","usbc","micro"],PC_ONLY=["usb"];
+const PLUG={
+  /* cables */
+  ph15559175209027:CLM,ph10266495516739:CLM,ph7798394912835:CLM,ph7621873500227:CLM,ph7784049082435:CL,ph7538961219651:CL,
+  ph7640363139139:[],                       // HOCO UA36D: the description says Lightning iPhones, the specifications a USB-C plug
+  ph7374054850627:null,ph15559166853187:null,   // Apple 35W and HOCO AC35: chargers, filed with the cables
+  /* built-in cables */
+  ph15448028643395:CLM,ph7735367663683:CLM,ph7626731487299:CLM,ph7382669328451:CLM,
+  ph7665128702019:CL,ph7809000112195:CL,ph7780452630595:CL,ph7752654716995:CL,ph7685379391555:CL,ph7623809400899:CL,ph7723652153411:CL,ph7644755525699:CL,
+  ph7721386836035:C,ph7762305548355:C,ph7846303432771:C,ph7665958584387:C,ph7658138468419:C,ph7646416011331:C,ph7708647587907:C,ph7685339086915:C,ph7520066666563:C,ph7625866903619:L,
+  ph7712094158915:[],ph7752653865027:[],ph7551288213571:[],ph7643440971843:[],   // a built-in cable, but no word on its plug
+  /* microphones */
+  ph7835059421251:CL,ph7817630318659:CL,ph7649641070659:CL,ph7634525519939:CL,ph7585079263299:CL,ph7574964404291:CL,ph7740797354051:C,
+  ph7621812420675:[],                       // ACEFAST R3: "USB-C and Lightning outputs" in one line, a USB-C receiver in another
+  ph7643423178819:PC_ONLY,ph7837600841795:PC_ONLY,ph7712080724035:PC_ONLY};
+function general(Q){if(!Q||!Q.named)return null;const W=String(Q.rest||"").split(" ").filter(Boolean);if(!W.some(w=>KIND.test(w))||W.some(w=>STRICT.test(w)))return null;
+  const ks=Q.keys.length?Q.keys:Q.soft,fam=famOf(ks[0]);if(!/^(iphone|galaxy|tab|ipad|airpods|watch|gwatch|other)$/.test(fam))return null;
+  /* "charging cable" is a cable, "car phone holder" is a car holder, "apple" goes with "iPhone" */
+  const cable=W.some(w=>/^(cables?|cords?)$/.test(w)),drop=w=>cable&&/^(charg(er|ers|ing|e))$/.test(w)||/^(phones?|mobile|apple)$/.test(w);
+  const ports=ks.map(port);return{fam,words:W.filter(w=>!drop(w)),ports:ports.every(Boolean)?uniq(ports):[],jack:!ks.every(noJack)}}
+function suits(p,G,F){if(!GSUBS.test(p.sub)||APART.test(p.name))return null;F=F||product(p);const n=clean(p.name);if(F.spec||F.device||F.keys.some(k=>!/^airpods/.test(famOf(k))))return null;
+  const watch=/\bwatch(es)?\b/.test(n);
+  if(G.fam=="watch"||G.fam=="gwatch"){if(!watch||!POWER.test(p.sub)&&p.sub!="Cables")return null;const a=/apple watch/.test(n),s=/(samsung|galaxy) watch/.test(n);return(G.fam=="watch"?s&&!a:a&&!s)?null:(p.vars||[]).map((_,i)=>i)}
+  if(watch&&!/phone|in-1|magnetic & apple|flash/.test(n)||G.fam=="airpods"&&!POWER.test(p.sub)&&p.sub!="Cables")return null;
+  const all=plugs(p).map((l,i)=>{
+    if(!l)return p.sub=="Cables"?-1:i;                                           // a cable that doesn't say its plug is no answer to "which cable"
+    if(!l.length)return-1;
+    if(!G.ports.length)return l.some(x=>x!="jack")||p.sub!="Cables"?i:-1;
+    return l.some(x=>G.ports.includes(x))||G.jack&&p.sub!="Cables"&&l.includes("jack")?i:-1}).filter(i=>i>=0);
+  return all.length?all:null}
+
+root.CXFit={read,query,product,name,list,split,FIX,famOf,general,plugs,suits,port,PLUG};
 })(typeof window!="undefined"?window:globalThis);
