@@ -11131,8 +11131,8 @@ const HRE=new Map(),edge=t=>{let r=HRE.get(t);if(!r){const e=t.replace(/[.*+?^${
 const hit=(hay,sq,t)=>t.length<3?edge(t).test(hay):hay.includes(t)||sq.includes(t);
 const wHit=(hay,sq,alts)=>alts.some(a=>a.split(" ").every(t=>hit(hay,sq,t)));
 /* a search that names a model shows only what is made for exactly that model: the other words are then looked for in the product and in that model's own options.
-   "13" of one option and "mini" of another are never put together */
-const forModel=(x,Q)=>{const f=x.p&&fitPick(x.p,Q);if(!f)return false;const W=words(Q.rest);if(!Q.rest||!W.length)return true;
+   "13" of one option and "mini" of another are never put together. A look-changing "converter" filed with the cables is no cable */
+const forModel=(x,Q)=>{const f=x.p&&fitPick(x.p,Q);if(!f||Q.gen&&x.sub=="Cables"&&!CXFit.plugs(x.p)[0])return false;const W=words(Q.rest);if(!Q.rest||!W.length)return true;
   const h=lc([x.name,x.brand,x.sub,DEPT_LABEL[x.dept]||(x.dept=="ipad"?"iPad tablet":"")].concat(f.all.map(i=>x.p.vars[i].t)).join(" ")),sq=squash(h);return W.every(a=>wHit(h,sq,a))};
 /* a charger, a cable, a holder... for a phone that was named: the other words are looked for in the product, and the wrong plug is left out (js/fit.js) */
 const genHay=x=>x._gh||(x._gh=(()=>{const p=x.p,l=x.sub=="Cables"?CXFit.plugs(p):null,sub=l&&!l[0]?"Chargers":l&&l.every(a=>a&&a[0]=="jack")?"":x.sub;return lc([x.name,x.brand,sub].concat(p.vars.map(v=>v.t)).join(" "))})());
