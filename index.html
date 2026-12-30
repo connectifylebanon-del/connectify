@@ -3949,7 +3949,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/catalog.js?v=ff04d5304c"></script>
-<script src="js/fit.js?v=211e8c916f"></script>
+<script src="js/fit.js?v=b0d3a6b7a3"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -10354,7 +10354,7 @@ function fitSeen(x,q){const Q=q&&x.p&&fitQuery(q);if(!Q||!Q.named)return null;co
 const fitMissText=Q=>Q.rest?`We have nothing for the ${Q.label} that matches “${Q.rest}”.`:`We have nothing for the ${Q.label} on the site.`;
 const fitMissWA=Q=>`https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hi Connectify, do you have ${Q.rest?Q.rest+" for the ":"something for the "}${Q.label}?`)}`;
 /* the phones a product is listed under ("Goes great with your iPhone 13") come from the same reader */
-function fitSync(){const by=new Map(allModels().map(m=>[fitKey(m),m.id]));PHI.forEach(p=>{if(p._fs)return;p._fs=1;const F=fitOf(p);if(F.spec)p.fits=F.keys.map(k=>by.get(k)).filter(Boolean)});FITA=null}
+function fitSync(){const by=new Map(allModels().map(m=>[fitKey(m),m.id]));PHI.forEach(p=>{const F=fitOf(p);if(F.spec)p.fits=F.keys.map(k=>by.get(k)).filter(Boolean)});FITA=null}
 /* long descriptions are kept apart, 64 products a file (js/text), and fetched when a product is opened, so a first visit stays light.
    p.far is the file's number until its text has arrived. cxText(p) brings one product's, cxText() all of them (the admin needs them) */
 const TEXTS={};

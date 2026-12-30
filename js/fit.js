@@ -183,6 +183,7 @@ const MADE=/\b(case|cover|protector|tempered|hydrogel|skin|band|strap|folio|lens
 const DEVICE=/^(Phones|iPads|Galaxy Tab)$/;
 /* checked one by one: these are filed with the cases, or name a phone, but they aren't made for one model */
 const ANY=new Set(["ph7745437106243","ph7651933126723","ph7512075141187","ph15437440516163","ph7512087199811"]);
+const NAMES=/iphone|iphoen|ipad|galaxy|samsung|watch|airpods?|air pods|whoop|fitbit|mac ?book|fold|flip|\bs\d\d|\btab\b|xiaomi|redmi|poco|infinix|tecno|itel|honor|huawei|oppo|realme|vivo|oneplus|pixel|motorola|nokia/i;   // anything else names no device
 const famOf=k=>k.slice(0,k.indexOf(":"));
 function family(p){const n=clean(p.name)+" "+clean((p.opts||[]).join(" "));
   if(/\bipad\b/.test(n))return"ipad";if(/\btab\b/.test(n))return"tab";if(/\bairpods\b/.test(n))return"airpods";if(/\bwhoop\b/.test(n))return"whoop";
@@ -193,7 +194,9 @@ function family(p){const n=clean(p.name)+" "+clean((p.opts||[]).join(" "));
   if(/iphone/.test(n))return"iphone";if(/\b(galaxy|samsung)\b/.test(n)&&!/iphone/.test(all))return"galaxy";
   return/^(Phone cases|Screen protectors|Camera lens protectors)$/.test(p.sub)?"phone":""}
 /* a short option ("11 Pro", "15pro", "S25") is read with what the product is about */
-function readOpt(t,fam){let r=read(t,{fam:fam=="phone"?"":fam});if(!r.keys.length&&!r.soft.length&&(fam=="phone"||fam=="iphone"||fam=="galaxy")){r=read(t,{fam:"galaxy"});if(!r.keys.length)r=read(t,{fam:"iphone"})}return r}
+const OPTS=new Map();   // the same option texts come back on hundreds of products: each is read once
+function readOpt(t,fam){const id=fam+"|"+t;let r=OPTS.get(id);if(!r)OPTS.set(id,r=readOpt1(t,fam));return r}
+function readOpt1(t,fam){let r=read(t,{fam:fam=="phone"?"":fam});if(!r.keys.length&&!r.soft.length&&(fam=="phone"||fam=="iphone"||fam=="galaxy")){r=read(t,{fam:"galaxy"});if(!r.keys.length)r=read(t,{fam:"iphone"})}return r}
 const BARE=/^\s*(pro max|promax|pro|plus|mini|ultra)\s*$/i;
 const MODELDIM=/^\s*(device\s*)?(model|phone|device)|\(model\)/i;
 /* "iPhone 12 / 12 Pro / Black" is a model and a colour, not three things */
@@ -209,8 +212,10 @@ function split(p,t,fam){const T=String(t||"").split(" / "),n=(p.opts||[]).length
 function product(p){
   const fam=family(p),device=DEVICE.test(p.sub)||/^\s*(apple\s+)?mac ?book\b/i.test(p.name||""),vars=p.vars||[];
   const F={fam,device,k:-1,parts:[],v:[],keys:[],spec:false,clear:true};
+  const plain=!device&&!SPECIFIC.test(p.sub)&&!NAMES.test(p.name+" "+(vars.length?vars[0].t+" "+vars[vars.length-1].t:""));
+  if(plain&&!(p.id in FIX)){F.parts=vars.map(v=>split(p,v.t,""));F.v=vars.map(()=>[]);return F}
   F.parts=vars.map(v=>device?String(v.t||"").split(" / ").filter(Boolean):split(p,v.t,fam));
-  const nm=ANY.has(p.id)?{keys:[],soft:[]}:read(p.name);
+  const nm=ANY.has(p.id)||!SPECIFIC.test(p.sub)&&!DEVICE.test(p.sub)&&!NAMES.test(p.name)?{keys:[],soft:[]}:read(p.name);
   if(ANY.has(p.id)||device&&/mac ?book/i.test(p.name)){F.v=vars.map(()=>[]);return F}
   if(device){const base=nm.keys.length?nm.keys:[],line=nm.soft.find(x=>/^ipad:(air|pro)/.test(x));
     F.v=F.parts.map(a=>{const m=line&&/^(\d\d)-inch/.exec(a[0]||"");return m?[line+m[1]]:base});
