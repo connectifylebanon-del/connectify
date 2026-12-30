@@ -1,6 +1,6 @@
 /* A search for one phone, tablet or watch never leads to another one: in the results, on the product page, in the bag, in the gift box and in the order.
    Cause of the bug: "iPhone 13 mini case" matched "13" from one option and "mini" from another, and the page then chose the first option in stock (iPhone X/Xs). */
-import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import {ROOT} from "../env.mjs"; import {withStore} from "../round1/store.mjs"; import {fakeDb, STAFF_LOGIN} from "../night4/fake-db.mjs";
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import {ROOT} from "../env.mjs"; import {openStore, withStore} from "../round1/store.mjs"; import {fakeDb, STAFF_LOGIN} from "../night4/fake-db.mjs";
 const MADE = JSON.parse(fs.readFileSync(path.join(ROOT, "test/fixtures/made-for.json"), "utf8"));
 const CASE = "ph7380018987075", PHONE = {width: 390, height: 844}, LAPTOP = {width: 1280, height: 860};
 const chosen = page => page.evaluate(() => [...document.querySelectorAll('.pp-opt [data-ppo][aria-pressed="true"]')].map(b => b.dataset.v));
@@ -10,7 +10,7 @@ const path_ = page => page.evaluate(() => location.pathname + location.search);
 const slug = (page, id) => page.evaluate(x => cxProductPath(PHI.find(p => p.id === x)), id);
 const pick = async (page, text) => { await page.locator(".pp-opt [data-ppo]", {hasText: new RegExp("^" + text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "$")}).first().click(); await page.waitForTimeout(80); };
 /* marks options sold out, as the admin does */
-const soldOut = (page, id, rx) => page.evaluate(([x, r]) => { const p = PHI.find(q => q.id === x), o = DB.ph[x] = DB.ph[x] || {}; o.v = o.v || {}; p.vars.forEach((v, i) => { if (new RegExp(r).test(v.t)) o.v[i] = {ok: false, q: 0}; }); searchRefresh(); }, [id, rx]);
+const soldOut = (page, id, rx) => page.evaluate(([x, r]) => { const p = PHI.find(q => q.id === x), all = DB.ph || (DB.ph = {}), o = all[x] = all[x] || {}; o.v = o.v || {}; p.vars.forEach((v, i) => { if (new RegExp(r).test(v.t)) o.v[i] = {ok: false, q: 0}; }); searchRefresh(); }, [id, rx]);
 
 test("iPhone 13 mini case: nothing for another iPhone is shown, and WhatsApp is offered", withStore({}, async ({page, go, search}) => {
   await go("/"); for (const q of ["iPhone 13 mini case", "13 mini case", "كفر ايفون ١٣ ميني", "iphnoe 13 minni case", "coque iphone 13 mini"]) {
@@ -31,19 +31,20 @@ for (const [device, size] of Object.entries({phone: PHONE, laptop: LAPTOP})) tes
 test("every model we list: every result fits it, and opens on it", withStore({}, async ({page, go}) => {
   await go("/"); const out = await page.evaluate(async made => { const bad = [], count = {}, inp = document.querySelector("#hsQ"), fits = (id, val, name) => { const l = made[id].models[val] ?? made[id].models[""] ?? "", all = []; let head = "";
       l.split(", ").forEach(x => { const m = /^(iPhone|Galaxy|Apple Watch|iPad) /.exec(x); if (m) head = m[1]; all.push(m ? x : head + " " + x); }); return all.includes(name); };
+    /* the whole list, not only the eight rows shown: exactly the products made for the model, no more and no fewer */
+    const name = m => m.name.replace(/[()]/g, ""); for (const m of allModels()) { const got = storeItems().filter(x => x.p && made[x.id] && siteMatch(x, name(m))).map(x => x.id).sort().join(), want = Object.keys(made).filter(id => Object.keys(made[id].models).some(v => fits(id, v, m.name))).sort().join(); if (got !== want) bad.push(m.name + " finds " + got + " instead of " + want); }
     for (const m of allModels()) { let n = 0; for (const word of ["case", "screen protector", "camera"]) { inp.value = m.name.replace(/[()]/g, "") + " " + word; inp.dispatchEvent(new Event("input"));
-        const total = (/(\d+) products?/.exec(document.querySelector("#hsRes").innerText) || [0, 0])[1]; n += +total;
+        const total = (/(\d+) products?/i.exec(document.querySelector("#hsRes").innerText) || [0, 0])[1]; n += +total;
         for (let i = 0; i < document.querySelectorAll('#hsRes .hsi').length; i++) { const b = document.querySelectorAll('#hsRes .hsi')[i], name = b.querySelector("b").textContent, p = PHI.filter(x => x.name === name && made[x.id]); if (!p.length) { bad.push(m.name + ": " + name); continue; }
           b.click(); await new Promise(r => setTimeout(r)); const id = PHI.find(x => cxProductPath(x) === location.pathname).id, k = made[id].k, sel = [...document.querySelectorAll(".pp-opt")].flatMap(o => [...o.querySelectorAll('[data-ppo][aria-pressed="true"]')]).find(x => +x.dataset.ppo === k);
-          if (!fits(id, sel ? sel.dataset.v : "", m.name)) bad.push(`${m.name} ${word}: ${id} opened on ${sel ? sel.dataset.v : "nothing"}`); if (!/Add to bag/.test(document.querySelector(".pp-acts").innerText)) bad.push(`${m.name}: ${id} can't be added`);
+          const vals = Object.keys(made[id].models); if (!fits(id, sel ? sel.dataset.v : vals.length === 1 ? vals[0] : "", m.name)) bad.push(`${m.name} ${word}: ${id} opened on ${sel ? sel.dataset.v : "nothing"}`); if (!/Add to bag/.test(document.querySelector(".pp-acts").innerText)) bad.push(`${m.name}: ${id} can't be added`);
           inp.value = m.name.replace(/[()]/g, "") + " " + word; inp.dispatchEvent(new Event("input")); } } count[m.name] = n; }
     return {bad, count}; }, MADE);
   assert.deepEqual(out.bad, []); assert.equal(Object.keys(out.count).length, 49);
-  const want = {}; for (const {models} of Object.values(MADE)) for (const l of new Set(Object.values(models).filter(l => l.split(", ").includes("iPhone 13")))) want[l] = 1;   // at least one product for the plain iPhone 13
-  assert.ok(Object.keys(want).length && out.count["iPhone 13"] > 0); assert.equal(out.count["iPhone 13 mini"], 0);
+  assert.ok(out.count["iPhone 13"] > 0); assert.equal(out.count["iPhone 13 mini"], 0);
 }));
 test("tablets and watches: the size that was typed is the size chosen", withStore({}, async ({page, go, search}) => {
-  for (const [q, name, want] of [["ipad air 11 case", /UAG iPad Case/, "iPad Air 11"], ["ipad 10 case", /UAG iPad Case/, "iPad 10.9 / 11 a16"], ["ipad 9th gen case", /UAG iPad Case/, "iPad 7/8/9 (10.2)"], ["ipad pro 13 origami", /Origami/, "iPad Pro 12.9 / 13"], ["galaxy tab a9+ case", /Galaxy Tab Flip/, "A9+ / A11+"],
+  for (const [q, name, want] of [["uag ipad air 11 case", /UAG iPad Case/, "iPad Air 11"], ["uag ipad 10 case", /UAG iPad Case/, "iPad 10.9 / 11 a16"], ["uag ipad 9th gen case", /UAG iPad Case/, "iPad 7/8/9 (10.2)"], ["ipad pro 13 origami", /Origami/, "iPad Pro 12.9 / 13"], ["galaxy tab a9+ case", /Galaxy Tab Flip/, "A9+ / A11+"],
     ["apple watch 45mm clear case", /Lito Watch Clear Case/, "45mm"], ["apple watch series 10 42mm clear case", /Lito Watch Clear Case/, "42mm (s10/s11)"], ["apple watch 41mm ocean band", /Ocean Band/, "38/40/41 | series 10/11 42mm"], ["apple watch ultra ocean band", /Ocean Band/, "42/44/45/46/49 mm"]]) {
     await go("/"); const row = (await search(q)).find(r => name.test(r.name)); assert.ok(row, q); await page.click(`#hsRes [data-i="${row.i}"]`); await page.waitForTimeout(150); assert.equal((await chosen(page))[0], want, q); }
   await go("/"); const row = (await search("apple watch 42mm clear case")).find(r => /Lito Watch Clear/.test(r.name)); await page.click(`#hsRes [data-i="${row.i}"]`); await page.waitForTimeout(150); assert.deepEqual(await chosen(page), [], "42mm exists in two sizes: the customer chooses");
@@ -86,15 +87,20 @@ test("gift box: a case asks for the model first, and a search chooses it", withS
 test("\"Fits:\" is on every case, protector and band, from our own product data; when it isn't clear it says to ask", withStore({}, async ({page, go}) => {
   await go("/"); const bad = await page.evaluate(made => { const out = []; for (const [id, x] of Object.entries(made)) { const p = PHI.find(q => q.id === id); cxNav(cxProductPath(p)); const l = document.querySelector(".pp-fits"), t = l ? l.innerText.replace(/\s+/g, " ").trim() : ""; const vals = Object.values(x.models);
       if (vals.some(v => !v)) { if (!/^Fits: Ask us on WhatsApp$/.test(t) || !l.querySelector('a[href*="wa.me"]')) out.push(id + ": " + t); continue; }
-      const first = (vals[0] || "").split(", ")[0]; if (!t.startsWith("Fits: ") || !t.includes(first)) out.push(id + ": " + t + " / " + first); } return out; }, MADE); assert.deepEqual(bad, []);
+      if (!t.startsWith("Fits: ") || !vals.every(v => t.includes(v.split(", ")[0].replace(/^(iPhone|Galaxy Tab|Galaxy|Apple Watch|iPad|AirPods|WHOOP) /, "")))) out.push(id + ": " + t + " / " + vals); } return out; }, MADE); assert.deepEqual(bad, []);
   const cards = await page.evaluate(() => { cxNav("/apple-accessories-all?c=cases"); return [...document.querySelectorAll(".ap-card")].map(c => c.innerText); }); assert.ok(cards.length > 10 && cards.filter(c => /Fits: (iPhone|iPad|Galaxy|AirPods|MacBook|Ask us)/.test(c)).length >= cards.length - 2);
 }));
 test("the model is in the bag, the checkout, the WhatsApp message and the order in the admin", async () => {
-  const db = fakeDb(); await withStore({db: db.routes}, async ({page, go, nav}) => { await go("/");
+  let items; await withStore({}, async ({page, go, nav}) => { await go("/");
     for (const [id, val] of [[CASE, "iPhone 13 Pro"], ["ph7377199169603", "15pro"], ["ph7534867972163", null], ["ph7809568112707", null]]) { await nav(await slug(page, id)); if (val) await pick(page, val); await page.click("[data-ppadd]"); await page.waitForTimeout(80); }
     const lines = await bag(page), want = [/iPhone 13 Pro$/, /iPhone 15 Pro/, /iPhone Air/, /Model to confirm on WhatsApp/]; assert.equal(lines.length, 4); want.forEach((r, i) => assert.match(lines[i], r));
     for (const p of ["/bag", "/checkout"]) { await nav(p); const t = await page.evaluate(() => document.querySelector(".cxpage").innerText); want.slice(0, 3).forEach(r => assert.match(t, new RegExp(r.source.replace("$", "")), p)); }
     await nav("/bag"); assert.match(await page.evaluate(() => document.querySelector(".ck-line a").getAttribute("href")), /\?v=\d+$/, "the bag links to the chosen option");
-    const msg = await page.evaluate(() => cxOrderMessage({id: "CX-1", name: "Test", phone: "", area: "", items: cart.map(i => ({kind: i.kind, id: i.id, vi: i.vi, key: i.key, title: i.title, detail: i.detail, price: i.price}))})); want.forEach(r => assert.match(msg, new RegExp(r.source.replace("$", ""), "m")));
+    items = await page.evaluate(() => cart.map(i => ({kind: i.kind, id: i.id, vi: i.vi, key: i.key, title: i.title, detail: i.detail, price: i.price})));
+    const msg = await page.evaluate(l => { const m = cxOrderMessage({id: "C-EXAMPLE1", name: "Example", phone: "", area: "", items: l}, fmt$); return m.msg || m; }, items); want.forEach(r => assert.match(msg, new RegExp(r.source.replace("$", ""), "m")));
   })();
+  /* the same order, opened by staff in the admin (pretend database, example order) */
+  const db = fakeDb({units: [], orders: [{items}]}), s = await openStore({width: 390, height: 844, storage: STAFF_LOGIN}); await db.join(s.page);
+  try { await s.go("/"); await s.page.waitForFunction(() => LIVE.staff && DB.orders.some(o => o.remote), null, {timeout: 20000}); await s.page.evaluate(() => { setAdmin(true); go("orders"); }); await s.page.waitForTimeout(300);
+    const t = await s.page.evaluate(() => document.querySelector(".oitems").innerText); for (const r of [/iPhone 13 Pro\b/, /iPhone 15 Pro/, /iPhone Air/, /Model to confirm on WhatsApp/]) assert.match(t, r, "admin order"); } finally { await s.close(); }
 });

@@ -2809,6 +2809,8 @@ html[data-theme=light] .pp-main img{mix-blend-mode:multiply}   /* product photos
 .pp-noprice{font-size:var(--fz21);font-weight:300;color:var(--c-mute)}
 .pp-off{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 12%,var(--c-bg));color:var(--c-acc);font-size:var(--fz13);vertical-align:middle}
 .pp-opt{margin-bottom:22px}
+.pp-fits a{color:inherit;text-decoration:underline;text-underline-offset:3px}.pp-info .pp-fits{margin:0 0 13px!important}
+.ap-fits{color:var(--c-ink)}.gp-varw.ask{outline:2px solid var(--cx-blue);outline-offset:1px}
 .ap-nopic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:var(--c-mute);opacity:.75}
 .ap-nopic b{font:500 var(--fz13)/1.3 var(--lp-font)}
 .pp-nopic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;aspect-ratio:1/1;text-align:center;padding:24px}
@@ -3947,6 +3949,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/catalog.js?v=ff04d5304c"></script>
+<script src="js/fit.js?v=211e8c916f"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -9592,11 +9595,11 @@ const normQ=s=>String(s).toLowerCase().replace(/\+/g," plus ").replace(/promax/g
   .replace(/iphone|galaxy|samsung|apple/g," ").replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/\s+/g," ").trim();
 const compact=s=>s.replace(/\s/g,"");
 /* what people type in Arabic or French, in the words the store uses. Accents, Arabic digits and letter shapes are evened out first */
-const SAY=(()=>{const m=new Map();for(const[to,l]of Object.entries({iphone:"ايفون الايفون ايفونات",samsung:"سامسونج سامسونغ سامسونك",galaxy:"جالكسي جلاكسي غالاكسي غلاكسي غالكسي",ipad:"ايباد",macbook:"ماكبوك ماك_بوك",airpods:"ايربودز ايربود اير_بودز",pro:"برو",max:"ماكس",ultra:"الترا",plus:"بلس بلاس",mini:"ميني",air:"اير",
+const SAY=(()=>{const m=new Map();for(const[to,l]of Object.entries({iphone:"ايفون الايفون ايفونات لايفون للايفون",samsung:"سامسونج سامسونغ سامسونك",galaxy:"جالكسي جلاكسي غالاكسي غلاكسي غالكسي",ipad:"ايباد",macbook:"ماكبوك ماك_بوك",airpods:"ايربودز ايربود اير_بودز",pro:"برو","pro max":"بروماكس برومكس",max:"ماكس",ultra:"الترا",plus:"بلس بلاس",mini:"ميني",air:"اير",fold:"فولد",flip:"فليب",tab:"تاب",series:"سيريس",z:"زد",s:"اس",apple:"ابل",
   case:"كفر كفرات كوفر كوفرات غطاء جراب coque coques etui etuis housse",charger:"شاحن شواحن شاحنه chargeur chargeurs",cable:"كابل كيبل كابلات","screen protector":"واقي_شاشه حمايه_شاشه لزقه_شاشه verre_trempe protection_ecran",headset:"سماعات سماعه",earbuds:"ecouteurs ecouteur",headphones:"casque casques",watch:"ساعه ساعات montre montres","power bank":"باوربانك باور_بانك batterie_externe",speaker:"سبيكر enceinte enceintes",
   playstation:"بلايستيشن بلاي_ستيشن",used:"مستعمل مستعمله occasion",new:"جديد جديده neuf neuve",wireless:"لاسلكي sans_fil"}))l.split(/\s+/).forEach(w=>m.set(w.replace(/_/g," "),to));return m})();
 function plainQuery(q){let t=String(q==null?"":q).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g,"").replace(/ة/g,"ه").replace(/ى/g,"ي")
-  .replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/\s+/g," ").trim();
+  .replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/([\u0621-\u064a])(?=\d)/g,"$1 ").replace(/(\d)(?=[\u0621-\u064a])/g,"$1 ").replace(/\s+/g," ").trim();   // "ايفون13ميني"
   const w=t.split(" "),out=[];for(let i=0;i<w.length;i++){const two=SAY.get(w[i]+" "+w[i+1]);if(two){out.push(two);i++}else out.push(SAY.get(w[i])||w[i])}return out.join(" ")}
 /* storage and condition typed with the phone ("used iphone 13 128gb"): taken out of the words, and used to choose what we offer */
 const CAPS=[64,128,256,512,1024,2048];
@@ -10310,6 +10313,48 @@ const CX_NOVARPIC=new Set(["ph7500663881795","ph7544672682051"]);
 PHI.forEach(p=>{const sw=i=>CX_NOHAND[i]||i;p.imgs=p.imgs.map(sw);p.vars.forEach(v=>{v.img=CX_NOVARPIC.has(p.id)?"":sw(v.img)})});
 PHI.forEach(p=>{const k=CX_MAINPIC[p.id];if(k&&p.imgs[k]){const l=p.imgs.slice();p.imgs=[l[k]].concat(l.filter((_,j)=>j!=k))}});
 const PHmap=new Map(PHI.map(p=>[p.id,p]));
+/* ---------- which phone, tablet or watch a product is made for (js/fit.js reads it from our own product data) ----------
+   A model is never chosen for the customer: it is chosen when they searched it, when the link names it, or when the product has only one. */
+const fitOf=p=>p._fit||(p._fit=CXFit.product(p));
+const fitParts=(p,i)=>fitOf(p).parts[i]||[];
+/* the values of the option that says the model; more than one: the customer must choose */
+const fitVals=(p,fam)=>{const F=fitOf(p);return F.spec&&F.k>=0?[...new Set(F.parts.filter((a,i)=>!fam||famIn(p.vars[i].t,fam)).map(a=>a[F.k]))].filter(Boolean):[]};
+const fitAsk=(p,fam)=>fitVals(p,fam).length>1;
+const fitWhat=p=>fitOf(p).fam=="watch"||fitOf(p).fam=="width"?"Choose your watch size":"Choose your model";
+/* the model of one option, written so nobody has to guess: "15pro" is "iPhone 15 Pro", "45mm" is "Apple Watch 45mm" */
+function fitText(p,i){const F=fitOf(p),t=F.k>=0?fitParts(p,i)[F.k]||"":"",l=CXFit.list(F.v[i]||[]);
+  if(t&&/iphone|galaxy|samsung|ipad|airpods|watch|whoop|\bz (fold|flip)/i.test(t))return t;return F.fam=="watch"&&t?"Apple Watch "+t:l||t}
+/* what the bag, the checkout, the WhatsApp message and the order say about one option */
+function fitDetail(p,i){const F=fitOf(p),v=phV(p,i),a=fitParts(p,i);if(!F.spec||F.device)return v.t||p.brand;
+  if(!(F.v[i]||[]).length)return[v.t,"Model to confirm on WhatsApp"].filter(Boolean).join(" · ");
+  return F.k<0?["For "+CXFit.list(F.v[i]),v.t].filter(Boolean).join(" · "):a.map((x,k)=>k==F.k?fitText(p,i):x).join(" / ")}
+/* "Fits: iPhone 13, 14" for the whole product, or for one option (i) */
+const fitLine=(p,i,max)=>{const F=fitOf(p);if(!F.spec)return"";const ks=i!=null?F.v[i]||[]:F.clear?F.keys:[];return ks.length?CXFit.list(ks,max):FIT_ASK};
+const FIT_ASK="Ask us on WhatsApp";
+/* what somebody typed, as a model and the other words. Remembered, because every product is compared with it */
+let fitQ={q:null};
+function fitQuery(q){if(fitQ.q!==q)fitQ={q,r:CXFit.query(window.siteTyped?siteTyped(q):plainQuery(q),fitWords,fitAll())};return fitQ.r}
+let FITW=null,FITA=null;
+const fitWords=w=>{if(!FITW){FITW=new Set();PHI.forEach(p=>(p.name+" "+p.vars.map(v=>v.t).join(" ")).toLowerCase().split(/[^a-z]+/).forEach(x=>FITW.add(x)))}return FITW.has(w)};
+const fitKey=m=>m._fk!==undefined?m._fk:(m._fk=CXFit.read(m.name).keys[0]||"");
+const fitAll=()=>{if(!FITA){FITA=new Set(allModels().map(fitKey));PHI.forEach(p=>fitOf(p).keys.forEach(k=>FITA.add(k)))}return FITA};
+const fitFor=m=>({keys:[fitKey(m)],has:k=>k==fitKey(m),rest:""});
+/* the options of a product made for the searched model, and the one to open: {all, i, ok}. i is null when the customer still has to choose
+   (Apple Watch 42mm comes in two sizes). In stock first, but always inside the searched model: a sold-out one stays, and says so */
+function fitPick(p,Q){const F=fitOf(p),all=F.v.map((ks,i)=>ks.some(Q.has)?i:-1).filter(i=>i>=0);if(!all.length)return null;
+  let js=all;const val=i=>fitParts(p,i)[F.k],vals=F.k<0?[]:[...new Set(all.map(val))];
+  if(vals.length>1){const full=vals.filter(t=>Q.keys.length&&Q.keys.every(k=>F.v[all.find(i=>val(i)==t)].includes(k))).sort((a,b)=>F.v[all.find(i=>val(i)==a)].length-F.v[all.find(i=>val(i)==b)].length);
+    if(!full.length)return{all,i:null,ok:all.some(i=>phV(p,i).ok)};js=all.filter(i=>val(i)==full[0])}
+  const ws=String(Q.rest||"").split(" ").filter(w=>w.length>2&&js.some(i=>lcP(p.vars[i].t).includes(w))),asked=js.filter(i=>ws.every(w=>lcP(p.vars[i].t).includes(w))),l=asked.length?asked:js;   // "black" typed with the model
+  return{all:js,i:l.find(i=>phV(p,i).ok)??l[0],ok:l.some(i=>phV(p,i).ok)}}
+/* one list item seen from a search: the option to open, whether it is in stock, and the price of that model only */
+function fitSeen(x,q){const Q=q&&x.p&&fitQuery(q);if(!Q||!Q.named)return null;const f=fitPick(x.p,Q);if(!f)return null;const ps=f.all.map(i=>phV(x.p,i)).filter(v=>v.ok&&v.p!=null).map(v=>v.p).sort((a,b)=>a-b);
+  return{i:f.i,ok:f.ok,p:ps.length?ps[0]:null,from:ps.length>1&&ps[0]!=ps[ps.length-1]}}
+/* "nothing for that model": said plainly, with WhatsApp, and never another model instead */
+const fitMissText=Q=>Q.rest?`We have nothing for the ${Q.label} that matches “${Q.rest}”.`:`We have nothing for the ${Q.label} on the site.`;
+const fitMissWA=Q=>`https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Hi Connectify, do you have ${Q.rest?Q.rest+" for the ":"something for the "}${Q.label}?`)}`;
+/* the phones a product is listed under ("Goes great with your iPhone 13") come from the same reader */
+function fitSync(){const by=new Map(allModels().map(m=>[fitKey(m),m.id]));PHI.forEach(p=>{if(p._fs)return;p._fs=1;const F=fitOf(p);if(F.spec)p.fits=F.keys.map(k=>by.get(k)).filter(Boolean)});FITA=null}
 /* long descriptions are kept apart, 64 products a file (js/text), and fetched when a product is opened, so a first visit stays light.
    p.far is the file's number until its text has arrived. cxText(p) brings one product's, cxText() all of them (the admin needs them) */
 const TEXTS={};
@@ -10483,7 +10528,7 @@ const famCardPic=x=>famPics(x.p,x._fam).filter(phAvail)[0];
 /* for a phone model or a search: which brand it is, the photo to show for a product, and the option made for that phone */
 const picFor=(p,f)=>isMix(p)&&f?famPics(p,f)[0]:p.imgs[0];
 const forAttr=(p,f)=>isMix(p)&&f?` data-for="${f}"`:"";
-const varFor=(p,m)=>{const n=String(m.name||"").toLowerCase();return p.vars.findIndex(v=>v.ok&&String(v.t||"").toLowerCase().split(" / ")[0]==n)};
+const varFor=(p,m)=>{const f=fitPick(p,fitFor(m));return f&&f.i!=null&&p.vars.length>1?f.i:-1};
 /* a product with no photo of its own: a quiet phone outline and its kind, never an empty box or someone else's photo */
 const noPicHTML=p=>`<span class="ap-nopic" aria-hidden="true"><svg viewBox="0 0 40 72" width="40" height="72"><rect x="2" y="2" width="36" height="68" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="7" width="10" height="3" rx="1.5" fill="currentColor"/></svg><b>${esc(p.sub||"")}</b></span>`;
 function ecoOf(x){if(x._eco)return x._eco;const p=x.p||x,name=p.name||x.name||"",opts=(p.vars||[]).map(v=>v.t||"").join("; "),t=name+" ; "+opts;
@@ -10519,7 +10564,7 @@ function accUrl(eco,cat,sub,ss){const q=new URLSearchParams();if(cat&&cat!="all"
 function matchQ(x,q){if(window.siteMatch)return siteMatch(x,q);const hay=lc2(x.name+" "+x.brand+" "+x.sub+" "+(DEPT_LABEL[x.dept]||""));return q.split(/\s+/).every(t=>hay.includes(t))}   // same matching as the search boxes
 function shopList(){const q=lc2(shop.q).trim();
   let list=storeItems();
-  if(q)list=list.filter(x=>matchQ(x,q)||(x.fits.length&&searchModels(q).slice(0,1).some(r=>x.fits.includes(r.m.id))));
+  if(q)list=list.filter(x=>matchQ(x,q)||(!fitQuery(q).named&&x.fits.length&&searchModels(q).slice(0,1).some(r=>x.fits.includes(r.m.id))));
   else if(shop.cat!="all")list=list.filter(x=>x.dept==shop.cat);
   if(!q&&shop.series!="all")list=list.filter(x=>x.sub==shop.series);
   if(shop.brand)list=list.filter(x=>x.brand==shop.brand);
@@ -10533,13 +10578,13 @@ function shopList(){const q=lc2(shop.q).trim();
   return list.sort(S[shop.sort]||S.featured)}
 
 function priceHTML(p){if(!phOK(p))return "";const r=phPrice(p);if(r.p==null)return `<span class="pp askp">Price on WhatsApp</span>`;return `<span class="pp">${r.from?"<small>From</small> ":""}<b>${money(r.p)}</b>${r.cp?` <s>${money(r.cp)}</s>`:""}</span>`}
-function phFitsLine(p){if(p.fits.length){const n=p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean);return `<div class="fits">Fits ${esc(n.length>2?n.slice(0,2).join(", ")+` +${n.length-2}`:n.join(" and "))}</div>`}return""}
-function phCard(p,i){const ok=phOK(p),off=phOff(p),nv=p.vars.length,inCart=cartHas("ph:"+p.id+":0");
+function phFitsLine(p,i){const fl=fitLine(p,i,2);if(fl)return `<div class="fits${fl==FIT_ASK?" fitask":""}">Fits: ${esc(fl)}</div>`;if(p.fits.length){const n=p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean);return `<div class="fits">Fits ${esc(n.length>2?n.slice(0,2).join(", ")+` +${n.length-2}`:n.join(" and "))}</div>`}return""}
+function phCard(p,i){const seen=fitSeen({p},shop.q),ok=seen?seen.ok&&!phHidden(p):phOK(p),off=phOff(p),nv=p.vars.length,inCart=cartHas("ph:"+p.id+":0");
   const sf=isMix(p)?optFam(shop.q||""):"",pi=picFor(p,sf);   // searching "galaxy case": a case made for both shows its Galaxy side
-  return `<article class="card pcard phc ${ok?"":"na"}" data-ph="${p.id}"${forAttr(p,sf)} tabindex="0" style="animation-delay:${(i%8)*40}ms" aria-label="${esc(p.name)}">
+  return `<article class="card pcard phc ${ok?"":"na"}" data-ph="${p.id}"${forAttr(p,sf)}${seen&&seen.i!=null?` data-v="${seen.i}"`:""} tabindex="0" style="animation-delay:${(i%8)*40}ms" aria-label="${esc(p.name)}">
   <div class="art phart">${ok&&off?`<span class="offb">-${off}%</span>`:""}${badgeHTML(p.id)}
     ${pi!=null&&hasImg(pi)?`<img class="phimg" loading="lazy" decoding="async" src="${phImg(pi,600)}" ${phSrcset(pi)} alt="">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</div>
-  <div class="info"><small class="pbrand">${esc(p.brand)}${p.brand?" · ":""}${esc(p.sub)}</small><h3 class="pname">${esc(p.name)}</h3>${phFitsLine(p)}
+  <div class="info"><small class="pbrand">${esc(p.brand)}${p.brand?" · ":""}${esc(p.sub)}</small><h3 class="pname">${esc(p.name)}</h3>${phFitsLine(p,seen?seen.i:null)}
   <div class="buy">${priceHTML(p)}${ok?`<button class="add" data-phadd="${p.id}" ${inCart?"disabled":""}>${nv>1?"Options":inCart?"In bag":"Add"}</button>`:`<button class="add view" type="button">View</button>`}</div></div></article>`}
 function anyCard(x,i){return x.leg?accCard(x.leg,i):phCard(x.p,i)}
 
@@ -10551,7 +10596,7 @@ function renderGrid(reanimate){
     let list=q?searchModels(q).map(r=>r.m):allModels().slice().sort((a,b)=>b.year-a.year);
     list=list.filter(m=>inPhoneCat(m,shop.cat,shop.series));
     // the phones sold as products, in stock first
-    let its=phoneItems(shop.cat,q?"all":shop.series);if(q)its=its.filter(x=>matchQ(x,q));
+    let its=phoneItems(shop.cat,q?"all":shop.series);if(q){its=its.filter(x=>matchQ(x,q));const Q=fitQuery(q);if(Q.exact)list=list.filter(m=>Q.has(fitKey(m)))}
     its.sort((a,b)=>(b.ok-a.ok)||(b.c>a.c?1:b.c<a.c?-1:0));
     const all=[...list.map(m=>({m})),...its.map(x=>({x}))];
     n=all.length;html=all.slice(0,shop.limit).map((r,i)=>r.m?phoneCard(r.m,i):anyCard(r.x,i)).join("");
@@ -10569,25 +10614,33 @@ function renderGrid(reanimate){
 }
 $("grid").addEventListener("click",e=>{
   const pa=e.target.closest("[data-phadd]");if(pa){e.stopPropagation();if(pa.disabled)return;const p=PHmap.get(pa.dataset.phadd);
-    if(p.vars.length>1)openPH(p.id);else addPH(p,0);return}
-  const c=e.target.closest("[data-ph]");if(c&&!e.target.closest("[data-add]")){e.stopPropagation();openPH(c.dataset.ph,undefined,c.dataset.for)}},true);
-$("grid").addEventListener("keydown",e=>{if(e.key=="Enter"){const c=e.target.closest("[data-ph]");if(c){e.stopPropagation();openPH(c.dataset.ph,undefined,c.dataset.for)}}},true);
+    if(p.vars.length>1){const f=fitSeen({p},shop.q);openPH(p.id,f&&f.i!=null?f.i:undefined)}else addPH(p,0);return}
+  const c=e.target.closest("[data-ph]");if(c&&!e.target.closest("[data-add]")){e.stopPropagation();openPH(c.dataset.ph,c.dataset.v!=null?+c.dataset.v:undefined,c.dataset.for)}},true);
+$("grid").addEventListener("keydown",e=>{if(e.key=="Enter"){const c=e.target.closest("[data-ph]");if(c){e.stopPropagation();openPH(c.dataset.ph,c.dataset.v!=null?+c.dataset.v:undefined,c.dataset.for)}}},true);
 
 /* ---------- product page for catalog items ---------- */
 const pvp={p:null,sel:[],photo:0};
-const optVals=(p,k)=>[...new Set(p.vars.map(v=>(v.t||"").split(" / ")[k]).filter(Boolean))];
+const optVals=(p,k)=>[...new Set(p.vars.map((v,i)=>fitParts(p,i)[k]).filter(Boolean))];   // "iPhone 12 / 12 Pro / Black" is a model and a colour (js/fit.js)
 /* tablets and iPads get the 3D model too (after the real photos) */
 const isTablet=p=>!!p.tab||p.dept=="ipad"&&/ipad|tab\b|tablet|galaxy tab|matepad|pad\b/i.test(p.name);
 const tabColor=t=>{t=(t||"").toLowerCase();return /space ?gr[ae]y|graphite|gr[ae]y/.test(t)?"#5E6168":/silver|white/.test(t)?"#D9DCE1":/starlight|gold|cream/.test(t)?"#E4DACA":/blue/.test(t)?"#7E9CC4":/purple|lavender|violet/.test(t)?"#B6A6D3":/pink|rose/.test(t)?"#E4B9C3":/black|midnight/.test(t)?"#2C2D31":/green|mint/.test(t)?"#AFC7B4":"#8A909A"};
-function phVarIdx(p,sel){return p.vars.findIndex(v=>{const parts=(v.t||"").split(" / ");return sel.every((s,k)=>!s||parts[k]==s)})}
+function phVarIdx(p,sel){return p.vars.findIndex((v,i)=>{const parts=fitParts(p,i);return sel.every((s,k)=>!s||parts[k]==s)})}
+const optCount=p=>Math.max(p.opts.length,...p.vars.map((v,i)=>fitParts(p,i).length));
+/* a tap on one option. The model only changes when the model itself is tapped; a colour that isn't made for it can't change it */
+function optPick(p,sel,k,val,fam){const F=fitOf(p),n=optCount(p),mk=fitVals(p,fam).length?F.k:-1,s=Array.from({length:n},(_,d)=>sel[d]||null);
+  const inF=i=>!fam||famIn(p.vars[i].t,fam),same=i=>fitParts(p,i).reduce((t,x,d)=>t+(d!=k&&x==s[d]?1:0),0);
+  if(mk>=0&&k!=mk){const t=s.slice();t[k]=val;const i=p.vars.findIndex((v,j)=>inF(j)&&fitParts(p,j)[k]==val&&(!s[mk]||fitParts(p,j)[mk]==s[mk])&&t.every((x,d)=>!x||fitParts(p,j)[d]==x));
+    if(i>=0)return s[mk]?fitParts(p,i).slice():t;if(!s[mk])return t;const j=p.vars.findIndex((v,j)=>inF(j)&&fitParts(p,j)[k]==val&&fitParts(p,j)[mk]==s[mk]);return j>=0?fitParts(p,j).slice():sel}
+  const l=p.vars.map((v,i)=>i).filter(i=>inF(i)&&fitParts(p,i)[k]==val);if(!l.length)return sel;
+  const keep=Math.max(...l.map(same)),near=l.filter(i=>same(i)==keep);return fitParts(p,near.find(i=>phV(p,i).ok)??near[0]).slice()}
 function openPH(id,vi){const p=PHmap.get(id);if(!p)return false;PV_KIND="ph";pvp.p=p;pvp.tabKey=null;pvp.pc=null;
   const want=vi!=null&&p.vars[vi]?vi:null,first=phVars(p).findIndex(v=>v.ok),i=want!=null?want:(first<0?0:first);
-  pvp.sel=(p.vars[i].t||"").split(" / ").filter(Boolean);pvp.photo=0;
+  pvp.sel=want==null&&fitAsk(p)?Array(optCount(p)).fill(null):fitParts(p,i).slice();pvp.photo=0;
   $("pvSize").style.display="none";
   DB.logs.views[id]=(DB.logs.views[id]||0)+1;track("view",id);save();
   pvp.first=true;renderPH(true);openModal("pvModal");return true}
-function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v=phV(p,vi),ok=v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi;
-  const nopt=Math.max(p.opts.length,(p.vars[0].t||"").split(" / ").filter(Boolean).length);
+function renderPH(resetPhoto){const p=pvp.p,ask=fitAsk(p)&&!pvp.sel[fitOf(p).k],vi=Math.max(0,phVarIdx(p,pvp.sel)),v=phV(p,vi),ok=v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi;
+  const nopt=optCount(p);
   const names=Array.from({length:nopt},(_,k)=>p.opts[k]||(k?"Option":"Choose"));
   const list=p.imgs.filter(phAvail),useList=list.length?list:p.imgs.slice(0,1);
   const imgs=useList.map(u=>phImg(u,1200));
@@ -10613,10 +10666,10 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
   MEDIA={photos:imgs,art:"",noArt:true,no3d:!TV,fold:false,label:p.name,photoLabel:pcLabel||(p.fl.includes("S")?"Similar style photo":p.fl.includes("O")?"Official product photo":"Product photo"),cxN};pvp.first=false;pvs.view="photo";pvs.photo=Math.min(pvp.photo,imgs.length-1);
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
   const chips=names.map((nm,k)=>{const vals=optVals(p,k);if(!vals.length||(vals.length==1&&nopt==1&&p.vars.length==1))return"";
-    return `<div class="opt"><h4>${esc(nm)} <span>${esc(pvp.sel[k]||"")}</span></h4><div class="chips2">${vals.map(val=>{const s=pvp.sel.slice();s[k]=val;const j=phVarIdx(p,s),good=j>=0&&phV(p,j).ok;
+    return `<div class="opt"><h4>${esc(nm)} <span>${esc(pvp.sel[k]||(ask&&k==fitOf(p).k?fitWhat(p):""))}</span></h4><div class="chips2">${vals.map(val=>{const s=pvp.sel.slice();s[k]=val;const j=phVarIdx(p,s),good=j>=0&&phV(p,j).ok;
       return `<button data-po="${k}" data-v="${esc(val)}" aria-pressed="${pvp.sel[k]==val}" class="${good?"":"na"}"><span>${esc(val)}</span></button>`}).join("")}</div></div>`}).join("");
   const cond=statedCondition(v.t,((phO(p.id)||{}).desc??p.desc)||"",p.name);
-  const bits=knownBits(pvp.sel.length?pvp.sel:(v.t?[v.t]:[]));
+  const bits=knownBits(pvp.sel.some(Boolean)?pvp.sel.filter(Boolean):(v.t?[v.t]:[]));
   const parts=withCond([p.name].concat(bits),cond);
   const photos=!!(PHOTO_CONDS[cond]&&(ok||v.q>0));
   $("pvBody").innerHTML=`<button class="x" id="pvClose" aria-label="Close">✕</button>
@@ -10624,8 +10677,8 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
   ${ok?`<div class="pvprice">${v.p==null?`<b class="askp">Price on WhatsApp</b>`:`<b>${money(v.p)}</b>`}${off?`<s>${money(v.cp)}</s><span class="offb">-${off}%</span>`:""}</div>`:""}
   ${colHTML}${chips}
   ${ok&&(window.PH_COLORASK||[]).includes(p.id.slice(2))?`<p class="tip">Colors change fast: confirm yours on WhatsApp.</p>`:""}
-  <div class="pvacts">${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${cartHas(key)?"disabled":""}>${cartHas(key)?"In your bag":(v.p==null?"Add to bag":`Add to bag · ${money(v.p)}`)}</button>`:`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,{kind:"ph",id:p.id,vi,key}))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}</div>
-  ${p.fits.length?`<div class="specs"><div><span>Fits</span><b>${esc(p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean).join(", "))}</b></div></div>`:""}
+  <div class="pvacts">${ask?`<button type="button" class="btn btn-main" disabled>${fitWhat(p)}</button>`:ok?`<button type="button" class="btn btn-main" id="pvAdd" ${cartHas(key)?"disabled":""}>${cartHas(key)?"In your bag":(v.p==null?"Add to bag":`Add to bag · ${money(v.p)}`)}</button>`:`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${waURL(availInquiry(parts,{kind:"ph",id:p.id,vi,key}))}">${WA_SVG}Ask for availability</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}</div>
+  ${fitOf(p).spec?`<div class="specs"><div><span>Fits</span><b>${esc(fitLine(p,ask||fitOf(p).k<0?null:vi))}</b></div></div>`:p.fits.length?`<div class="specs"><div><span>Fits</span><b>${esc(p.fits.map(id=>(modelById(id)||{}).name).filter(Boolean).join(", "))}</b></div></div>`:""}
   ${(b=>b&&`<div class="specs-title">About this product</div>${b}`)(descBox(p,"pdesc pd"))}
   ${infoBlocks("new",false)}`;
   $("pvClose").onclick=closeModals;
@@ -10635,8 +10688,7 @@ function renderPH(resetPhoto){const p=pvp.p,vi=Math.max(0,phVarIdx(p,pvp.sel)),v
 $("pvBody").addEventListener("click",e=>{const c=e.target.closest("[data-pc]");if(c&&pvp.p&&PV_KIND=="ph"){e.stopPropagation();
     pvp.pc=c.dataset.pc;pvp.photo=0;const y=$("pvBody").scrollTop;renderPH(true);$("pvBody").scrollTop=y;return}
   const b=e.target.closest("[data-po]");if(!b||!pvp.p)return;e.stopPropagation();
-  const k=+b.dataset.po;pvp.sel[k]=b.dataset.v;pvp.pc=null;
-  if(phVarIdx(pvp.p,pvp.sel)<0){const j=pvp.p.vars.findIndex(v=>(v.t||"").split(" / ")[k]==b.dataset.v);if(j>=0)pvp.sel=(pvp.p.vars[j].t||"").split(" / ")}
+  pvp.sel=optPick(pvp.p,pvp.sel,+b.dataset.po,b.dataset.v);pvp.pc=null;
   const y=$("pvBody").scrollTop;renderPH(true);$("pvBody").scrollTop=y},true);
 function cxListedCond(variant,desc){
   const fromVariant=condScan(variant),field=condScan((String(desc||"").match(/condition:\s*([^\n.]+)/i)||[])[1]||"");
@@ -10644,7 +10696,7 @@ function cxListedCond(variant,desc){
 }
 function addPH(p,vi){const v=phV(p,vi),key="ph:"+p.id+":"+vi;if(!p||cartHas(key)||!v.ok||phHidden(p))return;
   const mi=isMix(p)?famPics(p,optFam(v.t),v.t)[0]:null;   // a Galaxy option of a mixed product never carries the iPhone photo
-  const row={key,kind:"ph",id:p.id,vi,title:p.name,detail:v.t||p.brand,price:v.p,img:isMix(p)?(mi!=null?phImg(mi,160):""):phImg(hasImg(v.img)?v.img:p.imgs[0],160),dept:p.dept};
+  const row={key,kind:"ph",id:p.id,vi,title:p.name,detail:fitDetail(p,vi),price:v.p,img:isMix(p)?(mi!=null?phImg(mi,160):""):phImg(hasImg(v.img)?v.img:p.imgs[0],160),dept:p.dept};
   const listed=cxListedCond(v.t,((phO(p.id)||{}).desc??p.desc)||"");
   if(CONDS[listed])row.cond=listed;
   cart.push(row);renderCart();renderGrid();openCart(true)}
@@ -10703,6 +10755,16 @@ const gpFind=id=>PHI.find(x=>x.id==id)||((giftPhones().find(x=>x.p.id==id)||{}).
 const gpDept=p=>p.gph||/^phones?$/i.test(p.sub||"")?"phones":p.dept;
 const gbKey=(p,vi)=>"ph:"+p.id+":"+vi;
 const gbTotal=()=>GB.sel.reduce((s,x)=>{const v=phV(x.p,x.vi);return s+(v.ok&&v.p>0?v.p:0)},0);
+/* a case in the gift box needs its model too: chosen by the search, or by the customer, never by us */
+const gbQ=()=>GB.q.trim();
+function gbPick(x){const p=x.p;if(p.gph||x.vs.length&&!fitAsk(p,x._fam))return x.vs[0].i;const f=gbQ()&&fitSeen({p},gbQ());return f&&f.i!=null&&x.vs.some(o=>o.i===f.i)?f.i:null}
+/* the choices of one product, sold-out models included so they are never missed for another one */
+function gbOpts(x,vi){const p=x.p,ask=!p.gph&&fitAsk(p,x._fam),js=ask?p.vars.map((v,i)=>i).filter(i=>!x._fam||famIn(p.vars[i].t,x._fam)):x.vs.map(o=>o.i),t=i=>ask?fitDetail(p,i):p.vars[i].t||"Option "+(i+1);
+  return(vi==null?`<option value="" selected disabled>${fitWhat(p)}</option>`:"")+js.map(i=>{const v=phV(p,i),ok=v.ok&&v.p>0;return `<option value="${i}"${i===vi?" selected":""}${ok?"":" disabled"}>${esc(t(i))} · ${ok?money(v.p):"Sold out"}</option>`}).join("")}
+const gbLow=x=>{const l=x.vs.map(o=>o.v.p).sort((a,b)=>a-b);return(l[0]!=l[l.length-1]?"From ":"")+money(l[0])};
+/* the gift box search is the same search: a named model shows only what fits it */
+function gbMatch(x,words){const p=x.p,Q=fitQuery(gbQ()),s=(p.name+" "+p.brand+" "+p.sub).toLowerCase();if(!p.gph&&window.siteMatch)return siteMatch({p,name:p.name,brand:p.brand,sub:p.sub,dept:p.dept,fits:p.fits},gbQ());
+  if(Q.named)return Q.has(fitKey(p.m))&&(!Q.rest||Q.rest.split(" ").every(w=>s.includes(w)));return words.every(w=>s.includes(w))}
 const gbHas=(p,vi)=>GB.sel.some(x=>x.p===p&&(vi==null||x.vi===vi));
 
 function gbItems(){
@@ -10716,7 +10778,7 @@ function gbItems(){
   let xs=giftCatalog();
   if(GB.eco)xs=xs.filter(x=>gpIn(x,GB.eco)).map(x=>gpView(x,GB.eco));
   if(GB.dept)xs=xs.filter(x=>gpDept(x.p)==GB.dept);
-  if(words.length)xs=xs.filter(x=>{const s=(x.p.name+" "+x.p.brand+" "+x.p.sub).toLowerCase();return words.every(w=>s.includes(w))});
+  if(words.length)xs=xs.filter(x=>gbMatch(x,words));
   // the new phones first, in shop order; then photos first, then the newest
   // a new iPhone we can't price yet (iPhone Duo) still shows, in its place, with Contact us instead of Add
   const have=new Set(giftPhones().map(x=>x.p.m.id)),order=giftNewModels().map(m=>m.id),at=x=>order.indexOf(x.p.m.id);
@@ -10731,10 +10793,10 @@ function gbRenderChips(){
     `<button type="button" class="gbchip" data-gbd="${d}" aria-pressed="${GB.dept==d}">${esc(l)} <small>${n(d)}</small></button>`).join("")}
 
 function gbCard(x){
-  const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi);
+  const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:gbPick(x),v=vi==null?x.vs[0].v:phV(p,vi);
   const pic=hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
-  const pick=x.vs.length>1?`<select class="gbvar" data-gbv="${p.id}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select>`:(v.t?`<small class="gbopt">${esc(v.t)}</small>`:"");
-  return `<article class="gbcard${inBox?" in":""}"><div class="gbpic">${pic}</div><div class="gbtxt"><b>${esc(p.name)}</b>${pick}<span class="gbprice">${money(v.p)}</span></div>
+  const pick=x.vs.length>1?`<select class="gbvar" data-gbv="${p.id}" aria-label="Choose ${esc(p.name)} option">${gbOpts(x,vi)}</select>`:(v.t?`<small class="gbopt">${esc(v.t)}</small>`:"");
+  return `<article class="gbcard${inBox?" in":""}"><div class="gbpic">${pic}</div><div class="gbtxt"><b>${esc(p.name)}</b>${pick}<span class="gbprice">${vi==null?gbLow(x):money(v.p)}</span></div>
     <button type="button" class="gbadd" data-gba="${p.id}" aria-pressed="${!!inBox}">${inBox?"✓ In your box":"Add to box"}</button></article>`}
 
 function gbRenderGrid(){
@@ -10746,7 +10808,7 @@ function gbRenderBox(){
   const total=gbTotal(),left=Math.max(0,GIFT_MIN-total),pct=Math.min(100,total/GIFT_MIN*100);
   $("gbBar").style.width=pct+"%";$("gbMeter").classList.toggle("ok",!left);
   $("gbMeterTxt").textContent=left?(total?`Add ${money(left)} more to reach the $${GIFT_MIN} minimum`:`Fill your box: from $${GIFT_MIN}`):"Your box is ready ✓";
-  $("gbList").innerHTML=GB.sel.length?GB.sel.map((s,k)=>{const v=phV(s.p,s.vi);return `<li><span><b>${esc(s.p.name)}</b>${v.t?`<small>${esc(v.t)}</small>`:""}</span><em>${money(v.p)}</em><button type="button" class="gbrm" data-gbr="${k}" aria-label="Remove ${esc(s.p.name)}">×</button></li>`}).join("")
+  $("gbList").innerHTML=GB.sel.length?GB.sel.map((s,k)=>{const v=phV(s.p,s.vi);return `<li><span><b>${esc(s.p.name)}</b>${v.t||!s.p.gph&&fitOf(s.p).spec?`<small>${esc(s.p.gph?v.t:fitDetail(s.p,s.vi))}</small>`:""}</span><em>${money(v.p)}</em><button type="button" class="gbrm" data-gbr="${k}" aria-label="Remove ${esc(s.p.name)}">×</button></li>`}).join("")
     :`<li class="gbempty">Nothing inside yet. Add a few things they'll love.</li>`;
   $("gbTotal").textContent=money(total);$("gbCount").textContent=GB.sel.length;
   $("gbGo").disabled=!!left;$("gbGo").textContent=left?`Add ${money(left)} more`:"Continue to checkout"}
@@ -10779,7 +10841,7 @@ function gbCheckout(fw,cd){
       const row={key,kind:"phone",id:m.id,price:v.p,title:m.name,hex:hexOf(m,o.c),detail:GB_PREFIX+`${fmtGB(o.st)}, ${o.c}, ${u?CONDS.new.label:COND_ASK}${sim&&SIMS[sim]?", "+SIMS[sim].label:""}`,gift:true};
       if(u){row.unit=u.id;row.cond="new"}cart.push(row);return}
     const key=gbKey(s.p,s.vi),at=cart.findIndex(i=>i.key==key);if(at>=0)cart.splice(at,1);
-    const row={key,kind:"ph",id:s.p.id,vi:s.vi,title:s.p.name,detail:GB_PREFIX+(v.t||s.p.brand),price:v.p,img:phImg(hasImg(v.img)?v.img:s.p.imgs[0],160),dept:s.p.dept,gift:true};
+    const row={key,kind:"ph",id:s.p.id,vi:s.vi,title:s.p.name,detail:GB_PREFIX+fitDetail(s.p,s.vi),price:v.p,img:phImg(hasImg(v.img)?v.img:s.p.imgs[0],160),dept:s.p.dept,gift:true};
     const listed=cxListedCond(v.t,((phO(s.p.id)||{}).desc??s.p.desc)||"");if(CONDS[listed])row.cond=listed;cart.push(row)});
   renderCart();if(typeof renderGrid=="function")renderGrid();closeGiftBuilder();openCart(true)}
 
@@ -10791,7 +10853,7 @@ function gbCheckout(fw,cd){
     if(k>=0)GB.sel[k].vi=+s.value;else GB.sel.push({p,vi:+s.value});gbRenderGrid();gbRenderBox()});
   $("gbGrid").addEventListener("click",e=>{const b=e.target.closest("[data-gba]");if(!b)return;const p=PHI.find(x=>x.id==b.dataset.gba);if(!p)return;
     const k=GB.sel.findIndex(x=>x.p===p);
-    if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gbcard").querySelector("[data-gbv]"),vs=giftVariants(p);if(!vs.length)return;GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
+    if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gbcard").querySelector("[data-gbv]"),vs=giftVariants(p);if(!vs.length)return;if(sel&&sel.value===""){sel.focus();return}GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
     gbRenderGrid();gbRenderBox()});
   $("gbList").addEventListener("click",e=>{const b=e.target.closest("[data-gbr]");if(!b)return;GB.sel.splice(+b.dataset.gbr,1);gbRenderGrid();gbRenderBox()});
   $("gbMore").onclick=()=>{GB.shown+=24;gbRenderGrid()};
@@ -10826,7 +10888,7 @@ document.addEventListener("click",e=>{
 function fitsStrip(m){
   const leg=DB.accs.filter(a=>accOK(a)&&FIT_CATS.includes(a.cat)&&(a.fits||[]).includes(m.id)).map(a=>`<button data-xs="${a.id}"><span class="xpic">${a.photos.length?`<img src="${a.photos[0]}" alt="">`:art(a)}</span><b>${esc(a.name)}</b><small>Made for this model</small></button>`);
   const ph=PHI.filter(p=>phOK(p)&&p.fits.includes(m.id)).sort((a,b)=>(a.sub=="Phone cases"?0:1)-(b.sub=="Phone cases"?0:1)||phOff(b)-phOff(a)).slice(0,14)
-    .map(p=>{const mf=optFam(m.name),pi=picFor(p,mf),vi=varFor(p,m);return `<button data-ph="${p.id}"${forAttr(p,mf)}${vi>0?` data-v="${vi}"`:""}><span class="xpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,600)}" ${phSrcset(pi)} alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</span><b>${esc(p.name)}</b><small>${money(phPrice(p).p)} · ${esc(p.sub)}</small></button>`});
+    .map(p=>{const mf=optFam(m.name),pi=picFor(p,mf),vi=varFor(p,m);return `<button data-ph="${p.id}"${forAttr(p,mf)}${vi>=0?` data-v="${vi}"`:""}><span class="xpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,600)}" ${phSrcset(pi)} alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`}</span><b>${esc(p.name)}</b><small>${money(phPrice(p).p)} · ${esc(p.sub)}</small></button>`});
   const all=leg.concat(ph);if(!all.length)return"";
   return `<div class="specs-title">Goes with your ${esc(m.name)}</div><div class="xsell">${all.join("")}</div>`}
 $("pvBody").addEventListener("click",e=>{const b=e.target.closest(".xsell [data-ph]");if(b){e.stopPropagation();openPH(b.dataset.ph,b.dataset.v!=null?+b.dataset.v:undefined,b.dataset.for);$("pvBody").scrollTop=0}},true);
@@ -10842,7 +10904,7 @@ function searchProducts(q){q=lc2(q).trim();if(q.length<2)return[];return storeIt
 function syncNewProducts(){for(let k=PHI.length-1;k>=0;k--)if(PHI[k].np){PHmap.delete(PHI[k].id);PHI.splice(k,1)}
   (DB.newp||[]).forEach(a=>{const p={id:a.id,h:"",name:a.name,brand:a.brand||"Connectify",dept:a.dept,sub:a.sub||"",desc:a.desc||"",c:a.c,imgs:[],opts:[],
     vars:a.vars?a.vars.map(v=>({t:v.t||"Standard",p:v.p??null,cp:v.cp||0,ok:v.q>0,img:"",q:v.q||0})):[{t:"Standard",p:a.p,cp:0,ok:a.q>0,img:"",q:a.q}],fits:[],fl:"",cx:1,np:1,tab:a.tab?1:0};PHI.unshift(p);PHmap.set(p.id,p)})}
-function applyOwnerPhotos(){syncNewProducts();PHI.forEach(p=>{if(!p._imgs0)p._imgs0=p.imgs.slice();const o=DB.ph&&DB.ph[p.id];p.imgs=o&&o.pics&&o.pics.length?[...o.pics,...p._imgs0.filter(hasImg)]:p._imgs0.slice()})}
+function applyOwnerPhotos(){syncNewProducts();fitSync();PHI.forEach(p=>{if(!p._imgs0)p._imgs0=p.imgs.slice();const o=DB.ph&&DB.ph[p.id];p.imgs=o&&o.pics&&o.pics.length?[...o.pics,...p._imgs0.filter(hasImg)]:p._imgs0.slice()})}
 load();applyOwnerPhotos();tradeUI();renderContent();renderGrid();renderCart();
 $("oAddr").addEventListener("input",()=>{if($("oAddr").value.trim().length>=4)fieldErr("oAddr","")});
 
@@ -11028,7 +11090,7 @@ const SYN={playstation:["ps3","ps4","ps5","dualsense","dualshock"],ps:"playstati
 const raw=q=>typed(q).replace(/[()",.]/g," ").trim();
 const norm=q=>raw(q).split(/\s+/).filter(Boolean).join(" ");
 /* each word typed can match as written or as its long form ("ps5" finds "PS5" and "PlayStation 5") */
-const SMALL=new Set(["for","with","and","the","a","an","to","of","in","my"]);   // little words say nothing about the product
+const SMALL=new Set(["for","with","and","the","a","an","to","of","in","my","pour","de","du","le","la","les","mon","ma"]);   // little words say nothing about the product
 const words=q=>{if(words.q===q)return words.r;const l=raw(q).split(/\s+/).filter(Boolean),k=l.filter(t=>!SMALL.has(t));
   words.r=(k.length?k:l).map(t=>[t].concat(SYN[t]||[],/[-\/]/.test(t)&&squash(t).length>2?squash(t):[]));words.q=q;return words.r};
 /* a word nothing in the store contains is read as the closest word the store does use ("iphnoe", "samsng", "headphnes"): one slip, or two in a long word */
@@ -11041,7 +11103,7 @@ function fixWord(t){if(t.length>3){const b=["iphone","samsung","galaxy"].find(w=
   let best=t;if(![...VOC.keys()].some(w=>w.includes(t))&&!(IDX&&IDX.items.some(it=>it.sq.includes(t)))){const max=t.length>8?2:1;let bd=max+1,bn=0;
     VOC.forEach((n,w)=>{if(n<2||w.length<4||Math.abs(w.length-t.length)>max)return;const s=slips(t,w);if(s<bd||s==bd&&n>bn){bd=s;bn=n;best=w}})}
   FIXED.set(t,best);return best}
-const typed=q=>plainQuery(q).split(" ").map(fixWord).join(" ");
+const typed=q=>plainQuery(q).split(" ").map(fixWord).join(" ");window.siteTyped=typed;
 
 /* everything one product can be found by: name, brand, department, category, every variant and the phones it fits */
 const hayOf=x=>{const p=x.p,vs=p?phVars(p).map(v=>v.t).join(" "):"";
@@ -11053,9 +11115,13 @@ const squash=s=>s.replace(/[\s\-\/]/g,"");
 const HRE=new Map(),edge=t=>{let r=HRE.get(t);if(!r){const e=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");HRE.set(t,r=/^\d+$/.test(t)?new RegExp("(^|\\D)"+e+"(?!\\d)"):new RegExp("(^|[^a-z0-9])"+e))}return r};
 const hit=(hay,sq,t)=>t.length<3?edge(t).test(hay):hay.includes(t)||sq.includes(t);
 const wHit=(hay,sq,alts)=>alts.some(a=>a.split(" ").every(t=>hit(hay,sq,t)));
-window.siteMatch=(x,q)=>{const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
+/* a search that names a model shows only what is made for exactly that model: the other words are then looked for in the product and in that model's own options.
+   "13" of one option and "mini" of another are never put together */
+const forModel=(x,Q)=>{const f=x.p&&fitPick(x.p,Q);if(!f)return false;const W=words(Q.rest);if(!Q.rest||!W.length)return true;
+  const h=lc([x.name,x.brand,x.sub,DEPT_LABEL[x.dept]||(x.dept=="ipad"?"iPad tablet":"")].concat(f.all.map(i=>x.p.vars[i].t)).join(" ")),sq=squash(h);return W.every(a=>wHit(h,sq,a))};
+window.siteMatch=(x,q)=>{const Q=fitQuery(q);if(Q.named)return forModel(x,Q);const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
 /* how many of the words are in the product's own name: those come first */
-window.siteScore=(x,q)=>{const n=lc(x.name),sq=squash(n);return words(q).filter(a=>wHit(n,sq,a)).length};
+window.siteScore=(x,q)=>{const n=lc(x.name),sq=squash(n),Q=fitQuery(q);return words(Q.named?Q.rest:q).filter(a=>wHit(n,sq,a)).length};
 
 let IDX=null,idxT=0;
 function build(){
@@ -11076,19 +11142,21 @@ function unlisted(text){let t=text.replace(/\+/g," plus ").replace(/(\d)(pro|plu
   return out.map(w=>w=="iphone"?"iPhone":/^([a-z]\d+[a-z]?|x|xs|xr|se|fe|xl|gt)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ")}
 function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const toks=q.split(" "),W=words(q0);
   const want=readQuery(q0.replace(/[-\/]/g," "));let found=searchModels(want.text);
+  const Q=fitQuery(q0),phQ=Q.named&&fitQuery(readQuery(q0).text);
+  if(Q.named)found=allModels().filter(m=>phQ.has(fitKey(m))).flatMap(m=>searchModels(m.name+" "+phQ.rest).filter(r=>r.m===m));   // the phone that was named, not its brothers
   /* "used iphone": the models we do have used come alone; if we have none, every match stays */
   if(want.cond){const has=found.filter(r=>offersOf(r.m,r.colorHit&&r.colorHit[0],r.m.st.includes(want.st)?want.st:null).some(o=>o.k==want.cond));if(has.length)found=has}
   const phones=found.sort((a,b)=>(status(b.m).k=="ok")-(status(a.m).k=="ok")||b.score-a.score).slice(0,5);
   const items=[];IDX.items.forEach(it=>{
-    if(!W.every(a=>wHit(it.hay,it.sq,a)))return;
+    if(Q.named?!forModel(it.x,Q):!W.every(a=>wHit(it.hay,it.sq,a)))return;
     let s=0;if(it.name.includes(q))s+=6;if(it.name.startsWith(toks[0]))s+=2;
     toks.forEach(t=>{if(it.name.includes(t))s+=2;else if(it.hay.includes(t))s+=1});
     if(it.x.ok)s+=1.5;   // in stock first among equals
     items.push({it,s})});
   items.sort((a,b)=>b.s-a.s||(b.it.x.off||0)-(a.it.x.off||0));   // equals keep the store's own order: without a 0 here each browser ordered them its own way
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
-  const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text);
-  return{phones,items,cats,want,miss}}
+  const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text),none=Q.named&&!phones.length&&!items.length&&!miss?Q:null;
+  return{phones,items,cats,want,miss,none}}
 const pic=(x,f)=>{const i=x.p&&picFor(x.p,f);return i!=null&&hasImg(i)?`<img src="${phImg(i,200)}" alt="" loading="lazy">`:ICO};   // f: the brand the search names
 
 /* one search box wired to its own results panel */
@@ -11099,15 +11167,17 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
     let h="";clearTimeout(missT);
     if(r.miss){h+=`<div class="hsnone">We don't list the ${esc(r.miss)} on the site.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have the "+r.miss+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
       missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
+    if(r.none){h+=`<div class="hsnone">${esc(fitMissText(r.none))}<a href="${esc(fitMissWA(r.none))}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+      missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     if(r.cats.length&&window.CX_SHOP_PAGE){h+=`<div class="hsh">Categories</div><div class="hscats">`+r.cats.map(c=>{rows.push({k:"cat",c});return`<button type="button" class="hsc" data-i="${rows.length-1}">${esc(c.label)}<small>${esc(c.where)}</small></button>`}).join("")+`</div>`}
     if(r.phones.length){h+=`<div class="hsh">Phones</div>`+r.phones.flatMap(p=>phoneOffers(p.m,p.colorHit&&p.colorHit[0],r.want).map(o=>[p,o])).map(([p,o])=>{rows.push({k:"phone",p,o});
       return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${mSVG(p.m,p.colorHit&&p.colorHit[1])}</span><span class="hsg"><b>${esc(p.m.name)}</b><small>${esc(o.note)}</small></span>${o.p?`<span class="hspr">${(o.from?"from ":"")+fmt$(o.p)}</span>`:""}</button>`}).join("")}
     const qf=optFam(q);
-    if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x;rows.push({k:"ph",x,f:qf});
-      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}</small></span>${x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
+    if(r.items.length){h+=`<div class="hsh">${r.items.length} product${r.items.length>1?"s":""}</div>`+r.items.slice(0,8).map(({it})=>{const x=it.x,s=fitSeen(x,q),v=s&&s.i!=null&&x.p.vars.length>1?s.i:undefined,fl=s&&fitLine(x.p,s.i,4);rows.push({k:"ph",x,f:qf,v});
+      return`<button type="button" class="hsi" data-i="${rows.length-1}"><span class="hsp">${pic(x,qf)}</span><span class="hsg"><b>${esc(x.name)}</b><small>${fl?`Fits: ${esc(fl)}`:`${esc(DEPT_LABEL[x.dept]||"iPads")} · ${esc(x.sub)}`}</small></span>${s?(s.ok?s.p>0?`<span class="hspr">${(s.from?"from ":"")+money(s.p)}</span>`:"":fitOf(x.p).spec?`<span class="hspr">Sold out</span>`:""):x.ok&&x.price>0?`<span class="hspr">${money(x.price)}</span>`:""}</button>`}).join("")}
     const total=r.phones.length+r.items.length;
     if(r.items.length&&window.CX_SHOP_PAGE){rows.push({k:"all",q:q.trim()});h+=`<button type="button" class="hsall" data-i="${rows.length-1}">See all ${r.items.length} result${r.items.length>1?"s":""} for “${esc(q.trim())}”</button>`}
-    if(!total&&!r.cats.length&&!r.miss){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
+    if(!total&&!r.cats.length&&!r.miss&&!r.none){h=`<div class="hsnone">Nothing in the store matches “${esc(q.trim())}”.<a href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("Hi Connectify, do you have "+q.trim()+"?")}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`;
       clearTimeout(missT);if(q.trim().length>2)missT=setTimeout(()=>{try{track("miss",q.trim().slice(0,80).toLowerCase())}catch(e){}},1500)}
     res.innerHTML=h;place();res.hidden=false;inp.setAttribute("aria-expanded","true")}
   function place(){const b=anchor().getBoundingClientRect(),mob=innerWidth<1000;
@@ -11123,7 +11193,7 @@ function attach({inp,res,anchor,onClose,onOpenEmpty}){
   function choose(i){const r=rows[i];if(!r)return;const q=inp.value.trim();closeAll();inp.value="";
     if(r.k=="phone"&&typeof cxNav=="function")cxNav(r.o.url);
     else if(r.k=="phone")cxOpenPhonePage(r.p.m.id,r.p.colorHit?r.p.colorHit[0]:null);
-    else if(r.k=="ph")openPH(r.x.id,undefined,r.f);
+    else if(r.k=="ph")openPH(r.x.id,r.v,r.f);
     else if(r.k=="cat")menuGo(r.c.cat,r.c.sub||null);
     else if(r.k=="all"){menuGo("all");$("q").value=q;shop.q=q;shop.limit=24;renderGrid(true)}}
   function mark(){res.querySelectorAll("[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i==sel));const b=res.querySelector(`[data-i="${sel}"]`);if(b)b.scrollIntoView({block:"nearest"})}
@@ -12472,7 +12542,7 @@ const GP_STARTERS=[
   {n:"Galaxy set",ids:["cx241","cx260","cx14"]},
   {n:"Power up",ids:["cx138","ph7660681429059","cx228"]}];
 const GPF={forWho:"",card:""};
-const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return null;const vs=giftVariants(p);return vs.length?{p,vi:vs[0].i,v:vs[0].v}:null};
+const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return null;const vs=giftVariants(p);return vs.length&&!fitAsk(p)?{p,vi:vs[0].i,v:vs[0].v}:null};   // a product that needs a model can't be in a ready-made box
 // a starter box shows only while every item in it is in stock with a price, so its total is always real
 const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
 const gpPic=p=>p.gph?`<img src="${esc(fitPic(pic(p.m)))}" data-fb="${esc(fitPic(mPic(p.m)))}" alt="" loading="lazy">`:hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
@@ -12485,9 +12555,9 @@ function gpAskCard(m){const cs=(m.colors||[]).map(c=>c[0]),sts=(m.st||[]).map(fm
 function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
   const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${unitFault(u)?", "+unitFault(u):""}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
   return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}${faultTag(u)}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
-function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:x.vs[0].i,v=phV(p,vi),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
-  const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${x.vs.map(o=>`<option value="${o.i}"${o.i===vi?" selected":""}>${esc(o.v.t||"Option "+(o.i+1))} · ${money(o.v.p)}</option>`).join("")}</select></label>`:"";
-  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${p.gph?`<p class="gp-uline">${giftNewPrice(p.m,p.vars[vi].st,p.vars[vi].c)?.stock?CONDS.new.label:COND_ASK}</p>`:""}${pick}<div class="gp-row"><span>${money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
+function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:gbPick(x),v=vi==null?Object.assign({},x.vs[0].v,{t:""}):phV(p,vi),fl=p.gph?"":fitLine(p,vi,2),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
+  const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${vi==null?fitWhat(p):`${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}`}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${gbOpts(x,vi)}</select></label>`:"";
+  return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${p.gph?`<p class="gp-uline">${giftNewPrice(p.m,p.vars[vi].st,p.vars[vi].c)?.stock?CONDS.new.label:COND_ASK}</p>`:""}${fl?`<p class="gp-uline">Fits: ${esc(fl)}</p>`:""}${pick}<div class="gp-row"><span>${vi==null?gbLow(x):money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
 function giftHTML(){const st=gpStarters();
   return `<section class="gp-hero" aria-labelledby="gpT"><div class="bp-wrap gp-herow"><div class="gp-copy"><p class="gp-kick">Merry &amp; Connected</p><h1 id="gpT">The Connectify<br>Gift Box</h1>
 <p class="gp-lead">Pick what goes inside: chargers, cables, earbuds, cases, watches and more. We pack it all together in the Connectify gift box.</p><p class="gp-from">From $${GIFT_MIN}</p>
@@ -12527,7 +12597,7 @@ function gpRenderBox(){if(!$i("gpSel"))return;const total=gbTotal(),left=Math.ma
   ["gpBar","gpBar2"].forEach(id=>{$i(id).style.width=pct+"%"});$i("gpMeter").classList.toggle("ok",ready);
   $i("gpMeterTxt").textContent=left?(total?`Add ${money(left)} more to reach the $${GIFT_MIN} minimum`:`Fill your box: from $${GIFT_MIN}`):"Your box is ready ✓";
   $i("gpCount").textContent=items;
-  $i("gpSel").innerHTML=n?GB.sel.map((s,k)=>{const v=phV(s.p,s.vi);return `<li><span class="gp-sp">${gpPic(s.p)}</span><span class="gp-sn"><b>${esc(s.p.name)}</b>${v.t?`<small>${esc(v.t)}</small>`:""}</span><em>${money(v.p)}</em><button type="button" class="gp-rm" data-act="gp-rm" data-v="${k}" aria-label="Remove ${esc(s.p.name)}">×</button></li>`}).join(""):`<li class="gp-empty">Nothing inside yet. Add a few things they'll love.</li>`;
+  $i("gpSel").innerHTML=n?GB.sel.map((s,k)=>{const v=phV(s.p,s.vi);return `<li><span class="gp-sp">${gpPic(s.p)}</span><span class="gp-sn"><b>${esc(s.p.name)}</b>${v.t||!s.p.gph&&fitOf(s.p).spec?`<small>${esc(s.p.gph?v.t:fitDetail(s.p,s.vi))}</small>`:""}</span><em>${money(v.p)}</em><button type="button" class="gp-rm" data-act="gp-rm" data-v="${k}" aria-label="Remove ${esc(s.p.name)}">×</button></li>`}).join(""):`<li class="gp-empty">Nothing inside yet. Add a few things they'll love.</li>`;
   ["gpTotal","gpSumTotal","gpBarTot"].forEach(id=>{$i(id).textContent=money(total)});
   $i("gpBarTxt").textContent=n?(ready?items+" · box ready ✓":`${items} · ${money(left)} to go`):`From $${GIFT_MIN}`;
   const who=GPF.forWho.trim();
@@ -12545,7 +12615,9 @@ function renderGift(q){
 function gpScrollTo(id){const el=$i(id);if(!el)return;const n=document.querySelector(".nav");scrollTo({top:el.getBoundingClientRect().top+scrollY-(n?n.offsetHeight+20:80),behavior:"smooth"})}
 function giftAct(a,b){const v=b.dataset.v;
   if(a=="gp-add"){const p=gpFind(v);if(!p)return;const k=GB.sel.findIndex(x=>x.p===p);
-    if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gp-item").querySelector("[data-gpv]"),vs=giftVariants(p);if(!vs.length)return;GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
+    if(k>=0)GB.sel.splice(k,1);else{const sel=b.closest(".gp-item").querySelector("[data-gpv]"),vs=giftVariants(p);if(!vs.length)return;
+      if(sel&&sel.value===""){const w=b.closest(".gp-item").querySelector(".gp-varw");if(w)w.classList.add("ask");sel.focus();return}   // no model yet: the list asks for it
+      GB.sel.push({p,vi:sel?+sel.value:vs[0].i})}
     gpRenderGrid();gpRenderBox();return}
   if(a=="gp-rm"){GB.sel.splice(+v,1);gpRenderGrid();gpRenderBox();return}
   if(a=="gp-dept"){GB.dept=v;GB.shown=24;gpRenderChips();gpRenderGrid();return}
@@ -12736,7 +12808,7 @@ function samsungHTML(){const m=B.m,sp=summaryPrice(),inStock=comboOK(m,sel()),in
 function goesWith(m){if(typeof PHI=="undefined"||typeof phOK!="function")return"";
   const list=PHI.filter(p=>phOK(p)&&(p.fits||[]).includes(m.id)).slice(0,8);if(!list.length)return"";
   const mf=optFam(m.name);
-  return `<div class="bs-acc">${list.map(p=>{const pi=picFor(p,mf),vi=varFor(p,m);return `<button type="button" class="bs-acccard" data-ph="${p.id}"${forAttr(p,mf)}${vi>0?` data-v="${vi}"`:""}><span class="bs-accpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,400)}" alt="" loading="lazy">`:noPicHTML(p)}</span><b>${esc(p.name)}</b><span>${money(phPrice(p).p)}</span><em>View</em></button>`}).join("")}</div>`}
+  return `<div class="bs-acc">${list.map(p=>{const pi=picFor(p,mf),vi=varFor(p,m);return `<button type="button" class="bs-acccard" data-ph="${p.id}"${forAttr(p,mf)}${vi>=0?` data-v="${vi}"`:""}><span class="bs-accpic">${pi!=null&&hasImg(pi)?`<img src="${phImg(pi,400)}" alt="" loading="lazy">`:noPicHTML(p)}</span><b>${esc(p.name)}</b><span>${money(phPrice(p).p)}</span><em>View</em></button>`}).join("")}</div>`}
 
 /* sticky product bar on the Apple page shows once the title has scrolled away */
 let barObs=null;
@@ -12949,14 +13021,15 @@ function accFiltered(){const all=accItems(),q=AP.q.trim().toLowerCase();
   list.sort(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
     :(a,b)=>(b.ok-a.ok)||(b._sc||0)-(a._sc||0)||(!!badgeOf(b.id)-!!badgeOf(a.id))||(b.off||0)-(a.off||0)||String(b.c).localeCompare(String(a.c)));
   return list}
-function accCard(x,mode){const p=x.p,ok=x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
+function accCard(x,mode){const p=x.p,seen=mode===true||mode==="dev"||cur.k!="acc"?null:fitSeen(x,AP.q.trim()),ok=seen?seen.ok&&!phHidden(p):x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=seen?seen:fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
-  const act=!ok?(mode==="dev"?`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`:`<span class="ap-na">Ask on WhatsApp</span>`):inBag?`<span class="ap-in">In your bag ✓</span>`
+  const act=!ok?(mode==="dev"?`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`:`<span class="ap-na">${seen&&fitOf(p).spec?"Sold out":"Ask on WhatsApp"}</span>`):inBag?`<span class="ap-in">In your bag ✓</span>`
     :nv==1&&!fv?`<button type="button" class="ap-add" data-apadd="${esc(p.id)}" aria-label="Add ${esc(p.name)} to your bag">Add</button>`
     :`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`;
-  return `<article class="ap-card${ok?"":" na"}"><a class="ap-hit" href="${prodUrl(p)}${fv?"?for="+fv:""}" aria-label="${esc(p.name)}"></a>
+  const to=[seen&&seen.i!=null&&p.vars.length>1?"v="+seen.i:"",fv?"for="+fv:""].filter(Boolean).join("&");
+  return `<article class="ap-card${ok?"":" na"}"><a class="ap-hit" href="${prodUrl(p)}${to?"?"+to:""}" aria-label="${esc(p.name)}"></a>
     <div class="ap-img">${i!=null&&hasImg(i)?`<img onload="this.style.visibility=''" src="${phImg(i,600)}" ${phSrcset(i)} alt="" loading="lazy">`:noPicHTML(p)}</div>
-    <p class="ap-brand">${esc(p.brand||ACC_DEPT[p.dept]||"")}</p><h3>${esc(p.name)}</h3>
+    <p class="ap-brand">${esc(p.brand||ACC_DEPT[p.dept]||"")}</p><h3>${esc(p.name)}</h3>${(l=>l?`<p class="ap-brand ap-fits">Fits: ${esc(l)}</p>`:"")(fitLine(p,seen?seen.i:null,2))}
     <div class="ap-foot">${ok?`<span class="ap-price">${price}</span>`:""}${act}</div></article>`}   // like the rest of the store: no price on what isn't in stock
 function accTilesHTML(){const items=accItems().filter(x=>AP.all||x.ok);
   const depts=PH.depts.map(([k,l])=>[k,l,items.filter(x=>x.dept==k)]).filter(d=>d[2].length);
@@ -12976,6 +13049,7 @@ function accListHTML(){const base=accItems().filter(x=>(AP.all||x.ok)&&(!AP.cat|
   const pills=ssList.length>1?`<div class="ap-pills" role="group" aria-label="${esc(AP.sub)}"><button type="button" data-apss="" aria-pressed="${!AP.ss}">All</button>${ssList.map(s=>`<button type="button" data-apss="${esc(s)}" aria-pressed="${AP.ss==s}">${esc(s)}</button>`).join("")}</div>`:"";
   return `${chips}${pills}
     ${shown.length?`<div class="ap-grid">${shown.map(accCard).join("")}</div>`
+      :AP.q.trim()&&fitQuery(AP.q.trim()).named?`<div class="ap-empty"><b>${esc(fitMissText(fitQuery(AP.q.trim())))}</b><a class="cxb cxb-ghost" href="${esc(fitMissWA(fitQuery(AP.q.trim())))}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`
       :`<div class="ap-empty"><b>Nothing here right now.</b><span>${AP.all?"Try another category or search.":"Try showing all items, or tell us what you need on WhatsApp."}</span>${AP.all?"":`<button type="button" class="cxb cxb-ghost" data-apall>Show all items</button>`}</div>`}
     ${list.length>shown.length?`<p class="ap-more"><button type="button" class="cxb cxb-ghost" data-apmore>Show more</button></p>`:""}`}
 function renderAcc(){const T=ACC_TXT[AP.eco];page.className="cxpage cxp ap-page";
@@ -12994,16 +13068,26 @@ page.addEventListener("click",e=>{if(cur.k!="acc")return;
   const ss=e.target.closest("[data-apss]");if(ss){AP.ss=ss.dataset.apss;AP.limit=24;accSync();accRedraw();return}
   if(e.target.closest("[data-apall]")){AP.all=!AP.all;AP.limit=24;accRedraw(true);return}
   if(e.target.closest("[data-apmore]")){AP.limit+=24;accSync();const y=scrollY;accRedraw();jump(y);return}
-  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const p=PHmap.get(a.dataset.apadd);if(p){const vi=phVars(p).findIndex(v=>v.ok);if(vi>=0)addPH(p,vi)}return}});
+  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const p=PHmap.get(a.dataset.apadd);if(p)quickAdd(p);return}});
+/* "Add" on a card: only when there is nothing to choose; otherwise the product opens and asks */
+function quickAdd(p){if(fitAsk(p)){nav(prodUrl(p));return}const vi=phVars(p).findIndex(v=>v.ok);if(vi>=0)addPH(p,vi)}
 page.addEventListener("input",e=>{if(cur.k!="acc"||e.target.id!="apQ")return;AP.q=e.target.value;AP.limit=24;accSync();accRedraw()});
 page.addEventListener("change",e=>{if(cur.k!="acc"||e.target.id!="apSort")return;AP.sort=e.target.value;AP.limit=24;accSync();accRedraw()});
 
 /* ---------- one page per product (instead of the pop-up) ---------- */
 const PR={p:null,sel:[],photo:0,fam:null};
 function startProd(p,q){PR.p=p;PR.fam=isMix(p)&&q&&mixFams(p).has(q.get("for"))?q.get("for"):null;
+  const v0=q&&q.get("v"),named=v0!=null&&/^\d+$/.test(v0)&&p.vars[+v0];
+  if(!named&&fitAsk(p,PR.fam)){PR.sel=Array(optCount(p)).fill(null);PR.photo=0;return}   // no model asked for: none is chosen, and the page asks
   const inF=i=>!PR.fam||famIn(p.vars[i].t,PR.fam),okF=phVars(p).findIndex((v,i)=>v.ok&&inF(i)),anyF=p.vars.findIndex((v,i)=>inF(i));
-  const vi0=q&&q.get("v")!=null&&p.vars[+q.get("v")]?+q.get("v"):okF>=0?okF:PR.fam?anyF:phVars(p).findIndex(v=>v.ok);
-  PR.sel=(p.vars[vi0<0?0:vi0].t||"").split(" / ").filter(Boolean);PR.photo=0}
+  const vi0=named?+v0:okF>=0?okF:PR.fam?anyF:phVars(p).findIndex(v=>v.ok);
+  PR.sel=fitParts(p,vi0<0?0:vi0).slice();PR.photo=0}
+/* still waiting for the model? */
+const prAsk=()=>{const F=fitOf(PR.p);return fitAsk(PR.p,PR.fam)&&!PR.sel[F.k]};
+/* the chosen option is in the address, so a refresh, Back and a shared link open exactly that one */
+function prSync(){if(prAsk())return;const p=PR.p,x=new URLSearchParams(location.search),i=phVarIdx(p,PR.sel);if(i<0||p.vars.length<2)return;x.delete("v");const l=["v="+i].concat([...x].map(([k,v])=>k+"="+encodeURIComponent(v)));
+  try{history.replaceState(history.state,"",location.pathname+"?"+l.join("&"))}catch(e){}shownAt=location.pathname+location.search}
+const prShow=()=>{const y=scrollY;prSync();renderProd();jump(y)};
 // device pages (iPad, Mac, Galaxy Tab): each option as a big box with its price, like the phone pages
 const devParts=v=>String(v.t||"").split(/ \/ |,\s*/).map(x=>x.trim()).filter(x=>x&&!/^(new|standard)$/i.test(x));
 const DEV_OPTN=[[/inch|"/i,"Size","Choose your size."],[/^\d+\s*gb\s*\/\s*\d+\s*(gb|tb)$/i,"Memory","RAM and storage."],[/^\d+\s*(gb|tb)\s*(ram)?$/i,"Storage","How much space do you need?"],
@@ -13025,20 +13109,21 @@ function devOptsHTML(p,vi){if(p.vars.length<2)return"";
       const same=all.filter(x=>x.pt[k]==val),want=cur.pt.slice();want[k]=val;
       const exact=same.find(x=>x.pt.every((y,m)=>y==want[m]));   // this choice with the others kept; if that combination doesn't exist, the lowest price for it
       return tile((exact||same[0]).i,val,devTilePrice(p,exact?[exact.i]:same.map(x=>x.i)),cur.pt[k]==val)}).join("")}</div></section>`}).join("")}
-function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),ok=v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi,inBag=cartHas(key);
+function prodHTML(){const p=PR.p,ask=prAsk(),F=fitOf(p),vi=Math.max(0,phVarIdx(p,PR.sel)),v=ask?Object.assign({},phV(p,vi),{img:"",t:""}):phV(p,vi),ok=ask||v.ok&&!phHidden(p),key="ph:"+p.id+":"+vi,inBag=!ask&&cartHas(key),sold=!ask&&!ok&&F.spec;
+  const lows=ask?p.vars.map((x,i)=>i).filter(i=>!PR.fam||famIn(p.vars[i].t,PR.fam)).map(i=>phV(p,i)).filter(x=>x.ok&&x.p!=null).map(x=>x.p).sort((a,b)=>a-b):[];
   const mix=isMix(p),ef=mix?(PR.fam||optFam(v.t)||null):null;   // which brand this page is showing
   const eco=ef?ecoOfFam(ef):accEcoOf(p),T=ACC_TXT[eco];
   let pics=p.imgs.filter(phAvail);if(!pics.length)pics=p.imgs.slice(0,1).filter(hasImg);
   if(hasImg(v.img)&&phAvail(v.img)){pics=[v.img].concat(pics.filter(i=>i!==v.img))}
   if(mix)pics=pics.filter(i=>picOK(i,ef,v.t));   // no iPhone photo on a Galaxy or Infinix option
   const ph=Math.min(PR.photo,Math.max(0,pics.length-1));
-  const nopt=Math.max(p.opts.length,(p.vars[0].t||"").split(" / ").filter(Boolean).length);
-  const opts=Array.from({length:nopt},(_,k)=>{const vals=optVals(p,k).filter(val=>!PR.fam||p.vars.some(x=>(x.t||"").split(" / ")[k]==val&&famIn(x.t,PR.fam)));if(!vals.length||(vals.length==1&&p.vars.length==1))return"";
+  const nopt=optCount(p),mk=fitAsk(p,PR.fam)?F.k:-1;
+  const opts=Array.from({length:nopt},(_,k)=>{const vals=optVals(p,k).filter(val=>p.vars.some((x,i)=>fitParts(p,i)[k]==val&&(!PR.fam||famIn(x.t,PR.fam))&&(mk<0||k==mk||ask||fitParts(p,i)[mk]==PR.sel[mk])));if(!vals.length||(vals.length==1&&p.vars.length==1))return"";
     const nm=p.opts[k]||(k?"Option":"Choose");
-    return `<div class="pp-opt"><h2>${esc(nm[0].toUpperCase()+nm.slice(1))} <span>${esc(PR.sel[k]||"")}</span></h2><div class="pp-chips">${vals.map(val=>{const s=PR.sel.slice();s[k]=val;const j=phVarIdx(p,s),good=j>=0&&phV(p,j).ok;
+    return `<div class="pp-opt"${k==mk?" data-ppmodel":""}><h2>${esc(nm[0].toUpperCase()+nm.slice(1))} <span>${esc(PR.sel[k]||(k==mk?fitWhat(p):""))}</span></h2><div class="pp-chips">${vals.map(val=>{const s=PR.sel.slice();s[k]=val;const j=phVarIdx(p,s),good=j>=0&&phV(p,j).ok;
       return `<button type="button" data-ppo="${k}" data-v="${esc(val)}" aria-pressed="${PR.sel[k]==val}" class="${good?"":"na"}">${esc(val)}</button>`}).join("")}</div></div>`}).join("");
   const off=v.p!=null&&v.cp>v.p?Math.round((1-v.p/v.cp)*100):0;
-  const fits=(p.fits||[]).map(id=>modelById(id)).filter(m=>m&&(!ef||famIn(m.name,ef))).map(m=>m.name);
+  const fits=F.spec?[]:(p.fits||[]).map(id=>modelById(id)).filter(m=>m&&(!ef||famIn(m.name,ef))).map(m=>m.name);
   const desc0=(phO(p.id)||{}).desc??p.desc;
   const dv=devOf(p),dopts=dv?devOptsHTML(p,vi):"";
   const more=dv?devItems(dv).filter(x=>x.id!=p.id).slice(0,8):storeItems().filter(x=>x.id!=p.id&&x.sub==p.sub&&ecoHas(x,eco)).map(x=>famView(x,eco)).filter(x=>x.ok).sort((a,b)=>String(b.c).localeCompare(String(a.c))).slice(0,8);
@@ -13052,12 +13137,13 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
       <div class="pp-info">
         <p class="pp-brand">${esc(p.brand||"")}${p.brand?" · ":""}${esc(dv?DEV[dv].name:p.sub)}</p>
         <h1>${esc(p.name)}</h1>${dv&&p.vars.length==1&&String(v.t||"").replace(/\b(new|standard)\b/ig,"").replace(/[,\s]+/g,"")?`<p class="pp-spec">${esc(String(v.t).replace(/\b(new|standard)\b/ig,"").replace(/(,\s*)+/g,", ").replace(/^[,\s]+|[,\s]+$/g,""))}</p>`:""}
-        ${ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
+        ${(l=>l?`<p class="pp-cond pp-fits">Fits: ${l==FIT_ASK?`<a href="${esc(waURL(`Hello Connectify! Which models does this fit: ${p.name}${v.t?` (${v.t})`:""}?`))}" target="_blank" rel="noopener">${FIT_ASK}</a>`:esc(l)}</p>`:"")(fitLine(p,ask||F.k<0?null:vi,ask?4:0))}
+        ${ask?`<p class="pp-price">${!lows.length?"Price on WhatsApp":(lows[0]!=lows[lows.length-1]?"From ":"")+money(lows[0])}</p>`:sold?`<p class="pp-price pp-noprice">Sold out for ${esc(fitDetail(p,vi).replace(/^For /,""))}</p>`:ok?`<p class="pp-price">${v.p==null?"Price on WhatsApp":money(v.p)}${off?` <s>${money(v.cp)}</s> <span class="pp-off">-${off}%</span>`:""}</p>`:`<p class="pp-price pp-noprice">Price confirmed on WhatsApp</p>`}
         ${p.sub=="Phones"?(k=>`<p class="pp-cond">${CONDS[k]?"Condition: "+CONDS[k].label:COND_ASK}</p>`)(cxListedCond(v.t,desc0)):""}
         ${dv?dopts:opts}
         
-        <div class="pp-acts">${ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
-          :`<button type="button" class="cxb cxb-main" data-ppwa>Confirm on WhatsApp</button>`}</div>
+        <div class="pp-acts">${ask?`<button type="button" class="cxb cxb-main" data-ppask>${fitWhat(p)}</button>`:ok?(inBag?`<button type="button" class="cxb cxb-main" disabled>In your bag ✓</button>`:`<button type="button" class="cxb cxb-main" data-ppadd>Add to bag</button>`)
+          :`<button type="button" class="cxb cxb-main" data-ppwa>${sold?"Ask us":"Confirm"} on WhatsApp</button>`}</div>
         ${fits.length?`<div class="pp-sec"><h2>Fits</h2><p>${esc(fits.join(", "))}</p></div>`:""}
         ${(b=>b&&`<div class="pp-sec"><h2>About this product</h2>${b}</div>`)(descBox(p,"pd",mix&&ef?ef:""))}
       </div></div>
@@ -13065,17 +13151,16 @@ function prodHTML(){const p=PR.p,vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi),o
 function renderProd(){page.className="cxpage cxp pp-page";page.innerHTML=prodHTML()}
 page.addEventListener("click",e=>{if(cur.k!="prod"||!PR.p)return;const p=PR.p;
   const im=e.target.closest("[data-ppimg]");if(im){PR.photo=+im.dataset.ppimg;const y=scrollY;renderProd();jump(y);return}
-  const dt=e.target.closest("[data-ppv]");if(dt){PR.sel=(p.vars[+dt.dataset.ppv].t||"").split(" / ");PR.photo=0;const y=scrollY;renderProd();jump(y);return}
-  const o=e.target.closest("[data-ppo]");if(o){const k=+o.dataset.ppo;PR.sel[k]=o.dataset.v;
-    if(phVarIdx(p,PR.sel)<0){const j=p.vars.findIndex(v=>(v.t||"").split(" / ")[k]==o.dataset.v);if(j>=0)PR.sel=(p.vars[j].t||"").split(" / ")}
-    PR.photo=0;const y=scrollY;renderProd();jump(y);return}
-  if(e.target.closest("[data-ppadd]")){const vi=Math.max(0,phVarIdx(p,PR.sel));if(phV(p,vi).ok&&!phHidden(p))addPH(p,vi);return}
+  const dt=e.target.closest("[data-ppv]");if(dt){PR.sel=fitParts(p,+dt.dataset.ppv).slice();PR.photo=0;prShow();return}
+  const o=e.target.closest("[data-ppo]");if(o){PR.sel=optPick(p,PR.sel,+o.dataset.ppo,o.dataset.v,PR.fam);PR.photo=0;prShow();return}
+  if(e.target.closest("[data-ppask]")){const b=page.querySelector("[data-ppmodel]");if(b){const n=document.querySelector(".nav");scrollTo({top:b.getBoundingClientRect().top+scrollY-(n?n.offsetHeight+20:80),behavior:"smooth"});const c=b.querySelector("button");if(c)c.focus({preventScroll:true})}return}
+  if(e.target.closest("[data-ppadd]")){const vi=phVarIdx(p,PR.sel);if(vi<0||prAsk())return;if(phV(p,vi).ok&&!phHidden(p))addPH(p,vi);return}
   if(e.target.closest("[data-ppwa]")){const vi=Math.max(0,phVarIdx(p,PR.sel)),v=phV(p,vi);
-    showWA(`Hello Connectify! I'm interested in: ${p.name}${v.t?` (${v.t})`:""}. Can you get it for me?`,"Confirm on WhatsApp",`We confirm this one with you first. This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}).`);return}
-  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const q=PHmap.get(a.dataset.apadd);if(q){const vi=phVars(q).findIndex(v=>v.ok);if(vi>=0)addPH(q,vi)}}});
+    showWA(`Hello Connectify! I'm interested in: ${p.name}${v.t||fitOf(p).spec?` (${fitDetail(p,vi)})`:""}. Can you get it for me?`,"Confirm on WhatsApp",`We confirm this one with you first. This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}).`);return}
+  const a=e.target.closest("[data-apadd]");if(a){e.preventDefault();const q=PHmap.get(a.dataset.apadd);if(q)quickAdd(q)}});
 /* a product tapped anywhere (search, buy pages) opens its page, not the old pop-up */
 if(typeof openPH=="function"){const op0=openPH;openPH=function(id,vi,fam){const p=!window.CX_SHOP_PAGE&&PHmap.get(id);
-  if(p){const q=[vi!=null&&vi>0?"v="+vi:"",fam&&isMix(p)&&mixFams(p).has(fam)?"for="+fam:""].filter(Boolean).join("&");nav(prodUrl(p)+(q?"?"+q:""));return true}return op0.apply(this,arguments)}}
+  if(p){const q=[vi!=null&&p.vars.length>1&&p.vars[vi]?"v="+vi:"",fam&&isMix(p)&&mixFams(p).has(fam)?"for="+fam:""].filter(Boolean).join("&");nav(prodUrl(p)+(q?"?"+q:""));return true}return op0.apply(this,arguments)}}
 
 /* ---------- the accessories story pages (apple.com's iPhone Accessories): a floating bar, picks by need,
    feature rows by category, and Shop all for the full list. Only in-stock items, our own photos. ---------- */
@@ -13157,7 +13242,7 @@ const ckForm=()=>$i("dfoot");
 function ckPark(){const f=ckForm(),d=$i("drawer");if(f&&d&&f.parentNode!==d)d.appendChild(f)}
 const ckSum=()=>{const priced=cart.filter(i=>i.price!=null);return{sum:priced.reduce((s,i)=>s+i.price,0),priced:priced.length,others:cart.length-priced.length}};
 const ckInfo=()=>{try{return DB.content.info}catch(e){return{}}};
-function ckLink(it){if(it.kind=="ph"){const p=PHmap.get(it.id);if(p&&!phHidden(p))return prodUrl(p)}
+function ckLink(it){if(it.kind=="ph"){const p=PHmap.get(it.id);if(p&&!phHidden(p))return prodUrl(p)+(p.vars.length>1&&p.vars[it.vi]?"?v="+it.vi:"")}
   if(it.kind=="phone"){const m=modelById(it.id);if(m&&!m.custom)return"/"+buySlug(m)}return""}
 /* a phone in the bag: its own photo if it has one, else the photo of the colour that was chosen */
 function phonePic(it){const m=modelById(it.id);if(!m)return"";
