@@ -2593,6 +2593,7 @@ html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 .us-fault{color:#B3261E;font-size:var(--fz13);font-weight:600;white-space:nowrap}html:not([data-theme=light]) .us-fault{color:#FF9C9C}.us-price .us-fault{margin-left:6px}
 .us-acts{display:grid;gap:8px;margin-top:12px}
 .us-acts .cxb{min-height:42px;font-size:var(--fz13)}
+[data-act=uphotos]{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:left}[data-act=uphotos] svg{flex:none}
 @media (max-width:1100px){.us-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:800px){.us-grid{grid-template-columns:repeat(2,1fr);gap:12px}.us-count{margin-left:0;width:100%}}
 @media (max-width:480px){.us-grid{grid-template-columns:1fr}.us-series{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}}
@@ -2681,6 +2682,7 @@ html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!i
 /* asking for real photos shows only the message and the buttons, no title or explanation */
 #waModal.wa-bare #mt,#waModal.wa-bare #waLead{display:none}
 #waModal.wa-bare .bubble{margin-top:0}
+#waModal .bubble{overflow-wrap:anywhere}#waModal #waClose{color:#E7E7EC}
 /* ===== accessories pages: the Gift Box design language (light grey tiles, 18px cards, black pills, burgundy accents) ===== */
 .cxp .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ap-page{--c-card:#fff;--c-tile:#F5F5F7}
@@ -9873,6 +9875,10 @@ function phoneAskItem(){
   return {kind:"phone",id:m.id,key,unit:unit&&unit.id||""};
 }
 const photoText=parts=>`Hello Connectify! I'd like real photos of: ${joinAsk(parts)}. Could you please send photos of this exact one?`;
+/* a used phone: one message asks for real photos, the battery health and the scratches, and names the exact phone (its link opens that very unit) */
+const PHOTO_ASK="Photos, battery & scratches",PHOTO_SAY="Ask on WhatsApp for real photos, battery health and scratches";
+function usedAskText(m,s){const u=s.id&&s.m==m.id?s:(DB.units||[]).find(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&uFree(u)),at={color:s.color||s.c,st:s.st,cond:s.cond,sim:s.sim};
+  return `Hello Connectify! I'm asking about this exact phone: ${joinAsk(phoneAskParts(m,at))}.\n\nCould you please send me:\n- Real photos of it\n- Its battery health\n- Any scratches or marks${u?`\n\nProduct link: https://www.connectifylb.com/?${Object.entries(Object.assign({p:"phone",id:m.id,unit:u.id},at)).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&")}`:""}`}
 function withCond(parts,cond){const lab=cond&&cond!="ask"&&CONDS[cond]&&CONDS[cond].label;if(!lab)return parts;
   const said=parts.join(" ");if(said.toLowerCase().includes(lab.toLowerCase())||cond=="new"&&/\bnew\b/i.test(said))return parts;return parts.concat(lab)}
 function phoneAskParts(m,s){const parts=[];if(m&&m.name)parts.push(m.name);if(s.color)parts.push(s.color);if(s.st)parts.push(fmtGB(s.st));
@@ -9882,7 +9888,7 @@ function showPhoneRealPhotos(m,s){if(!m||!PHOTO_CONDS[s.cond])return false;
   return (DB.units||[]).some(u=>u.m==m.id&&u.c==s.color&&u.st==s.st&&u.cond==s.cond&&u.sim==s.sim&&uFree(u))}
 function phoneActsHTML(){const m=pvs.m;if(!m)return"";
   const ok=comboOK(m,pvs),parts=phoneAskParts(m,pvs),inCart=cartHas(variantKey()),photos=showPhoneRealPhotos(m,pvs),bad=faultyUnit(m,pvs);
-  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${bad?waURL(faultAsk(m,bad)):waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}${bad?"Ask about this phone":"Ask for availability"}</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" target="_blank" rel="noopener" href="${waURL(photoText(parts))}">${WA_SVG}Ask for real photos</a>`:""}`}
+  return `${ok?`<button type="button" class="btn btn-main" id="pvAdd" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`:""}${ok?"":`<a class="btn btn-wa" id="pvAsk" target="_blank" rel="noopener" href="${bad?waURL(faultAsk(m,bad)):waURL(availInquiry(parts,phoneAskItem()))}">${WA_SVG}${bad?"Ask about this phone":"Ask for availability"}</a>`}${photos?`<a class="btn btn-wa" id="pvPhotos" aria-label="${PHOTO_SAY}" target="_blank" rel="noopener" href="${waURL(usedAskText(m,pvs))}">${WA_SVG}${esc(PHOTO_ASK)}</a>`:""}`}
 function bindPhoneAdd(){const a=$("pvAdd");if(!a)return;a.onclick=()=>{
   const m=pvs.m;if(!m||!comboOK(m,pvs)){renderPV();return}
   const unit=bestUnit(m,pvs);if(!unit||!(unit.qty>0)){renderPV();return}
@@ -12915,7 +12921,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
       <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
       <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note&&!(unitFault(u)&&!/[.;,]\s*\S/.test(u.note))?`<p class="us-note">${esc(u.note)}</p>`:""}
       <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}${faultTag(u)}</p>
-      <div class="us-acts">${unitFault(u)?`<a class="cxb cxb-main" href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:`<button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`}<button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+      <div class="us-acts">${unitFault(u)?`<a class="cxb cxb-main" href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:`<button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`}<button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}" aria-label="${PHOTO_SAY}: ${esc(usedTitle(m,u))}">${WA_SVG}<span>${esc(PHOTO_ASK)}</span></button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used ${who} ${filtered?"matches":"phones"} right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="${b}">Message us</button></div>`}</div>
   </div></div>`}
 function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
@@ -12934,7 +12940,7 @@ function usedAppleHTML(){const st=U.apple,all=usedUnits("apple");
       <aside class="ua-side">${fl("Models","models",ms.map(m=>m.id),id=>modelById(id).name)}${fl("Condition","conds",conds,c=>CONDS[c].label)}${fl("Capacity","st",sts,fmtGB)}
         ${st.models.size+st.conds.size+st.st.size?`<button type="button" class="cxb cxb-link" data-act="ureset">Reset</button>`:""}</aside>
       <div class="ua-grid">${list.length?list.map(u=>{const m=modelById(u.m),inCart=cartHas(unitKey(u));return `<article class="ua-card"><img src="${esc(unitPic(m,u))}" data-fb="${esc(mPic(m))}" alt="${esc(usedTitle(m,u))}" loading="lazy"><h3>${esc(usedTitle(m,u))}</h3><p class="ua-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="ua-note">${esc(u.note)}</p>`:""}<p class="ua-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
-        <div class="ua-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-link" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+        <div class="ua-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-link" data-act="uphotos" data-u="${u.id}" aria-label="${PHOTO_SAY}: ${esc(usedTitle(m,u))}">${WA_SVG}<span>${esc(PHOTO_ASK)}</span></button></div></article>`}).join("")
         :`<div class="ua-empty"><b>No used iPhone matches right now.</b><span>Tell us what you're looking for and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="apple">Message us</button></div>`}</div>
     </div>
     <section class="ua-why"><h2>Why buy used from Connectify</h2><div class="ua-whygrid">
@@ -12960,7 +12966,7 @@ function usedSamsungHTML(){const st=U.samsung,all=usedUnits("samsung");
       <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
       <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note?`<p class="us-note">${esc(u.note)}</p>`:""}
       <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}</p>
-      <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}">Real photos</button></div></article>`}).join("")
+      <div class="us-acts"><button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button><button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}" aria-label="${PHOTO_SAY}: ${esc(usedTitle(m,u))}">${WA_SVG}<span>${esc(PHOTO_ASK)}</span></button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used Galaxy matches right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="samsung">Message us</button></div>`}</div>
   </div></div>`}
 /* leaving the single phone a search result opened: back to the full page, also in the address */
@@ -12975,7 +12981,7 @@ function usedAct(a,b){const st=U.apple,ss=U[cur.b]||U.samsung;
     const row={key,kind:"phone",id:m.id,unit:u.id,price:u.p>0?u.p:null,title:m.name,hex:hexOf(m,u.c),detail:`${fmtGB(u.st)}, ${u.c}, ${CONDS[u.cond].label}, ${SIMS[u.sim].label}`};if(CONDS[u.cond])row.cond=u.cond;
     cart.push(row);renderCart();openCart(true)}
   else if(a=="uphotos"){const u=(DB.units||[]).find(x=>x.id==b.dataset.u),m=u&&modelById(u.m);if(!m)return;
-    showWA(photoText(phoneAskParts(m,{color:u.c,st:u.st,cond:u.cond,sim:u.sim})),"Ask for real photos",`This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}). We send photos and a short video of this exact phone.`);return}
+    showWA(usedAskText(m,u),"Ask for real photos",`This opens WhatsApp with your message ready to send to Connectify (${WA_SHOW}).`);return}
   else if(a=="uwant"){showWA(`Hello Connectify! I'm looking for a used ${b.dataset.b=="apple"?"iPhone":"Samsung Galaxy"}: `,"Tell us what you're looking for",`This opens WhatsApp so you can tell Connectify (${WA_SHOW}) which phone you want.`);return}
   else return;
   const y=scrollY;renderUsed(cur.b);jump(y)}
