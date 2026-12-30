@@ -1963,6 +1963,10 @@ html.th-switch *,html.th-switch *::before,html.th-switch *::after{transition:non
 
 /* dark islands: the "Just launched" cards and the footer stay dark on the light page, so they keep the dark colour settings */
 html[data-theme=light] :is(.model,footer){color-scheme:dark;--abyss:#0A0A0A;--deep:#141414;--panel:#1B1B1B;--line:rgba(168,168,168,.16);--ice:#F3F3F3;--mist:#A2A2A2;--teal:#E8E8EC;--ink:#161616;--volt:#696969;color:var(--ice)}
+/* the windows (a phone, an accessory, the WhatsApp message) are dark in both themes, so their text is light in both. The grey is a step lighter: the page behind shines through a little */
+.mbox{color-scheme:dark;--abyss:#0A0A0A;--deep:#141414;--panel:#1B1B1B;--line:rgba(168,168,168,.16);--ice:#F3F3F3;--mist:#B4B4B8;--teal:#E8E8EC;--ink:#161616;--volt:#696969;color:var(--ice)}
+.modal .mbox .btn-main{background:#0071E3;color:#fff}.modal .mbox .btn-main:hover{background:#0077ED;box-shadow:none}
+.mbox .chips2 button[aria-pressed=true]{color:var(--ice)}.mbox .offb{background:#D22B31}
 html[data-theme=light] footer{background:#0E0E10!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
 html[data-theme=light] footer svg.wm{fill:#FFFFFF}
 /* the intro is always dark, so its logo is always white */
@@ -2682,7 +2686,7 @@ html.noshop .cxroute[data-route=shop],html.noshop [data-shoplink]{display:none!i
 /* asking for real photos shows only the message and the buttons, no title or explanation */
 #waModal.wa-bare #mt,#waModal.wa-bare #waLead{display:none}
 #waModal.wa-bare .bubble{margin-top:0}
-#waModal .bubble{overflow-wrap:anywhere}#waModal #waClose{color:#E7E7EC}
+#waModal .bubble{overflow-wrap:anywhere}
 /* ===== accessories pages: the Gift Box design language (light grey tiles, 18px cards, black pills, burgundy accents) ===== */
 .cxp .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ap-page{--c-card:#fff;--c-tile:#F5F5F7}
