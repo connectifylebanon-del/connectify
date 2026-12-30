@@ -98,6 +98,9 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Never choose a model for the customer. It is chosen when they searched it, when the link names it (`?v=`), or when there is only one. Otherwise the page says "Choose your model" and nothing goes in the bag. The gift box does the same.
 - A sold-out model stays chosen and says so. Never switch to another one.
 - "Fits: …" comes only from our own product data, through `js/fit.js`. If the data is missing or doesn't agree with itself, it says "Ask us on WhatsApp". When the owner answers, write the models in `FIX` in that file.
+- A search for a model plus a general product (charger, cable, power bank, holder, headphones, speaker, microphone, tripod) shows those under "Not made for one model". Never write that they fit.
+- Such a search leaves out the wrong plug: Lightning up to the iPhone 14 and SE, USB-C from the iPhone 15 on. The plug comes from the product's own name, options or description. If our data contradicts itself or doesn't say which built-in cable it has, leave the product out and ask.
+- After adding a cable, charger, power bank, microphone or pair of headphones, add its plug, checked by eye, to `test/fixtures/plugs.json`. If the name doesn't say it but the description does, write it in `PLUG` in `js/fit.js`.
 - After adding a case, protector, band or tablet cover, add its models, checked by eye, to `test/fixtures/made-for.json`.
 
 ## Reviews
