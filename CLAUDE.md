@@ -82,7 +82,8 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - The sum is "Items total". Delivery is "Confirmed on WhatsApp".
 - Never "cash on delivery". Payment is confirmed on WhatsApp.
 - No stock counts or stock words. One exception: an option made for one model that we have run out of says "Sold out for iPhone 13".
-- No warranty promises, and no "graded".
+- Warranty: one sentence, only on used phones, word for word: "Warranty included. Ask us on WhatsApp for the details." Never write how long it lasts or what it covers. Leave it off a phone with a stated fault. Promise no warranty on anything else.
+- No "graded".
 - Trade-in: no "up to" amount anywhere, only an invitation to get an estimate.
 - Gift box: $79 minimum. The box itself is free and isn't counted as a product.
 - A product shows a brand only when we know its maker.
