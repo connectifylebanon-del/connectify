@@ -3,7 +3,7 @@
    "iPhone 13", "13 mini", "13 Pro" and "13 Pro Max" are four different models and never stand in for each other.
 
    CXFit.read(text)     the exact models named in a text, as keys: "iPhone 12 / 12 Pro" -> iphone:12, iphone:12pro
-   CXFit.query(text)    the models a customer typed, and the other words
+   CXFit.query(text)    the models a customer typed, and the other words. shelf: "samsung" or "apple", the accessories page they typed it on
    CXFit.product(p)     for one product: its options split properly, which one is the model, and the models of every option
    CXFit.name(key), CXFit.list(keys)   how they are written for customers
 
@@ -85,8 +85,10 @@ const uniq=a=>[...new Set(a)];
 function read(text,opt){opt=opt||{};const s=clean(text),keys=[],soft=[],spans=[],R={keys,soft,spans,series:false,unsure:false};
   const cut=(a,b)=>spans.push([a,b]);
   const isTab=/\b(galaxy\s*)?tab(let)?\s*[as]?\d|\bgalaxy tab\b/.test(s)||opt.fam=="tab",isPad=/\bipad\b/.test(s)||opt.fam=="ipad";
-  const isGW=/\b(?:galaxy|samsung)\s*watch\b/.test(s)||opt.fam=="gwatch";
-  const isAW=!isGW&&(/\b(?:apple\s*watch|iwatch)\b/.test(s)||opt.fam=="watch"||opt.q&&(/\bwatch\b/.test(s)&&!/smart ?watch/.test(s)||/\b(?:38|4[0-9])\s*mm\b/.test(s)&&/\b(?:band|strap)s?\b/.test(s)));
+  /* a customer who writes only "watch 7": a Galaxy Watch in Samsung accessories, an Apple Watch in Apple accessories, and anywhere else it can be either */
+  const saysA=/\b(?:apple|iwatch)\b/.test(s),forG=opt.q&&!saysA&&(opt.shelf=="samsung"||opt.shelf!="apple"&&/\b(?:galaxy|samsung)\b/.test(s));
+  const isGW=/\b(?:galaxy|samsung)\s*watch\b/.test(s)||opt.fam=="gwatch"||forG&&/\bwatch\b/.test(s);
+  const isAW=!isGW&&(/\b(?:apple\s*watch|iwatch)\b/.test(s)||opt.fam=="watch"||opt.q&&!forG&&(/\bwatch\b/.test(s)&&!/smart ?watch/.test(s)||/\b(?:38|4[0-9])\s*mm\b/.test(s)&&/\b(?:band|strap)s?\b/.test(s)));
   const isPods=/\bairpods\b/.test(s)||opt.fam=="airpods",isMac=/\bmac ?book\b/.test(s),isWhoop=/\bwhoop\b/.test(s)||opt.fam=="whoop";
   /* iPad */
   if(isPad){let t=s.replace(/\((?:\d{4}(?:\s*\/\s*\d{4})*)\)/g,m=>" ".repeat(m.length)),line="",re=/([^\/|,&]+?)(?=\s*(?:\/|\||,|&|\s-\s|$))/g,m;
@@ -109,16 +111,19 @@ function read(text,opt){opt=opt||{};const s=clean(text),keys=[],soft=[],spans=[]
   /* Galaxy Tab */
   if(isTab){const re=/\b(?:galaxy\s*)?(?:tab(?:let)?\s*)?([as])\s?(\d{1,2})(?!\d)(?:\s*(plus|ultra|fe|lite)\b)?/g;let m;while((m=re.exec(s))){keys.push("tab:"+m[1]+m[2]+(m[3]||""));cut(m.index,m.index+m[0].length)}}
   /* Galaxy Watch */
-  if(isGW){const m=/\bwatch\s*((?:\d|ultra|active)(?:\s*(?:\/|&|,|and)\s*(?:watch\s*)?(?:\d|ultra))*)(?!\s*mm)/.exec(s);
+  if(isGW){const m=/\bwatch\s*((?:\d|ultra|active)(?:\s*(?:\/|&|,|and)\s*(?:watch\s*)?(?:\d|ultra))*)(?!\d|\s*mm)/.exec(s);
     if(m){keys.push(...m[1].match(/\d|ultra|active/g).map(x=>"gwatch:"+x));cut(s.slice(0,m.index).search(/(?:(?:samsung|galaxy)\s*)*$/),m.index+m[0].length)}}
   /* Apple Watch: by case size. The 42 mm of Series 10 and 11 is smaller than the old 42 mm and takes the small bands */
   if(isAW){const new10=/\b(?:s|series)\s*1[01]\b/.test(s),ser=/\b(?:series|s)\s*(\d{1,2})\b/.exec(s)||opt.q&&/\bwatch\s*(\d{1,2})\b(?!\s*(?:\/|mm))/.exec(s);
     const t=s.replace(/\b(?:series|s)\s*\d{1,2}(?:\s*\/\s*s?\d{1,2}(?!\s*mm|\d))*/g,m=>" ".repeat(m.length)),re=/(?:^|[^\d.])(38|40|41|42|44|45|46|49)(?![\d.])(?:\s*mm\b)?/g;let m,n=0;
     while((m=re.exec(t))){n++;if(m[1]=="42"&&opt.q&&!ser)keys.push("watch:42","watch:42n");else keys.push("watch:"+(m[1]=="42"&&(new10||ser&&+ser[1]>=10)?"42n":m[1]));cut(m.index,m.index+m[0].length)}
     if(ser&&(n||opt.q))cut(ser.index,ser.index+ser[0].length);
+    const open=opt.q&&!saysA&&opt.shelf!="apple",line=/\bultra\b/.test(s)?"ultra":/\bse\b/.test(s)?"se":"";
     if(!n&&opt.q){const S=ser?+ser[1]:0,z=/\bultra\b(?:\s*\d\b)?/.exec(s),se=/\bse\b(?:\s*\d\b)?/.exec(s);
       const by=z?["49"]:S==10||S==11?["42n","46"]:S>=7&&S<=9?["41","45"]:S>=4&&S<=6||se?["40","44"]:S>=1&&S<=3?["38","42"]:[];
       keys.push(...by.map(x=>"watch:"+x));[z,se].forEach(x=>x&&cut(x.index,x.index+x[0].length));if(S&&!by.length)keys.push("watch:s"+S)}
+    if(open&&keys.some(k=>/^watch/.test(k))){const old=ser&&!/^watch/.test(ser[0]);R.watch=["Watch",ser&&(old?"Series ":"")+ser[1],line&&(line=="se"?"SE":"Ultra"),n&&uniq(keys.map(k=>/^watch:(\d+)/.exec(k)).filter(Boolean).map(m=>m[1])).join("/")+"mm"].filter(Boolean).join(" ");
+      if(line=="ultra")keys.push("gwatch:ultra");else if(ser&&!old&&ser[1].length==1)keys.push("gwatch:"+ser[1])}
     if(keys.some(k=>/^watch/.test(k))){const w=/\b(?:apple\s*)?i?watch\b/.exec(s);if(w)cut(w.index,w.index+w[0].length);const u=/\bultra\b/.exec(s);if(u&&opt.q)cut(u.index,u.index+5)}}
   /* a watch band by its width */
   {const re=/(?:^|[^\d.])(18|20|22|24)\s*mm\b/g;let m;if(opt.fam=="width"||opt.q&&/\b(band|strap)s?\b/.test(s))while((m=re.exec(s))){keys.push("width:"+m[1]);cut(m.index,m.index+m[0].length)}}
@@ -251,13 +256,14 @@ function near(a,b){if(a==b)return 0;const d=[];for(let i=0;i<=a.length;i++){d[i]
 function mend(q,known){const W=clean(q).trim().split(" "),good=["pro","max","mini","plus","ultra"];
   return W.map((w,i,a)=>{if(/\dpm$/.test(w)||w=="pm"&&/^\d+$/.test(a[i-1]||""))return w.replace(/pm$/," pro max").trim();if(/^\d+p$/.test(w)||w=="p"&&/^1\d$/.test(a[i-1]||""))return w.replace(/p$/," pro").trim();return w}).map((w,i)=>{if(!i||!/\d$|^(pro|z|fold|flip)$/.test(W[i-1])&&!good.includes(W[i-1])||!/^[a-z]{3,6}$/.test(w)||good.includes(w)||known&&known(w)||/^(for|and|new|red|pen|the|case|gen|air)$/.test(w))return w;
     return good.find(g=>near(w,g)==1&&w.length>2)||w}).join(" ")}
-/* known: words the shop uses (so "mint" stays mint). all: every model the shop has anything for */
-function query(q,known,all){const r=read(mend(q,known),{q:1});
+/* known: words the shop uses (so "mint" stays mint). all: every model the shop has anything for. shelf: see the top.
+   either: a watch typed without its maker, on neither shelf. Its label is what was typed, "Watch 7" */
+function query(q,known,all,shelf){const r=read(mend(q,known),{q:1,shelf});
   /* "iPhone SE" without its year, or "iPhone 18" when only the 18 Pro and Pro Max exist: any of them, so the customer picks */
   r.keys=r.keys.filter(k=>{const m=/^iphone:(se|\d+)$/.exec(k)||/^galaxy:([sa]\d+)$/.exec(k);if(!m||all&&all.has(k)||m[1]!="se"&&!(all&&[...all].some(x=>x.startsWith(k)&&!/\d/.test(x[k.length]))))return true;r.soft.push(k);return false});
   const has=k=>r.keys.length?r.keys.includes(k):r.soft.some(s=>k==s||k.startsWith(s)&&(!/\d$/.test(s)||!/^\d/.test(k.slice(s.length))));
-  const label=r.keys.length?list(r.keys):r.soft.map(k=>/^galaxy:z(fold|flip)$/.test(k)?"Galaxy Z "+cap(k.slice(8)):name(k).trim()).join(", ");
-  return{keys:r.keys,soft:r.soft,rest:r.rest,named:!!(r.keys.length||r.soft.length),exact:r.keys.length>0,has,label}}
+  const label=r.watch?[list(r.keys.filter(k=>!/^g?watch:/.test(k))),r.watch].filter(Boolean).join(", "):r.keys.length?list(r.keys):r.soft.map(k=>/^galaxy:z(fold|flip)$/.test(k)?"Galaxy Z "+cap(k.slice(8)):name(k).trim()).join(", ");
+  return{keys:r.keys,soft:r.soft,rest:r.rest,named:!!(r.keys.length||r.soft.length),exact:r.keys.length>0,either:!!r.watch,has,label}}
 
 /* ---------- chargers, cables, power banks, holders, headphones: not made for one model ----------
    A search such as "iPhone 13 charger" may show them, but never as made for that phone. What our own data does say is the plug: the end that goes in the phone.
@@ -331,10 +337,10 @@ function general(Q){if(!Q||!Q.named)return null;const W=String(Q.rest||"").split
   /* "charging cable" is a cable, "car phone holder" is a car holder, "apple" goes with "iPhone" */
   const cable=W.some(w=>/^(cables?|cords?)$/.test(w)),drop=w=>cable&&/^(charg(er|ers|ing|e))$/.test(w)||/^(phones?|mobile|apple)$/.test(w)||fam=="ipad"&&/^(m[1-9]|20\d\d|wifi)$/.test(w);
   const pen=W.some(w=>PENW.test(w));if(pen&&(W.some(w=>/^(holders?|tips?|nibs?)$/.test(w))||!/^(ipad|tab|iphone|galaxy|other)$/.test(fam)))return null;   // a "pen holder" is a case
-  const ports=ks.map(port);return{fam,keys:ks,pen,words:W.filter(w=>!drop(w)),ports:ports.every(Boolean)?uniq(ports):[],jack:!ks.every(noJack)}}
+  const ports=ks.map(port);return{fam,either:Q.either,keys:ks,pen,words:W.filter(w=>!drop(w)),ports:ports.every(Boolean)?uniq(ports):[],jack:!ks.every(noJack)}}
 function suits(p,G,F){if(G.pen)return penSuits(p,G);if(!GSUBS.test(p.sub)||APART.test(p.name))return null;F=F||product(p);const n=clean(p.name);if(F.spec||F.device||F.keys.some(k=>!/^airpods/.test(famOf(k))))return null;
   const watch=/\bwatch(es)?\b/.test(n);
-  if(G.fam=="watch"||G.fam=="gwatch"){if(!watch||!POWER.test(p.sub)&&p.sub!="Cables")return null;const a=/apple watch/.test(n),s=/(samsung|galaxy) watch/.test(n);return(G.fam=="watch"?s&&!a:a&&!s)?null:(p.vars||[]).map((_,i)=>i)}
+  if(G.fam=="watch"||G.fam=="gwatch"){if(!watch||!POWER.test(p.sub)&&p.sub!="Cables")return null;const a=/apple watch/.test(n),s=/(samsung|galaxy) watch/.test(n);return!G.either&&(G.fam=="watch"?s&&!a:a&&!s)?null:(p.vars||[]).map((_,i)=>i)}
   if(watch&&!/phone|in-1|magnetic & apple|flash/.test(n)||G.fam=="airpods"&&!POWER.test(p.sub)&&p.sub!="Cables")return null;
   const all=plugs(p).map((l,i)=>{
     if(!l)return p.sub=="Cables"?-1:i;                                           // a cable that doesn't say its plug is no answer to "which cable"
