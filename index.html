@@ -11695,8 +11695,8 @@ async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(awai
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
 /* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
-/* "unsealed" is an open box; "renewed" can mean many things, so it asks until the owner decides */
-const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK)||/renew/.test(v))return"ask";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* "unsealed" is an open box; "renewed" is a used phone, never "refurbished" */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/renew/.test(v))return"used";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
 /* the same condition, with the two older names counted as used */
 const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
