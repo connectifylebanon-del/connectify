@@ -70,6 +70,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Text sizes: only 13, 21, 34, 55 and 89 pixels, through the variables `--fz13` to `--fz89`. Never write a size by hand. Since December each name draws one step smaller (`--fz21` draws 13), and phones take the two biggest one step down again.
 - Main buttons are blue, `#0071E3`.
 - Dark mode: black page, cards `#161617`. Light mode: product photos on white.
+- The windows that open over the page (a phone link, an accessory, the WhatsApp message) are dark in both modes, with light text. `test/night5/window-light.test.mjs` measures that everything in them can be read.
 - Photos show products as they really look. Backdrops may change, products may not.
 - The home page ends after "One box, made personal".
 - The 3D gift box loads only on devices that can show it. Others get the still picture and don't download the 3D engine.
