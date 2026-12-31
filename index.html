@@ -3956,7 +3956,7 @@ if(/^\/(index\.html)?$/.test(location.pathname))cxHero3D();
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/catalog.js?v=1c9464e474"></script>
-<script src="js/fit.js?v=203d0cc18f"></script>
+<script src="js/fit.js?v=2a07ab35bd"></script>
 <script>
 const $=id=>document.getElementById(id);
 function shade(hex,amt){let n=parseInt(hex.replace("#",""),16);let r=n>>16,g=n>>8&255,b=n&255;
@@ -9568,7 +9568,12 @@ function faultAsk(m,u){const url="https://www.connectifylb.com/?"+Object.entries
 const faultTag=u=>unitFault(u)?` <span class="us-fault">${unitFault(u)}</span>`:"";
 /* the one warranty sentence, for a used phone in stock with no stated fault. The owner's words: never add how long or what it covers */
 const USED_WARRANTY="Warranty included. Ask us on WhatsApp for the details.";
-const usedWarranty=u=>u&&(u.cond=="used"||u.cond=="likenew"||u.cond=="refurb")&&!unitFault(u)?USED_WARRANTY:"";
+const usedWarranty=u=>u&&isUsed(u.cond)&&!unitFault(u)?USED_WARRANTY:"";
+/* battery health as customers read it. In the bag it comes from the exact phone in the stock list, never from another one like it */
+const isUsed=c=>c=="used"||c=="likenew"||c=="refurb";
+const batText=u=>u&&u.bat?`Battery health ${u.bat}%`:"Battery health: ask us";
+function cartBattery(it){if(!it||it.kind!="phone")return"";const u=it.unit&&DB.units.find(x=>x.id==it.unit);
+  return isUsed(u?u.cond:it.cond||String(it.key||"").split("|")[3])?batText(u):""}
 const comboOK=(m,s)=>matchUnits(m,s).length>0;
 const bestUnit=(m,s)=>matchUnits(m,s).sort((a,b)=>b.photos.length-a.photos.length||b.bat-a.bat)[0];
 const showColor=m=>(stockColors(m)[0]||m.colors[0]);
@@ -9926,7 +9931,7 @@ function renderPV(){
     ${u&&u.p>0?`<div class="pvprice"><b>${fmt$(u.p)}</b>${faultTag(u)}${u.cp>u.p?`<s>${fmt$(u.cp)}</s><span class="offb">-${Math.round((1-u.p/u.cp)*100)}%</span>`:""}</div>`:""}
     ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>${fmt$(refPrice(m,pvs.st,pvs.cond,pvs.color))}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
-    ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
+    ${u&&u.cond!="new"?`<span>${batText(u)}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
     ${usedWarranty(u)?`<span>${usedWarranty(u)}</span>`:""}
   </div>
   <div class="pvacts">${phoneActsHTML()}</div>
@@ -10350,9 +10355,10 @@ function fitDetail(p,i){const F=fitOf(p),v=phV(p,i),a=fitParts(p,i);if(!F.spec||
 /* "Fits: iPhone 13, 14" for the whole product, or for one option (i) */
 const fitLine=(p,i,max)=>{const F=fitOf(p);if(!F.spec)return"";const ks=i!=null?F.v[i]||[]:F.clear?F.keys:[];return ks.length?CXFit.list(ks,max):FIT_ASK};
 const FIT_ASK="Ask us on WhatsApp";
-/* what somebody typed, as a model and the other words. Remembered, because every product is compared with it */
+/* what somebody typed, as a model and the other words. Remembered, because every product is compared with it.
+   shelf: the accessories page it was typed on ("samsung", "apple"): "watch 7" is a Galaxy Watch on one and an Apple Watch on the other */
 let fitQ={q:null};
-function fitQuery(q){if(fitQ.q!==q)fitQ={q,r:CXFit.query(window.siteTyped?siteTyped(q):plainQuery(q),fitWords,fitAll())},fitQ.r.gen=CXFit.general(fitQ.r);return fitQ.r}
+function fitQuery(q,shelf){if(fitQ.q!==q||fitQ.shelf!==shelf)fitQ={q,shelf,r:CXFit.query(window.siteTyped?siteTyped(q):plainQuery(q),fitWords,fitAll(),shelf)},fitQ.r.gen=CXFit.general(fitQ.r);return fitQ.r}
 let FITW=null,FITA=null;
 const fitWords=w=>{if(!FITW){FITW=new Set();PHI.forEach(p=>(p.name+" "+p.vars.map(v=>v.t).join(" ")).toLowerCase().split(/[^a-z]+/).forEach(x=>FITW.add(x)))}return FITW.has(w)};
 const fitKey=m=>m._fk!==undefined?m._fk:(m._fk=CXFit.read(m.name).keys[0]||"");
@@ -10373,9 +10379,9 @@ const GEN_LINE="Not made for one model";
 const genFit=(p,Q)=>Q.gen?CXFit.suits(p,Q.gen,fitOf(p)):null;
 const genHead=()=>`<h2 class="gen-h">${GEN_LINE}</h2>`;
 /* the cards of a list, with that line before the first general product. Those come last in every list */
-const genSplit=(list,q,card)=>{const Q=q&&fitQuery(q),at=Q&&Q.gen?list.findIndex(x=>x.p&&siteGen(x,q)):-1;return list.map((x,i)=>(i==at?genHead():"")+card(x,i)).join("")};
+const genSplit=(list,q,card,shelf)=>{const Q=q&&fitQuery(q,shelf),at=Q&&Q.gen?list.findIndex(x=>x.p&&siteGen(x,q,shelf)):-1;return list.map((x,i)=>(i==at?genHead():"")+card(x,i)).join("")};
 /* one list item seen from a search: the option to open, whether it is in stock, and the price of that model only */
-function fitSeen(x,q){const Q=q&&x.p&&fitQuery(q);if(!Q||!Q.named)return null;let f=fitPick(x.p,Q);
+function fitSeen(x,q,shelf){const Q=q&&x.p&&fitQuery(q,shelf);if(!Q||!Q.named)return null;let f=fitPick(x.p,Q);
   if(!f){const g=genFit(x.p,Q);if(!g||g.length>=x.p.vars.length)return null;f={all:g,i:g.find(i=>phV(x.p,i).ok)??g[0],ok:g.some(i=>phV(x.p,i).ok)}}   // sold with either plug: the one this phone has
   const ps=f.all.map(i=>phV(x.p,i)).filter(v=>v.ok&&v.p!=null).map(v=>v.p).sort((a,b)=>a-b);
   return{i:f.i,ok:f.ok,p:ps.length?ps[0]:null,from:ps.length>1&&ps[0]!=ps[ps.length-1]}}
@@ -11160,10 +11166,10 @@ const forGen=(x,Q)=>{if(!x.p||!Q.gen||!genFit(x.p,Q))return false;const h=genHay
 const ODD=/hdmi|hdtv|rj45|ethernet|aux|3\.5|jack|otg|infrared|remote|card reader|\bhub\b|converter|headphone|extension|transmitter/;
 const genScore=(x,Q)=>{const n=lc(x.name),sq=squash(n),W=genWords(Q),t=Q.gen.words.join(" "),l=CXFit.plugs(x.p)[0];
   return W.filter(a=>wHit(n,sq,a)).length*2+(/charg|cable|bank|adapt/.test(t)&&l&&l.some(a=>Q.gen.ports.includes(a))?1:0)+(W.every(a=>wHit(lc(x.sub),squash(lc(x.sub)),a))?1:0)-(ODD.test(n)&&!ODD.test(t)?4:0)+(/charger/.test(t)&&x.sub=="Chargers"&&!/strip|socket|power ?bank/.test(n)?1:0)+(/\bcables?\b/.test(t)&&x.sub=="Cables"?2:0)-(/power ?bank/.test(n)&&!/bank/.test(t)?3:0)};
-window.siteGen=(x,q)=>{const Q=fitQuery(q);return !!Q.gen&&!forModel(x,Q)&&forGen(x,Q)};
-window.siteMatch=(x,q)=>{const Q=fitQuery(q);if(Q.named)return forModel(x,Q)||forGen(x,Q);const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
+window.siteGen=(x,q,shelf)=>{const Q=fitQuery(q,shelf);return !!Q.gen&&!forModel(x,Q)&&forGen(x,Q)};
+window.siteMatch=(x,q,shelf)=>{const Q=fitQuery(q,shelf);if(Q.named)return forModel(x,Q)||forGen(x,Q);const W=words(q);if(!W.length)return true;const h=x._hay||(x._hay=hayOf(x)),sq=x._sq||(x._sq=squash(h));return W.every(a=>wHit(h,sq,a))};
 /* how many of the words are in the product's own name: those come first */
-window.siteScore=(x,q)=>{const n=lc(x.name),sq=squash(n),Q=fitQuery(q);if(siteGen(x,q))return genScore(x,Q)-100;return words(Q.named?Q.rest:q).filter(a=>wHit(n,sq,a)).length};
+window.siteScore=(x,q,shelf)=>{const n=lc(x.name),sq=squash(n),Q=fitQuery(q,shelf);if(siteGen(x,q,shelf))return genScore(x,Q)-100;return words(Q.named?Q.rest:q).filter(a=>wHit(n,sq,a)).length};
 
 let IDX=null,idxT=0;
 function build(){
@@ -11196,6 +11202,7 @@ function find(q0){fresh();const q=norm(q0);q0=typed(q0);if(!q)return null;const 
     if(it.x.ok)s+=1.5;   // in stock first among equals
     items.push({it,s})});
   items.sort((a,b)=>b.s-a.s||(b.it.x.off||0)-(a.it.x.off||0));   // equals keep the store's own order: without a 0 here each browser ordered them its own way
+  if(Q.either){const isG=({it})=>fitOf(it.x.p).keys.some(k=>/^gwatch/.test(k)&&Q.has(k)),g=items.filter(isG),a=items.filter(x=>!isG(x));items.length=0;while(a.length||g.length)items.push(...a.splice(0,1),...g.splice(0,1))}   // "watch 8": Apple and Galaxy in turn, so both show
   const gen=Q.gen?IDX.items.filter(it=>!forModel(it.x,Q)&&forGen(it.x,Q)).map(it=>({it,s:genScore(it.x,Q)})).sort((a,b)=>b.it.x.ok-a.it.x.ok||b.s-a.s||(b.it.x.off||0)-(a.it.x.off||0)):[];
   const cats=IDX.cats.filter(c=>{const l=lc(c.label+" "+c.where);return W.every(a=>a.some(x=>x.split(" ").every(t=>l.includes(t))))}).slice(0,4);
   const miss=phones.length||items.some(({it})=>it.x.sub=="Phones")?"":unlisted(want.text),none=Q.named&&!phones.length&&!items.length&&!gen.length&&!miss?Q:null;
@@ -13062,16 +13069,16 @@ function accItems(){return storeItems().filter(x=>ecoHas(x,AP.eco)).map(x=>famVi
 /* the address carries the category, the search and the sort, and the history entry how far "Show more" went, so Back and a refresh find the same list */
 function accSync(){const base=accUrl(AP.eco,AP.cat,AP.sub,AP.ss),x=new URLSearchParams();if(AP.q.trim())x.set("q",AP.q.trim());if(AP.sort!="featured")x.set("sort",AP.sort);
   const u=x.toString()?base+(base.includes("?")?"&":"?")+x:base,st=Object.assign({},history.state,{n:AP.limit});try{history.replaceState(st,"",u)}catch(e){}shownAt=location.pathname+location.search}
-function accFiltered(){const q=AP.q.trim().toLowerCase(),gen=q&&fitQuery(q).gen;let all=accItems();
-  if(gen&&AP.eco!="others")all=all.concat(storeItems().filter(x=>ecoHas(x,"others")&&!ecoHas(x,AP.eco)&&siteGen(x,q)));   // most chargers and holders are on the shelf for every phone
+function accFiltered(){const q=AP.q.trim().toLowerCase(),gen=q&&fitQuery(q,AP.eco).gen;let all=accItems();
+  if(gen&&AP.eco!="others")all=all.concat(storeItems().filter(x=>ecoHas(x,"others")&&!ecoHas(x,AP.eco)&&siteGen(x,q,AP.eco)));   // most chargers and holders are on the shelf for every phone
   let list=all.filter(x=>(AP.all||x.ok)&&(!AP.cat||x.dept==AP.cat)&&(!AP.sub||x.sub==AP.sub)&&(!AP.ss||accSS(x,AP.eco).includes(AP.ss))
-    &&(!q||siteMatch(x,q)));
-  const pr=x=>x.price==null?1e9:x.price;if(q)list.forEach(x=>{x._sc=siteScore(x,q)});else list.forEach(x=>{x._sc=0});
+    &&(!q||siteMatch(x,q,AP.eco)));
+  const pr=x=>x.price==null?1e9:x.price;if(q)list.forEach(x=>{x._sc=siteScore(x,q,AP.eco)});else list.forEach(x=>{x._sc=0});
   const ord=(AP.sort=="low"?(a,b)=>pr(a)-pr(b):AP.sort=="high"?(a,b)=>(b.price??-1)-(a.price??-1):AP.sort=="new"?(a,b)=>String(b.c).localeCompare(String(a.c))
     :(a,b)=>(b.ok-a.ok)||(b._sc||0)-(a._sc||0)||(!!badgeOf(b.id)-!!badgeOf(a.id))||(b.off||0)-(a.off||0)||String(b.c).localeCompare(String(a.c)));
-  if(gen)list.forEach(x=>{x._gen=+siteGen(x,q)});
+  if(gen)list.forEach(x=>{x._gen=+siteGen(x,q,AP.eco)});
   return list.sort((a,b)=>(gen?a._gen-b._gen:0)||ord(a,b))}
-function accCard(x,mode){const p=x.p,seen=mode===true||mode==="dev"||cur.k!="acc"?null:fitSeen(x,AP.q.trim()),ok=seen?seen.ok&&!phHidden(p):x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=seen?seen:fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
+function accCard(x,mode){const p=x.p,seen=mode===true||mode==="dev"||cur.k!="acc"?null:fitSeen(x,AP.q.trim(),AP.eco),ok=seen?seen.ok&&!phHidden(p):x.ok,fv=x._fam,i=fv?famPics(p,fv).filter(phAvail)[0]:accPic(p),nv=fv?x._js.length:p.vars.length,pr=seen?seen:fv?{p:x.price,from:x._from}:phPrice(p),key="ph:"+p.id+":0",inBag=!fv&&nv==1&&cartHas(key);
   const price=pr.p==null?`<span class="ap-ask">Price on WhatsApp</span>`:`${pr.from?"From ":""}${money(pr.p)}`;
   const act=!ok?(mode==="dev"?`<span class="ap-add ap-choose" aria-hidden="true">Choose</span>`:`<span class="ap-na">${seen&&fitOf(p).spec?"Sold out":"Ask on WhatsApp"}</span>`):inBag?`<span class="ap-in">In your bag ✓</span>`
     :nv==1&&!fv?`<button type="button" class="ap-add" data-apadd="${esc(p.id)}" aria-label="Add ${esc(p.name)} to your bag">Add</button>`
@@ -13098,8 +13105,8 @@ function accListHTML(){const base=accItems().filter(x=>(AP.all||x.ok)&&(!AP.cat|
   const chips=AP.cat&&subs.length>1?`<div class="ap-chips" role="group" aria-label="${esc(ACC_DEPT[AP.cat])}"><button type="button" data-aps="" aria-pressed="${!AP.sub}">All ${esc(ACC_DEPT[AP.cat].toLowerCase())}</button>${subs.map(s=>`<button type="button" data-aps="${esc(s)}" aria-pressed="${AP.sub==s}">${esc(s)}</button>`).join("")}</div>`:"";
   const pills=ssList.length>1?`<div class="ap-pills" role="group" aria-label="${esc(AP.sub)}"><button type="button" data-apss="" aria-pressed="${!AP.ss}">All</button>${ssList.map(s=>`<button type="button" data-apss="${esc(s)}" aria-pressed="${AP.ss==s}">${esc(s)}</button>`).join("")}</div>`:"";
   return `${chips}${pills}
-    ${shown.length?`<div class="ap-grid">${genSplit(shown,AP.q.trim(),accCard)}</div>`
-      :AP.q.trim()&&fitQuery(AP.q.trim()).named?`<div class="ap-empty"><b>${esc(fitMissText(fitQuery(AP.q.trim())))}</b><a class="cxb cxb-ghost" href="${esc(fitMissWA(fitQuery(AP.q.trim())))}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`
+    ${shown.length?`<div class="ap-grid">${genSplit(shown,AP.q.trim(),accCard,AP.eco)}</div>`
+      :AP.q.trim()&&fitQuery(AP.q.trim(),AP.eco).named?`<div class="ap-empty"><b>${esc(fitMissText(fitQuery(AP.q.trim(),AP.eco)))}</b><a class="cxb cxb-ghost" href="${esc(fitMissWA(fitQuery(AP.q.trim(),AP.eco)))}" target="_blank" rel="noopener">Ask us on WhatsApp</a></div>`
       :`<div class="ap-empty"><b>Nothing here right now.</b><span>${AP.all?"Try another category or search.":"Try showing all items, or tell us what you need on WhatsApp."}</span>${AP.all?"":`<button type="button" class="cxb cxb-ghost" data-apall>Show all items</button>`}</div>`}
     ${list.length>shown.length?`<p class="ap-more"><button type="button" class="cxb cxb-ghost" data-apmore>Show more</button></p>`:""}`}
 function renderAcc(){const T=ACC_TXT[AP.eco];page.className="cxpage cxp ap-page";
@@ -13348,6 +13355,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     return `<li class="ck-line"><${u?`a href="${u}" tabindex="-1" aria-hidden="true"`:"span"} class="ck-pic${it.kind=="phone"?" ph":""}">${pic}</${u?"a":"span"}>
       <div class="ck-txt"><h2>${u?`<a href="${u}">${esc(it.title)}</a>`:esc(it.title)}</h2><p>${esc(it.detail||"")}</p>
         ${it.cond&&typeof CONDS!="undefined"&&CONDS[it.cond]?`<p class="ck-cond">${esc(CONDS[it.cond].name||CONDS[it.cond].label||it.cond)}</p>`:""}
+        ${cartBattery(it)?`<p class="ck-cond">${cartBattery(it)}</p>`:""}
         ${cartFault(it)?`<p class="ck-cond"><span class="us-fault">${unitFault(cartFault(it))}</span> Sold on WhatsApp only.</p>`:""}${cartHeld(it)?`<p class="ck-cond">${HELD_MSG}</p>`:""}
         <div class="ck-acts">${ckQty(g)}<button type="button" class="cxb cxb-link ck-rm" data-ckrm="${i}" aria-label="Remove ${esc([it.title,String(it.detail||"").replace(typeof GB_PREFIX=="undefined"?"":GB_PREFIX,"")].filter(Boolean).join(", "))}">Remove</button></div></div>
       <p class="ck-price">${ckPriceN(it,g.idx.length)}</p></li>`}).join("")}</ul>
@@ -13356,6 +13364,7 @@ function renderBag(){ckPark();page.className="cxpage cxp ck-page";
     <p class="ck-fine">Prices and real photos are confirmed on WhatsApp before anything is delivered.${I.beirut?` Beirut: ${esc(I.beirut.toLowerCase())}. Other areas: ${esc((I.other||"").toLowerCase())}.`:""}</p></section></div>`}
 /* what the shopper must still see in the order summary, where the long description is cut short */
 function ckNotes(it){const out=[],q=String(it.detail||"").match(/estimate \$[\d,]+ – \$([\d,]+)/);
+  if(cartBattery(it))out.push(cartBattery(it));
   if(cartFault(it))out.push(unitFault(cartFault(it))+". Sold on WhatsApp only.");
   if(q&&tradeOver(+q[1].replace(/,/g,""),it.price))out.push(TRADE_OVER);
   return out}

@@ -93,6 +93,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Conditions come from the stock list: Brand new, Open box or Used. Never guess one.
 - In a stock import, "renewed" means Used, never "Refurbished". "Unsealed" means Open box. A blank or unclear condition becomes "Ask us about condition", with no price.
 - A phone whose note says something is broken shows it beside the price and sells on WhatsApp only. It never counts in a "from" price.
+- The bag and the checkout say a used phone's battery health. Not known: "Battery health: ask us". Never guess it or take it from another phone of the same model.
 - A used phone has one WhatsApp button for real photos, battery health and scratches, in one message that names the exact phone. Don't add a second one.
 
 ## Which model a product fits
@@ -103,6 +104,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - "Fits: …" comes only from our own product data, through `js/fit.js`. If the data is missing or doesn't agree with itself, it says "Ask us on WhatsApp". When the owner answers, write the models in `FIX` in that file.
 - A search for a model plus a general product (charger, cable, power bank, holder, headphones, speaker, microphone, tripod) shows those under "Not made for one model". Never write that they fit.
 - Such a search leaves out the wrong plug: Lightning up to the iPhone 14 and SE, USB-C from the iPhone 15 on. The plug comes from the product's own name, options or description. If our data contradicts itself or doesn't say which built-in cable it has, leave the product out and ask.
+- "watch 7", 8, 9 or Ultra without a maker: a Galaxy Watch in Samsung accessories, an Apple Watch in Apple accessories. In the main search it can be either, so show both and never answer "Apple Watch" unless the customer wrote Apple.
 - After adding a cable, charger, power bank, microphone or pair of headphones, add its plug, checked by eye, to `test/fixtures/plugs.json`. If the name doesn't say it but the description does, write it in `PLUG` in `js/fit.js`.
 - Pens work the same way: "iPad Air 11 pencil" shows them under "Not made for one model", without the pens whose own description rules out an iPad of that name. After adding a pen, write what its description says in `PEN` in `js/fit.js` and in `test/fixtures/pens.json`.
 - After adding a case, protector, band or tablet cover, add its models, checked by eye, to `test/fixtures/made-for.json`.
