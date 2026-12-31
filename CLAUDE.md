@@ -82,7 +82,8 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - The sum is "Items total". Delivery is "Confirmed on WhatsApp".
 - Never "cash on delivery". Payment is confirmed on WhatsApp.
 - No stock counts or stock words. One exception: an option made for one model that we have run out of says "Sold out for iPhone 13".
-- No warranty promises, and no "graded".
+- Warranty: one sentence, only on used phones, word for word: "Warranty included. Ask us on WhatsApp for the details." Never write how long it lasts or what it covers. Leave it off a phone with a stated fault. Promise no warranty on anything else.
+- No "graded".
 - Trade-in: no "up to" amount anywhere, only an invitation to get an estimate.
 - Gift box: $79 minimum. The box itself is free and isn't counted as a product.
 - A product shows a brand only when we know its maker.
@@ -90,7 +91,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 ## Stock and conditions
 
 - Conditions come from the stock list: Brand new, Open box or Used. Never guess one.
-- In a stock import, a blank or unclear condition ("renewed" too, for now) becomes "Ask us about condition", with no price. "Unsealed" means Open box.
+- In a stock import, "renewed" means Used, never "Refurbished". "Unsealed" means Open box. A blank or unclear condition becomes "Ask us about condition", with no price.
 - A phone whose note says something is broken shows it beside the price and sells on WhatsApp only. It never counts in a "from" price.
 - A used phone has one WhatsApp button for real photos, battery health and scratches, in one message that names the exact phone. Don't add a second one.
 

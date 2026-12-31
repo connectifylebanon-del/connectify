@@ -2592,7 +2592,7 @@ html:not([data-theme=light]) .us-card{border-color:#1F1F22;background:#161617}
 html:not([data-theme=light]) .us-pic{background:#fff;border-radius:14px}
 .us-dots{display:flex;justify-content:center;gap:10px;margin-bottom:8px!important}.us-dots i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--c-bg),0 0 0 3px var(--c-ink)}
 .us-meta{font-size:var(--fz13)}
-.us-facts{font-size:var(--fz13);color:var(--c-mute)}.us-note{font-size:var(--fz13);color:var(--c-acc)}
+.us-facts,.us-war{font-size:var(--fz13);color:var(--c-mute)}.us-note{font-size:var(--fz13);color:var(--c-acc)}
 .us-price{font-size:var(--fz21);font-weight:700;margin-top:6px!important}
 .us-fault{color:#B3261E;font-size:var(--fz13);font-weight:600;white-space:nowrap}html:not([data-theme=light]) .us-fault{color:#FF9C9C}.us-price .us-fault{margin-left:6px}
 .us-acts{display:grid;gap:8px;margin-top:12px}
@@ -4262,7 +4262,9 @@ window.PH_DEFAULT_HIDE=["7802477477955", "7724880920643",
   /* "iPad" ($1,097) is the iPad Pro M5: shown as options of the iPad Pro M5 card instead */
   "54",
   /* JBL AAA B57 speaker: no photo yet. The owner can unhide it in the admin */
-  "7644381937731"];
+  "7644381937731",
+  /* Galaxy Watch 7 40mm and 44mm, JBL Flip 7, Go 4 and Charge 6: waiting for the owner's check. The owner can unhide them in the admin */
+  "7631618244675", "7465247113283", "15452881518659", "15452882731075", "7743254331459"];
 /* emptied 16 Dec 2026: the accessories were replaced by PhoneHub's full catalogue; the owner's own stock list comes back from his Excel */
 window.PH_Q=null;
 window.CX_PHPHOTO={};
@@ -9564,6 +9566,9 @@ function cartFault(it){if(!it||it.kind!="phone")return null;const u=it.unit&&DB.
 function faultAsk(m,u){const url="https://www.connectifylb.com/?"+Object.entries({p:"phone",id:m.id,unit:u.id,color:u.c,st:u.st,cond:u.cond,sim:u.sim}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
   return `Hello Connectify! I'd like to ask about this exact phone: ${joinAsk(phoneAskParts(m,{color:u.c,st:u.st,cond:u.cond,sim:u.sim}))}.\nCondition: ${unitFault(u)}.${u.p>0?`\nPrice on your site: ${fmt$(u.p)}.`:""}\n\nProduct link: ${url}`}
 const faultTag=u=>unitFault(u)?` <span class="us-fault">${unitFault(u)}</span>`:"";
+/* the one warranty sentence, for a used phone in stock with no stated fault. The owner's words: never add how long or what it covers */
+const USED_WARRANTY="Warranty included. Ask us on WhatsApp for the details.";
+const usedWarranty=u=>u&&(u.cond=="used"||u.cond=="likenew"||u.cond=="refurb")&&!unitFault(u)?USED_WARRANTY:"";
 const comboOK=(m,s)=>matchUnits(m,s).length>0;
 const bestUnit=(m,s)=>matchUnits(m,s).sort((a,b)=>b.photos.length-a.photos.length||b.bat-a.bat)[0];
 const showColor=m=>(stockColors(m)[0]||m.colors[0]);
@@ -9922,6 +9927,7 @@ function renderPV(){
     ${ok&&!(u&&u.p>0)&&refPrice(m,pvs.st,pvs.cond,pvs.color)?`<div class="pvprice"><b>${fmt$(refPrice(m,pvs.st,pvs.cond,pvs.color))}</b></div><span>Reference price for this one. We confirm the final price on WhatsApp.</span>`:""}
     <span>${esc(desc)}</span>
     ${u&&u.cond!="new"?`<span>${u.bat?`Battery health ${u.bat}%`:"Battery health: ask us"}${u.note?`. ${esc(u.note)}`:""}</span>`:u&&u.note?`<span>${esc(u.note)}</span>`:""}
+    ${usedWarranty(u)?`<span>${usedWarranty(u)}</span>`:""}
   </div>
   <div class="pvacts">${phoneActsHTML()}</div>
   ${infoBlocks(pvs.cond,true,ok||pvs.cond!="new"&&pvs.cond!="ask")}
@@ -11693,8 +11699,8 @@ async function readSheet(file){if(/\.csv$/i.test(file.name))return parseCSV(awai
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false})}
 const lc=v=>String(v??"").trim().toLowerCase();
 /* no condition written = we don't know it: customers read "Ask us about condition", never brand new */
-/* "unsealed" is an open box; "renewed" can mean many things, so it asks until the owner decides */
-const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK)||/renew/.test(v))return"ask";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
+/* "unsealed" is an open box; "renewed" is a used phone, never "refurbished" */
+const impCond=v=>{v=lc(v);if(!v||v==lc(COND_ASK))return"ask";if(/renew/.test(v))return"used";if(/open|\bun-?\s?sealed|\b(not|non|no)\b[\s-]*seal/.test(v))return"open";if(/refurb|like|used|second|2nd|pre.?owned/.test(v))return"used";if(/new|sealed/.test(v))return"new";return null};
 /* the same condition, with the two older names counted as used */
 const impSame=(a,b)=>{const k=c=>c=="likenew"||c=="refurb"?"used":c;return k(a)==k(b)};
 const impCat=v=>{v=lc(v);if(!v)return null;if(/phone|iphone|samsung|galaxy|mobile/.test(v))return"phone";if(/cover|case/.test(v))return"cover";
@@ -12595,7 +12601,7 @@ function gpAskCard(m){const cs=(m.colors||[]).map(c=>c[0]),sts=(m.st||[]).map(fm
 /* a used phone in the box builder: its photo, condition and price, and a Contact us button that opens WhatsApp about that exact phone */
 function gpUsedCard(x){const u=x.used,m=x.m,c=CONDS[u.cond].label,bat=u.bat?` · Battery ${u.bat}%`:"";
   const msg=`Hello Connectify! I'd like this used phone in a gift box: ${m.name}, ${fmtGB(u.st)}, ${u.c}, ${c}${unitFault(u)?", "+unitFault(u):""}${u.p>0?", "+money(u.p):""}. Can you tell me more?`;
-  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p><div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}${faultTag(u)}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
+  return `<article class="gp-item gp-used"><div class="gp-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="" loading="lazy"></div><p class="gp-brand">${esc(c)}</p><h3>${esc(m.name)}</h3><p class="gp-uline">${esc(fmtGB(u.st)+" · "+u.c+bat)}</p>${usedWarranty(u)?`<p class="gp-uline">${usedWarranty(u)}</p>`:""}<div class="gp-row"><span>${u.p>0?money(u.p):"Price on WhatsApp"}${faultTag(u)}</span><a class="gp-add" href="${waURL(msg)}" target="_blank" rel="noopener">Contact us</a></div></article>`}
 function gpCard(x){const p=x.p,inBox=GB.sel.find(s=>s.p===p),vi=inBox?inBox.vi:gbPick(x),v=vi==null?Object.assign({},x.vs[0].v,{t:""}):phV(p,vi),fl=p.gph?"":fitLine(p,vi,2),fp=isMix(p)?famPics(p,x._fam||optFam(v.t),v.t)[0]:undefined;
   const pv=x.vs.find(o=>o.i===vi)||x.vs[0];const pick=x.vs.length>1?`<label class="gp-varw"><span class="gp-varl" aria-hidden="true">${vi==null?fitWhat(p):`${esc(pv.v.t||"Option "+(pv.i+1))} · ${money(pv.v.p)}`}</span><select class="gp-var" data-gpv="${esc(p.id)}" aria-label="Choose ${esc(p.name)} option">${gbOpts(x,vi)}</select></label>`:"";
   return `<article class="gp-item${inBox?" in":""}"><div class="gp-pic">${isMix(p)?(fp!=null&&hasImg(fp)?`<img src="${phImg(fp,400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`):gpPic(p)}</div><p class="gp-brand">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${p.gph?`<p class="gp-uline">${giftNewPrice(p.m,p.vars[vi].st,p.vars[vi].c)?.stock?CONDS.new.label:COND_ASK}</p>`:""}${fl?`<p class="gp-uline">Fits: ${esc(fl)}</p>`:""}${pick}<div class="gp-row"><span>${vi==null?gbLow(x):money(v.p)}</span><button type="button" class="gp-add" data-act="gp-add" data-v="${esc(p.id)}" aria-pressed="${!!inBox}">${inBox?"In the box ✓":"Add"}</button></div></article>`}
@@ -12926,6 +12932,7 @@ function usedPageHTML(b){const st=U[b],all=usedUnits(b);
       <div class="us-pic"><img src="${esc(fitPic(unitPic(m,u)))}" data-fb="${esc(fitPic(mPic(m)))}" alt="${esc(usedTitle(m,u))}" loading="lazy"></div>
       <p class="us-dots"><i style="background:${hexOf(m,u.c)}" title="${esc(u.c)}"></i></p>
       <p class="us-meta">${esc(u.c)} | ${fmtGB(u.st)}</p><p class="us-facts">${unitFacts(u).map(esc).join(" · ")}</p>${u.note&&!(unitFault(u)&&!/[.;,]\s*\S/.test(u.note))?`<p class="us-note">${esc(u.note)}</p>`:""}
+      ${usedWarranty(u)?`<p class="us-war">${usedWarranty(u)}</p>`:""}
       <p class="us-price">${u.p>0?fmt$(u.p):"Price on WhatsApp"}${faultTag(u)}</p>
       <div class="us-acts">${unitFault(u)?`<a class="cxb cxb-main" href="${waURL(faultAsk(m,u))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:`<button type="button" class="cxb cxb-main" data-act="uadd" data-u="${u.id}" ${inCart?"disabled":""}>${inCart?"In your bag":"Add to bag"}</button>`}<button type="button" class="cxb cxb-ghost" data-act="uphotos" data-u="${u.id}" aria-label="${PHOTO_SAY}: ${esc(usedTitle(m,u))}">${WA_SVG}<span>${esc(PHOTO_ASK)}</span></button></div></article>`}).join("")
       :`<div class="ua-empty"><b>No used ${who} ${filtered?"matches":"phones"} right now.</b><span>Tell us which one you want and we'll find it.</span><button type="button" class="cxb cxb-main" data-act="uwant" data-b="${b}">Message us</button></div>`}</div>
