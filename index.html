@@ -2935,6 +2935,7 @@ html:not([data-theme=light]) .gm-pane .mdi.mdsec,html:not([data-theme=light]) .g
 .gp-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .gp-starter{background:var(--c-bg);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:2px 4px 12px rgba(0,0,0,.08)}
 .gp-count{font-size:var(--fz13);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--c-mute)}
+.gp-fit{align-self:flex-start;margin:0;padding:6px 14px;border-radius:999px;background:var(--c-ink);color:var(--c-bg);font-size:var(--fz13);font-weight:500;line-height:1.4}
 .gp-starter h3{font:500 var(--fz21)/1.15 var(--lp-font);letter-spacing:-.015em;margin:0}
 .gp-thumbs{display:flex;gap:8px}
 .gp-thumbs span{width:64px;height:64px;border-radius:12px;background:#F5F5F7;display:grid;place-items:center;overflow:hidden}
@@ -12591,14 +12592,14 @@ window.cxBack=goBack;
   new IntersectionObserver(en=>fl.classList.toggle("on",!en[0].isIntersecting&&cur.k!="home"),{rootMargin:"-60px 0px 0px 0px"}).observe(top)})();
 
 /* ---------- gift box page (/gift-box): the builder as its own page; same rules ($79 minimum, accessories only), same cart ---------- */
-const GP_STARTERS=[
-  {n:"iPhone essentials",ids:["cx13","cx21","ph7373987348547","cx159"]},
-  {n:"Galaxy set",ids:["cx241","cx260","cx14"]},
-  {n:"Power up",ids:["cx138","ph7660681429059","cx228"]}];
+const GP_STARTERS=[   // stock and prices checked on 26 December 2026; the total is always added up from the products' own prices. fit: the phones its cable fits
+  {n:"iPhone essentials",fit:"For iPhone 15 and newer",ids:["ph7639448584259","ph7660681429059","ph7809000112195","ph7616031260739"]},
+  {n:"Galaxy set",ids:["ph7488409829443","ph7660681429059","ph7779431972931"]},
+  {n:"Power up",ids:["ph7778829664323","ph7837580492867","ph7657423077443"]}];
 const GPF={forWho:"",card:""};
 const gpItem=id=>{const p=PHI.find(x=>x.id==id);if(!p||!giftEligible(p))return null;const vs=giftVariants(p);return vs.length&&!fitAsk(p)?{p,vi:vs[0].i,v:vs[0].v}:null};   // a product that needs a model can't be in a ready-made box
 // a starter box shows only while every item in it is in stock with a price, so its total is always real
-const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
+const gpStarters=()=>GP_STARTERS.map(s=>{const xs=s.ids.map(gpItem);return{n:s.n,fit:s.fit||"",xs,total:xs.reduce((t,x)=>t+(x?x.v.p:0),0)}}).filter(s=>s.xs.every(Boolean)&&s.total>=GIFT_MIN);
 const gpPic=p=>p.gph?`<img src="${esc(fitPic(pic(p.m)))}" data-fb="${esc(fitPic(mPic(p.m)))}" alt="" loading="lazy">`:hasImg(p.imgs[0])?`<img src="${phImg(p.imgs[0],400)}" alt="" loading="lazy">`:`<span class="noimg">${DEPT_ICON[p.dept]||"✨"}</span>`;
 const gpReady=()=>GB.sel.length>0&&gbTotal()>=GIFT_MIN;
 /* a new phone we have no price for yet (iPhone Duo): shown with the others, asked about on WhatsApp */
@@ -12620,7 +12621,7 @@ function giftHTML(){const st=gpStarters();
 <ol class="bp-wrap gp-steps"><li><b>1. Fill it</b><span>Accessories they will use every day</span></li><li><b>2. We wrap it</b><span>In the Connectify gift box</span></li><li><b>3. Confirm on WhatsApp</b><span>Delivered all over Lebanon.</span></li></ol></section>
 <nav class="gp-sub" aria-label="On this page"><div class="bp-wrap">${st.length?`<a href="#gpStarters">Starter boxes</a>`:""}<a href="#gpBuild">Build your own</a><a href="#gpDelivery">Delivery</a></div></nav>
 ${st.length?`<section class="gp-band gp-alt" id="gpStarters"><div class="bp-wrap"><h2><b class="acc">Starter boxes.</b> Not sure where to begin?</h2><p class="gp-note">Start from a box we put together, then swap anything you like.</p>
-<div class="gp-starters">${st.map((s,k)=>`<article class="gp-starter"><p class="gp-count">${s.xs.length} items</p><h3>${esc(s.n)}</h3><div class="gp-thumbs">${s.xs.slice(0,4).map(x=>`<span>${gpPic(x.p)}</span>`).join("")}</div><p class="gp-list">${s.xs.map(x=>esc(x.p.name)).join(" · ")}</p><div class="gp-sfoot"><b>${money(s.total)}</b><button type="button" class="gp-link" data-act="gp-starter" data-v="${k}">Start with this box</button></div></article>`).join("")}</div></div></section>`:""}
+<div class="gp-starters">${st.map((s,k)=>`<article class="gp-starter"><p class="gp-count">${s.xs.length} items</p><h3>${esc(s.n)}</h3>${s.fit?`<p class="gp-fit">${esc(s.fit)}</p>`:""}<div class="gp-thumbs">${s.xs.slice(0,4).map(x=>`<span>${gpPic(x.p)}</span>`).join("")}</div><p class="gp-list">${s.xs.map(x=>esc(x.p.name)).join(" · ")}</p><div class="gp-sfoot"><b>${money(s.total)}</b><button type="button" class="gp-link" data-act="gp-starter" data-v="${k}">Start with this box</button></div></article>`).join("")}</div></div></section>`:""}
 <section class="gp-band" id="gpBuild"><div class="bp-wrap"><h2><b>Build your own.</b> Fill it with what they love.</h2><div class="gp-build"><div class="gp-pick">
 <div class="gp-eco" id="gpEco" role="group" aria-label="Brand"></div><label class="gp-search"><span class="sr">Search accessories</span><input id="gpQ" type="search" placeholder="Search: AirPods case, power bank…" autocomplete="off" value="${esc(GB.q)}"></label>
 <div class="gp-chips" id="gpChips" role="group" aria-label="Departments"></div><div class="gp-grid" id="gpGrid"></div><p class="gp-morew"><button type="button" class="cxb gp-more" id="gpMore" data-act="gp-more" hidden>Show more</button></p></div>
