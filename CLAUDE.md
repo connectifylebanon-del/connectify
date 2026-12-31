@@ -93,6 +93,7 @@ A new outside address (photos, scripts, connections) must also be allowed in the
 - Conditions come from the stock list: Brand new, Open box or Used. Never guess one.
 - In a stock import, "renewed" means Used, never "Refurbished". "Unsealed" means Open box. A blank or unclear condition becomes "Ask us about condition", with no price.
 - A phone whose note says something is broken shows it beside the price and sells on WhatsApp only. It never counts in a "from" price.
+- The bag and the checkout say a used phone's battery health. Not known: "Battery health: ask us". Never guess it or take it from another phone of the same model.
 - A used phone has one WhatsApp button for real photos, battery health and scratches, in one message that names the exact phone. Don't add a second one.
 
 ## Which model a product fits
